@@ -24,5 +24,6 @@ Run these from the repository root:
 | `npm test` | Unit and component tests |
 | `npm run test:sim` | Active `@sim` scenarios |
 | `npm run test:ui` | Build, then active `@ui` scenarios |
+| `npm run bake -w frontend` | Search each level's terrain for its sites, and rewrite `src/content/levels/baked-sites.ts` |
 
 Measure performance only in a visible window. Hidden tabs throttle `requestAnimationFrame` and give meaningless numbers.

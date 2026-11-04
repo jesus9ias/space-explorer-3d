@@ -2350,6 +2350,7 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 | D-19 | `core` receives resolved `MissionParams` instead of a module list | `core` may not import `meta`, where `applyLoadout` lives. |
 | D-20 | `ui` is purely presentational, and containers in `app/screens` connect it (section 3.7) | Makes components testable alone and keeps the layer rules strict. |
 | D-21 | `@ui` scenarios run on a development build, except SET-05 | Production builds have no debug API, by section 10.4, and the scenarios need one to set up a mission. |
+| D-22 | The level selector's top bar also has the language switch, besides Settings | The language is the first thing a new player may need, before any menu. |
 
 ### Open decisions, with the default used in this spec
 

@@ -51,6 +51,46 @@ export interface HudView {
   damageCount: number;
 }
 
+export interface LevelCardView {
+  levelId: number;
+  icon: string;
+  designation: string;
+  name: string;
+  distanceLy: number;
+  gravity: number;
+  locked: boolean;
+  stars: number;
+  bestScore: number | null;
+  bestTime: number | null;
+}
+
+export interface DossierView {
+  slug: string;
+  icon: string;
+  designation: string;
+  name: string;
+  distanceLy: number;
+  massEarths: number;
+  gravity: number;
+  locked: boolean;
+  results: {
+    completions: number;
+    stars: number;
+    bestScore: number | null;
+    bestTime: number | null;
+  } | null;
+}
+
+export interface BriefingView {
+  levelId: number;
+  name: string;
+  minerals: Record<SiteType, number>;
+  fuel: number;
+  battery: number | null;
+  laser: number | null;
+  hp: number;
+}
+
 export type ResultView =
   | {
       kind: 'complete';

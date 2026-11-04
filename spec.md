@@ -1,6 +1,6 @@
 # Space Explorer 3D: Product and Technical Spec
 
-Status: ready for Stage 0. Version 1.1, 2026-11-04.
+Status: ready for Stage 0. Version 1.2, 2026-11-04.
 
 This document is the source of truth for the definitive game. Copy it into the new repository as `spec.md`. It stands alone: nothing here requires the proof of concept (POC) to be understood, but section 16 lists what to port from it and from the original 2D game.
 
@@ -66,11 +66,12 @@ Online leaderboard and accounts, cloud saves, any use for minerals beyond comple
 | 3D | three.js, pinned version | Already proven in the POC. |
 | Menus and HUD | React 19 | Many screens now. The 2D game already uses it, so its components can be ported. |
 | Noise | `simplex-noise` | Proven in the POC. |
-| i18n | i18next | Same as the 2D game. |
+| i18n | i18next, react-i18next | Same as the 2D game. |
 | Schema validation | zod | Saves and level data are validated at runtime. |
 | Unit tests | Vitest | Same as the 2D game. |
+| Component tests | React Testing Library, jsdom | Presentational components are tested without a browser. |
 | Scenarios | `@cucumber/cucumber` for `@sim`, Playwright with `playwright-bdd` for `@ui` | Gherkin runs as tests instead of being documentation only. |
-| Quality | ESLint, Prettier, `tsc --noEmit` | Run in CI and a pre-commit hook. |
+| Quality | ESLint, Prettier, `tsc --noEmit` | All run in `npm run ci`. The pre-commit hook runs only ESLint and Prettier (section 3.6). |
 | Hosting | Static files, no backend | See D-05 and D-15. |
 
 The repository is a monorepo with npm workspaces (D-12). Pin exact versions in Stage 0. Astro is not carried over from the 2D game: it exists there for the arcade monorepo and adds nothing to a single-page game.
@@ -81,16 +82,15 @@ The repository is a monorepo with npm workspaces (D-12). Pin exact versions in S
 /
   package.json     Workspaces: frontend, infra. Root scripts run each workspace.
   spec.md          This document.
-  claude.md        Working instructions.
+  CLAUDE.md        Working instructions.
   readme.md
-  .github/workflows/
   frontend/        The game. Built first, and fully usable with no infra at all.
   infra/           Hosting and deployment as code. Holds only a readme until Stage 10.
   reference/poc/   Temporary copy of the POC, removed after Stage 2 (section 16).
 ```
 
 - `frontend` must never import from `infra`, or the reverse. Their only link is the static build output in `frontend/dist/`.
-- CI for `frontend` runs only on changes under `frontend/` or in root configuration. CI for `infra` is added in Stage 10.
+- "CI" in this spec means `npm run ci` at the root: typecheck, lint, unit tests, `@sim` scenarios, `@ui` scenarios and build. The repository is local for now, so this command is the gate (D-16). `.github/workflows/` is added when a remote exists, and only calls this command.
 - No domains, account values or secrets in source. Each workspace has its own `.env.example`.
 
 ### 3.3 Frontend layers and dependency rules
@@ -106,32 +106,70 @@ src/
     tools/     radar, laser
     mission/   mission state machine, step(), events
   meta/        Pure rules: progress, storage, loadout, score, stars, achievements.
-  content/     Data only: levels, modules, achievements, minerals. Validated by tests.
-  render/      three.js views. Reads core state and draws. Holds no rules.
-  ui/          React screens and HUD. Reads state and dispatches intents. Holds no rules.
-  app/         The only impure layer: game loop, input, persistence, audio, routing.
+  content/     Data only: levels, modules, achievements, minerals, and their zod schema. Validated by tests.
+  render/      three.js. Reads core state and draws. Holds no rules.
+    models/    Mesh factories. No game state.
+    views/     One view per object, with update(state, alpha). Never changes state.
+  ui/          Presentational React: props, callbacks and i18n only. Holds no rules.
+  app/         Composition root and the only layer with side effects other than drawing:
+               game loop, input, persistence, audio, routing.
+    screens/   Containers: connect state, persistence and audio to ui.
+    viewmodels/ Pure functions from state to what each screen shows.
   i18n/        en.json, es.json
-  intro/       Story intro: SVG scenes and controller.
+  intro/       Story intro: SVG scenes and scene timeline.
 features/      Gherkin .feature files, copied from section 12.
+  steps/sim/   Step definitions for @sim.
+  steps/ui/    Step definitions for @ui.
+  support/     Fixtures, frozen test constants, active scenario loader.
 tools/         Reference pilot, level baking and balance scripts.
 ```
 
 | Layer | May import | Must not import |
 |---|---|---|
-| `core` | `content` types only | `render`, `ui`, `app`, three.js, DOM |
-| `meta` | `core` types, `content` | `render`, `ui`, `app`, DOM |
-| `content` | Nothing except types | Everything else |
-| `render` | `core`, `content`, three.js | `ui`, `meta` |
-| `ui` | `core` and `meta` types, `content`, React | three.js internals |
+| `core` | `content` types only, `simplex-noise` | `meta`, `render`, `ui`, `intro`, `app`, three.js, React, DOM |
+| `meta` | `core` types, `content` | `render`, `ui`, `intro`, `app`, three.js, React, DOM |
+| `content` | zod, nothing else | Everything else |
+| `render` | `core`, `content`, three.js | `meta`, `ui`, `intro`, `app`, React |
+| `ui` | `core` and `meta` types, `content`, React, react-i18next | `render`, `intro`, `app`, three.js, values from `core` and `meta` |
+| `intro` | `content`, React, react-i18next | `core`, `meta`, `render`, `ui`, `app`, three.js |
+| `i18n` | Nothing | Everything |
 | `app` | Everything | Nothing |
+| `tools` | `core`, `meta`, `content` | `render`, `ui`, `intro`, `app` |
 
 Enforce these rules with ESLint `no-restricted-imports`.
+
+Because `ui` may not call `meta` or `render`, `app` computes everything a screen shows. For example, the briefing's resources come from a viewmodel that calls `applyLoadout`, and the Storage screen's 3D previews are built in `app` from `render` and passed to `ui` as a prop.
 
 ### 3.4 The simulation contract
 
 ```ts
-function createMission(level: LevelConfig, loadout: ModuleId[], unlockedTools: ToolId[]): MissionState;
+function createMission(params: MissionParams, options: MissionOptions): MissionState;
 function step(state: MissionState, input: InputFrame, dt: number): { state: MissionState; events: GameEvent[] };
+
+// Effective values for one mission. The type lives in core. meta/loadout's
+// applyLoadout(level, modules, unlockedTools) computes it, because core may not import meta.
+interface MissionParams {
+  level: LevelConfig;
+  tools: ToolId[];
+  fuel: number;
+  battery: number;
+  laser: number;
+  hp: number;
+  shieldCharges: number;
+  windFactor: number;
+  safeImpact: number;
+  crashImpact: number;
+  radarRadius: number;
+  radarShowsDirection: boolean;
+  allMineralsDetected: boolean;
+}
+
+interface MissionOptions {
+  orbitSeed: number;          // for the seeded generator
+  collectedItems: string[];   // these items do not appear in the level (STO-05)
+  orbitGod?: boolean;         // no orbit damage: reference pilot and development builds only
+  constants?: GameConstants;  // defaults to core/constants.ts. Tests pass frozen values (section 3.6)
+}
 
 interface InputFrame {
   moveX: -1 | 0 | 1;      // -1 left, +1 right
@@ -146,6 +184,7 @@ interface InputFrame {
 
 - `step` is pure: the same state, input and `dt` always give the same result on any machine.
 - Randomness comes from a seeded generator (mulberry32) whose state lives in `MissionState`.
+- `app` picks a random `orbitSeed` for each mission, including a restart. Terrain and sites are fixed by the level (section 6.1).
 - The app runs `step` at a fixed 60 Hz through an accumulator, capped at 5 steps per frame, and interpolates rendering.
 - `core` reports what happened through `GameEvent`s (`MineralCollected`, `Damaged`, `Landed`, `LiftedOff`, `Submerged`, `Surfaced`, `Exploded`, and so on). Audio, HUD messages and achievements read those events. `core` itself never plays sound.
 - Time spent paused does not advance the simulation or the mission clock.
@@ -155,14 +194,44 @@ interface InputFrame {
 ### 3.5 Engineering rules
 
 1. Spec first: behavior changes start here, with a scenario and a decision log entry.
-2. Tests first: write the failing scenario or unit test, then the code.
+2. Tests first: write the failing scenario or unit test, then the code (section 3.6).
 3. No magic numbers: every gameplay literal lives in `core/constants.ts` or in level data.
 4. English in code and in this spec. All player-facing text comes from i18n, and `en.json` and `es.json` always have the same keys.
 5. Game rules never live in `render` or `ui`.
 6. Never persist in-progress mission state.
 7. No `innerHTML`, `eval` or `new Function`. Everything loaded from storage goes through zod.
-8. Use small commits on feature branches. `main` must always pass CI.
+8. Use small commits on feature branches. `main` must always pass `npm run ci`.
 9. **Definition of Done, for every stage:** scenarios green, unit tests green, `tsc`, ESLint and build clean, no console errors in a full playthrough of the affected flow, performance budgets met (section 10), both languages complete, spec and decision log updated.
+10. Moving on to the next stage needs the owner's authorization.
+
+### 3.6 Test-driven development
+
+**The cycle.** On a feature branch: a `test:` commit with the failing tests, then a `feat:` commit that makes them pass, then any refactor. Only green work reaches `main`. The pre-commit hook runs only ESLint and Prettier, because `tsc` and the tests would block the red commit.
+
+**Tests are locked.** An existing test is never changed without telling the owner first. This covers `.feature` files, step definitions, unit tests, fixtures and frozen constants. If a test looks wrong or blocks the work, stop and report it. Tests the spec already defines can be created without asking. Any other new test is reported to the owner.
+
+**Active scenarios.** All scenarios are copied in Stage 0, but only those of finished or current stages run. `frontend/features/active-scenarios.json` lists their IDs by stage, and both runners build their tag filter from it. Activating a scenario never edits a `.feature` file. Active scenarios run in strict mode, so an undefined step fails.
+
+**Frozen constants.** Scenarios and unit tests contain literal values such as "4 units" or "75 fuel". They pass `features/support/test-constants.ts` through `MissionOptions.constants`, holding the values of section 5, so retuning `core/constants.ts` in Stage 5 does not break them. Only the reference pilot and CON-07 use the real constants.
+
+**Where TDD applies**
+
+| Code | Approach |
+|---|---|
+| `core`, `meta`, `content`, `app/viewmodels`, other pure functions in `app` | Strict TDD with unit tests and `@sim` scenarios |
+| `ui`, `intro` | Strict TDD with component tests, plus `@ui` scenarios |
+| `app/screens`, input, persistence | `@ui` scenarios, and unit tests for anything testable alone |
+| Calculations in `render` (camera, fog, phase blending, color ramp) | Strict TDD, as pure functions |
+| Meshes, materials and shaders in `render` | Visual review and `@ui` smoke checks, with no unit tests |
+
+### 3.7 Component and presentation rules
+
+- `ui` and `intro` components take everything through props and callbacks. Their only hooks are local UI state and `useTranslation`. They hold no game calculations and do not touch `localStorage`, audio or the game loop.
+- One component per file.
+- `app/screens` containers are the only bridge between state and `ui`, like `useRover` in the 2D game.
+- `app/viewmodels` functions are pure and tested. Containers call them and hold no calculations of their own.
+- `render/models` build meshes with no game state. `render/views` draw from `update(state, alpha)` and never change state.
+- The HUD updates at about 10 Hz through a subscription, so React does not re-render at 60 Hz. The canvas never waits for React.
 
 ## 4. Game flow
 
@@ -173,7 +242,13 @@ BOOT -> INTRO (first visit) -> LEVEL_SELECT
 BOOT -> LEVEL_SELECT (intro already seen)
 LEVEL_SELECT <-> DOSSIER | STORAGE | LEADERBOARD | ACHIEVEMENTS | SETTINGS
 LEVEL_SELECT -> BRIEFING -> MISSION -> RESULT -> LEVEL_SELECT | BRIEFING | next BRIEFING
+MISSION -> MISSION (Restart from pause)
+MISSION -> LEVEL_SELECT (Exit from pause)
+RESULT -> MISSION (Restart from a failed or aborted mission)
+RESULT -> CONGRATULATIONS -> LEVEL_SELECT (first completion of level 12)
 ```
+
+Restart goes straight to a new mission with the same loadout and a new orbit seed. Replay from a completed mission goes through the briefing.
 
 The intro is an overlay outside the mission state machine, as in the 2D game, and can be replayed from the top navigation when no mission is running.
 
@@ -189,13 +264,15 @@ DESCENT or SURFACE -> ABORTED (early escape)
 Any live state <-> PAUSED
 ```
 
+`PAUSED` is not a state in `core`. `app` holds it and simply stops calling `step`, so it can happen in any state, including `DEPARTURE` and `EXPLODING`.
+
 | State | Description |
 |---|---|
 | `DEPARTURE` | 3 s scripted intro: the lander separates from the mothership. Input ignored except pause. |
 | `ORBIT` | Asteroid and pirate field. Ends when the distance goal is reached. |
-| `ENTRY` | 1.4 s bright fade that hides the cut from orbit to atmosphere and any material compilation. The simulation is already in descent underneath. |
-| `DESCENT` | Falling toward the planet until the first ground contact. Fuel starts counting here. |
-| `SURFACE` | Hopping and collecting. Begins at the first landing. |
+| `ENTRY` | 1.4 s bright fade that hides the cut from orbit to atmosphere and any material compilation. Gravity, drag and wind already apply, with input ignored except pause and no fuel used. |
+| `DESCENT` | Falling toward the planet until the first contact with the ground or a lake bed. Fuel starts counting here. |
+| `SURFACE` | Hopping and collecting. Begins at the first contact with the ground or a lake bed. |
 | `ESCAPE` | All required minerals on board. The player climbs to the escape altitude. The lander may still land, hop and collect items. |
 | `EXPLODING` | 2.2 s explosion animation. No input. |
 | `COMPLETE` | Escaped with all required minerals. Cargo is committed. |
@@ -217,6 +294,22 @@ All numbers come from the POC, where they were validated with a scripted pilot. 
 | `AIMED_ASTEROID_CHANCE` | 0.15 |
 | `KNOCKBACK`, `INVULNERABLE_TIME` | 25, 1.5 s |
 | `LANDER_HIT_RADIUS` | 0.8 u, centered at height 0.9 |
+| `ASTEROID_SCALE` | 1 to 5, with hit radius `scale * 0.9` |
+| `ASTEROID_SPAWN_Z` | 120 to 700 u ahead at the start, 500 to 700 u when recycled |
+| `ASTEROID_RECYCLE_Z` | 15 u behind the lander |
+| `ASTEROID_DRIFT` | Up to ±2 u/s on X and Y, ±5 u/s on Z |
+| `AIMED_ASTEROID_SPREAD` | ±4 u around the lander |
+| `PIRATE_HIT_RADIUS` | 2.2 u |
+| `PIRATE_SPAWN` | 90 to 130 u to either side, ±20 u on Y, 60 to 160 u ahead |
+| `PIRATE_AIM_SPREAD` | ±3 u on X and Y, ±5 u on Z |
+| `PIRATE_SPEED` | 30 to 45 u/s |
+| `PIRATE_CURVE` | ±10, as `y += sin(life * 2) * curve * dt` |
+| `PIRATE_MAX_LIFE`, `PIRATE_RECYCLE_Z` | 10 s, 20 u behind the lander |
+| `PIRATE_FIRST_DELAY` | 2 to 8 s |
+| `PIRATE_RESPAWN_DELAY` | 1 to 4 s after leaving, 2 to 5 s after a hit |
+| `PIRATE_SPAWN_END` | No new pirates after 95% of the distance goal |
+
+`level.orbit.asteroids` is the number of asteroids alive at once. `level.orbit.pirates` is the size of the pirate pool.
 
 - The camera is third-person behind the lander, looking at the planet, which grows as distance is covered.
 - `W`/`Up` and `Space` move up, `S`/`Down` move down, `A`/`Left` and `D`/`Right` move sideways. `Shift` doubles forward speed.
@@ -234,6 +327,7 @@ Up is +Y. Local coordinates are metres around the landing point. `A`/`D` map to 
 | Constant | Value |
 |---|---|
 | `START_ALTITUDE` | 700 m (absolute Y) |
+| `ENTRY_SPEED` | 8 m/s downward, at `x = z = 0` |
 | `BASE_GRAVITY` | 6 m/s², multiplied by `level.gravity` |
 | `THRUST` | 22 m/s² |
 | `V_DRAG` | 0.12 /s |
@@ -251,13 +345,15 @@ ax = wind.x + (side && fuel > 0 ? moveX * H_ACCEL : 0) - H_DRAG * vx
 az = wind.z + (side && fuel > 0 ? -moveY * H_ACCEL : 0) - H_DRAG * vz
 ```
 
-- **Wind** is a horizontal force from smooth noise over mission time: angle `noise(t * 0.05) * 2π`, strength `level.wind * (0.6 + 0.4 * noise(t * 0.1))`. It applies only while airborne and out of the water.
+- **Integration** is semi-implicit Euler: velocity first, then position with the new velocity.
+- **Burn.** `side` means `moveX` or `moveY` is not 0. `FUEL_BURN` and `SIDE_BURN` add up when both are in use. A diagonal is not normalized and uses one `SIDE_BURN`.
+- **Wind** is a horizontal force from smooth noise over mission time: angle `noise(t * 0.05, 3.7) * 2π`, strength `level.wind * (0.6 + 0.4 * noise(t * 0.1, 9.1))`. It applies only while airborne and out of the water.
 - **Landing.** On ground contact, `impact = hypot(vy, 0.5 * horizontalSpeed)`.
   - `impact <= SAFE_IMPACT`: parked safely.
   - `SAFE_IMPACT < impact <= CRASH_IMPACT`: lose 1 HP, and park if any HP remain.
   - `impact > CRASH_IMPACT`: the lander explodes, whatever its HP.
 - **No driving.** While parked, velocity is zero and movement keys do nothing except a short hint. Wind does not move a parked lander.
-- **Hop.** A fresh `Space` press while parked lifts off at `HOP_SPEED` and costs `HOP_FUEL`. Holding `Space` at touchdown must **not** cause a hop, which is why the hop needs `thrustPressed` and not `thrust`.
+- **Hop.** A fresh `Space` press while parked lifts off at `HOP_SPEED` and costs `HOP_FUEL`. Holding `Space` at touchdown must **not** cause a hop, which is why the hop needs `thrustPressed` and not `thrust`. A hop needs fuel above 0. With less than `HOP_FUEL` it still happens and leaves fuel at 0, so the lander is never stuck without counting as stranded.
 - **Out of fuel.** Thrusters stop. A lander in the air falls.
 - **Slopes** do not tip the lander in v1. Its height is the ground height at its center.
 
@@ -271,13 +367,14 @@ az = wind.z + (side && fuel > 0 ? -moveY * H_ACCEL : 0) - H_DRAG * vz
 | `WATER_DRAG` | 2 /s |
 | `WATER_GRAVITY` | 0.35 of gravity |
 
-- The lander is **in water** when `y + 0.8 < seaLevel`. Turbines then replace the thrusters automatically and use the battery, not fuel. There is no mode key.
-- Battery drains only while a turbine is in use (`Space` or movement). With an empty battery the lander sinks.
+- `seaY = level.seaLevel * level.amp` is the liquid's height in metres. With `liquid: 'none'` there is no in-water state, and `seaLevel` only affects colors and site rules.
+- The lander is **in water** when `y + 0.8 < seaY`. Turbines then replace the thrusters automatically and use the battery, not fuel. There is no mode key.
+- Battery drains only while a turbine is in use (`Space` or movement). With an empty battery the lander sinks. Battery and laser never exceed the mission's effective maximum.
 - In water there is no parked state and no wind. The lander can hover along the bottom and move, because turbines allow it.
-- Hitting the lake bed above `SAFE_IMPACT` loses 1 HP.
+- Hitting the lake bed with `-vy` above `SAFE_IMPACT` loses 1 HP. Impact on a lake bed never destroys the lander by itself, whatever the speed, but losing the last HP still does.
 - Crossing the surface upward returns to thrusters, which use fuel.
 - **No turbines available:** water gives no propulsion. The lander sinks, and on the bed the stranded timer starts. Verdania and the other tool-less levels have water as a real hazard until turbines are unlocked.
-- The screen is tinted when `y + 1.5 < seaLevel`, and the engine glow turns blue.
+- The screen is tinted when `y + 1.5 < seaY`, and the engine glow turns blue.
 - **Hazard liquids.** A level may declare `liquid: 'water' | 'acid' | 'lava'`. Acid doubles `TURBINE_BURN`. Lava destroys the lander on contact.
 
 ### 5.4 Minerals and tools
@@ -295,28 +392,28 @@ az = wind.z + (side && fuel > 0 ? -moveY * H_ACCEL : 0) - H_DRAG * vz
 - **Surface mineral:** a visible crystal, collected by contact, in the air or parked.
 - **Underwater mineral:** a crystal on a lake bed, collected by contact.
 - **Buried mineral:** invisible and not on the compass until the radar finds it.
-  - `Q` emits an expanding ring. Radar works anywhere on the planet and costs nothing.
-  - Out of range, it reports only the approximate distance to the nearest buried mineral, rounded to 10 m.
+  - `Q` emits an expanding ring. Radar works anywhere on the planet and costs nothing. It does nothing in orbit.
+  - Out of range, it reports only the approximate distance to the nearest buried mineral, rounded to 10 m. With no buried required mineral left, it reports "no signal".
   - In range, it marks the mineral `detected` (permanent for the mission), adds it to the compass and shows a beacon for `BEACON_TIME`.
 - **Laser:** holding `E` while parked on land digs under the lander and spends laser charge.
   - A crater within `CRATER_MERGE_DISTANCE` deepens, otherwise a new one starts.
   - Crater shape: `depth * (1 - d² / r²)` inside radius `r`.
-  - The lander follows the floor down.
+  - The lander follows the floor down. Craters have no maximum depth. If the floor drops below the liquid's level, the rules of that liquid apply, including lava.
   - A buried mineral is `exposed` when the ground above it falls to within `EXPOSE_MARGIN` of the mineral.
   - Only exposed minerals can be collected.
   - The laser needs no radar, but digging blind can waste the whole charge.
   - An empty laser with a required mineral still buried means the mission cannot be won. This is not an automatic failure: the HUD says so, and the player restarts or leaves, which ends in `ABORTED`.
-- **Compass:** points at the nearest uncollected known mineral, with distance and type. When only undetected buried minerals remain, it shows "use radar".
+- **Compass:** points at the nearest uncollected known mineral, with distance and type. When only undetected buried minerals remain, it shows "use radar". In `ESCAPE` it shows the metres left to climb.
 - **Tools available in a mission:** `level.tools` plus tools the player has unlocked. A level that requires a tool always provides it.
 
 ### 5.5 Escape and mission end
 
 - **Escape altitude** is `START_ALTITUDE`, the altitude where the descent began.
-- The check is armed only after the lander has been at least `ESCAPE_ARM_MARGIN` (100 m) below that altitude. Without this, holding `Space` during entry would end the mission at once.
+- The check is armed only after the lander has been at least `ESCAPE_ARM_MARGIN` (100 m) below that altitude. Without this, holding `Space` at the start of the descent would end the mission at once.
 - Reaching the escape altitude while armed:
   - All required minerals on board: `COMPLETE`.
   - Any missing: `ABORTED`, shown as "Mission failed: early escape" with the counts.
-- Climbing within `ESCAPE_WARN_MARGIN` (200 m) of it with minerals missing shows a warning with the metres left.
+- Climbing (`vy > 0`) within `ESCAPE_WARN_MARGIN` (200 m) of it, with the check armed and minerals missing, shows a warning with the metres left.
 - Optional items are never needed for escape.
 
 **Failure causes**
@@ -341,7 +438,7 @@ Respect `prefers-reduced-motion` and the reduced-flash setting: no shake, softer
 
 | Action | Keys | Notes |
 |---|---|---|
-| Move | `W A S D` or arrow keys | Identical in every state. |
+| Move | `W A S D` or arrow keys | `W`/`S` mean up and down in orbit, and forward and back on the planet. `A`/`D` always mean sideways. |
 | Thrust, brake, hop, swim up | `Space` | |
 | Boost | `Shift` | Orbit only. |
 | Laser | `E` (hold) | Parked only. |
@@ -369,19 +466,21 @@ interface LevelConfig {
   radius: number;
   gravity: number;            // multiplier of BASE_GRAVITY
   wind: number;
-  seaLevel: number;           // normalized height
+  seaLevel: number;           // normalized height. In metres, seaY = seaLevel * amp
   liquid: 'none' | 'water' | 'acid' | 'lava';
   amp: number;
   freq: number;
   seed: number;
   palette: [Hex, Hex, Hex, Hex, Hex, Hex]; // deep, shallow, sand, ground, rock, peak
   atmosphere: Hex;
+  sky: { top: Hex; bottom: Hex };
   fuel: number;
   battery: number;
   laser: number;              // seconds of charge
   tools: ToolId[];
   orbit: { duration: number; asteroids: number; pirates: number };
   landingDir: [number, number, number]; // baked
+  siteRange: [number, number]; // metres from landing, default [40, 110]
   minerals: MineralSite[];    // baked: { id, type, x, z, mineralKind }
   items: ItemSite[];          // baked: { id, moduleId, type, x, z, requires: ToolId[] }
   parTime: number;            // seconds
@@ -398,13 +497,13 @@ Site rules, from the POC:
 
 | Type | Terrain condition | Distance from landing |
 |---|---|---|
-| Surface | `y > seaY + 3` | 40 to 110 m |
-| Buried | `y > seaY + 6` | 40 to 110 m |
-| Underwater | `seaY - 8 < y < seaY - 3` | 40 to 110 m |
+| Surface | `y > seaY + 3` | Within `siteRange` |
+| Buried | `y > seaY + 6` | Within `siteRange` |
+| Underwater | `seaY - 8 < y < seaY - 3` | Within `siteRange` |
 | Any two sites | At least 35 m apart | |
 | Landing point | `y > seaY + 1` | |
 
-Later levels may widen the range, since a wider range costs more fuel.
+Later levels may set a wider `siteRange`, since a wider range costs more fuel.
 
 ### 6.2 The 12 planets
 
@@ -425,9 +524,11 @@ Identity and physics come from the 2D game. Mineral counts are required minerals
 | 11 | Ferrox | MB-56b | Metallic ⚙️ | 72.3 | 1.3 | 2/2/1 | Turbines, laser | Water | 6 | 130 | 130 | 6 | 52 / 55 / 7 |
 | 12 | Terminus | WQ-19m | Frozen ❄️ | 88.9 | 1.6 | 2/2/2 | Turbines, laser | Water | 9 | 165 | 140 | 9 | 55 / 60 / 8 |
 
-Fuel first-pass formula: `1.2 * (20 + 25g + n(5 + 5g))`, rounded to 5, with `g` the gravity and `n` the number of minerals. It reproduces the POC's measured use. On a planet whose tools are unlocked but not listed, the mission gets `UNLOCKED_BATTERY` = 60 and `UNLOCKED_LASER` = 6 s.
+Fuel first-pass formula: `1.2 * (20 + 25g + n(5 + 5g))`, rounded to 5, with `g` the gravity and `n` the number of minerals. It reproduces the POC's measured use. Verdania is a deliberate exception: the formula gives 55, and it gets 60 as the tutorial planet. On a planet whose tools are unlocked but not listed, the mission gets `UNLOCKED_BATTERY` = 60 and `UNLOCKED_LASER` = 6 s.
 
-`massEarths`, sky colors and lore come from the 2D game's level files and i18n (section 16).
+`massEarths`, `sky` (`skyColorTop` and `skyColorBottom`) and lore come from the 2D game's level files and i18n (section 16).
+
+`radius`, `amp`, `freq`, `seaLevel`, `seed`, `palette` and `atmosphere` are first proposed in Stage 3, within the POC's ranges (radius 800 to 1200, amp 35 to 60, freq 1.0 to 2.5, seaLevel -0.25 to 0.12), and checked visually by the owner. `parTime` is set in Stage 5.
 
 ### 6.3 Level lore
 
@@ -540,7 +641,7 @@ The step before each mission shows:
 - Three loadout slots filled from owned modules, with recommended modules marked.
 - Launch and Back buttons.
 
-The last loadout is remembered. The loadout cannot change once a mission starts. `applyLoadout(level, modules)` is a pure function, and modules of the same family stack (D-03). With no modules owned, the loadout section explains what modules are and that they are optional.
+The last loadout is remembered. The loadout cannot change once a mission starts. `applyLoadout(level, modules, unlockedTools)` is a pure function in `meta` that returns the `MissionParams` for `createMission`, and modules of the same family stack (D-03). With no modules owned, the loadout section explains what modules are and that they are optional.
 
 ### 7.7 Score and stars
 
@@ -815,8 +916,9 @@ One `localStorage` key, `se3d_save`, validated with zod and versioned:
 - Migrations are ordered functions from each version to the next, and each has a test.
 - Invalid data: keep every section that validates, reset the rest and show a visible warning. Never crash on load.
 - Unavailable storage (private mode): play with in-memory state and show a notice.
-- Save only at mission commit and on settings change. Never during a mission, except the explosion counter in `stats`.
+- Save only at these moments: mission commit, settings change, `introSeen` on Begin, the loadout on Launch, and an explosion. The explosion save writes only the counter in `stats` and any achievement that the counter earns. Nothing else is saved during a mission.
 - Add a Reset Progress option in Settings, with confirmation.
+- Defaults for a new save: language from the browser, falling back to English. Theme from `prefers-color-scheme`.
 
 ### 10.3 Accessibility
 
@@ -866,7 +968,7 @@ The escape reserve mark comes from a small simulation of a full-thrust climb fro
 
 ## 12. Gherkin scenarios
 
-Tags: `@sim` runs against `step()` in Node. `@ui` runs in a browser through Playwright. Copy each block to `frontend/features/<name>.feature` in Stage 0. Scenario IDs are stable, and each stage in section 14 refers to them. "Given a mission on a test level" means a small fixture level with known terrain.
+Tags: `@sim` runs in Node with no browser, against `step()` and other pure functions. `@ui` runs in a browser through Playwright. Copy each block to `frontend/features/<name>.feature` in Stage 0. Only the scenarios listed in `active-scenarios.json` run (section 3.6). Scenario IDs are stable, and each stage in section 14 refers to them. "Given a mission on a test level" means a small fixture level with known terrain.
 
 ### 12.1 Orbit
 
@@ -2045,7 +2147,7 @@ Feature: Content integrity
     And every module appears in exactly one level
 
   @CON-05
-  Scenario: Items never depend on a later level
+  Scenario: Every item is reachable once the campaign is complete
     Then no item in the campaign is unreachable once all 12 levels are complete
 
   @CON-06
@@ -2084,8 +2186,12 @@ Scenarios cover behavior end to end. Unit tests cover the pure functions directl
 | T-INTRO | `intro` | Scene selection by paragraph. Seen flag rules. |
 | T-AUDIO | `app/audio` | `cuesFor` for every event in section 9.4. Loops start and stop with their state. Warnings are rate-limited. Every level's track exists in the catalog. |
 | T-ARCH | Build | ESLint import rules. `core` and `meta` build with no DOM types. |
+| T-VM | `app/viewmodels` | Every viewmodel, from state to what the screen shows. |
+| T-UI | `ui` | Each component with React Testing Library: what it shows for its props, and which callback each control calls. |
+| T-RENDER | `render` pure functions | Camera blend, fog curve, phase blending, color ramp. |
+| T-TEST | `features/support` | Active scenario filter. Every active ID exists in a `.feature` file. |
 
-Coverage target: 90% lines in `core` and `meta`. No coverage target for `render`.
+Coverage target: 90% lines in `core` and `meta`. No coverage target for meshes, materials and shaders in `render`.
 
 ## 14. Delivery stages
 
@@ -2097,23 +2203,24 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 
 - Create the monorepo from section 3.2 with npm workspaces. `infra/` holds only a readme.
 - In `frontend`: Vite, React and TypeScript strict, pinned dependencies.
-- ESLint with layer rules, Prettier, pre-commit hook, Vitest, Cucumber, Playwright.
-- CI: typecheck, lint, unit tests, `@sim` scenarios, `@ui` scenarios, build.
-- Copy this spec to `spec.md`, the scenarios to `frontend/features/`, and add `readme.md` and `claude.md` (working instructions from section 3.5).
+- ESLint with layer rules, Prettier, pre-commit hook, Vitest, React Testing Library, Cucumber, Playwright.
+- `npm run ci`: typecheck, lint, unit tests, `@sim` scenarios, `@ui` scenarios, build. No GitHub workflow until there is a remote (D-16).
+- Copy the scenarios to `frontend/features/`, add `active-scenarios.json`, `readme.md` and `CLAUDE.md` (working instructions from sections 3.5 to 3.7).
 - Folder structure, empty layers, i18n setup, WebGL2 check.
 - Do not add a license file (D-13).
 
-**Done when:** CI is green on a page showing the title in both languages. Scenarios: SET-02, SET-04.
+**Done when:** `npm run ci` is green on a page showing the title in both languages. Scenarios: SET-02, SET-04. Tests: T-I18N, T-ARCH, T-TEST.
 
 ### Stage 1: Simulation core
 
 **Goal:** the POC's rules as pure, tested code with no graphics.
 
-- `MissionState`, `step`, seeded random, events, constants, fixture level.
+- `MissionState`, `step`, seeded random, events, constants, fixture level, frozen test constants.
+- `applyLoadout` with tool resolution and base values. Module effects arrive in Stage 4.
 - Flight, landing, hopping, wind, water, turbines, terrain and craters, radar, laser, multiple minerals, escape, failure causes, orbit.
 - Reference pilot, playing a fixture level in Node.
 
-**Done when:** the pilot completes the fixture level in Node. Scenarios: ORB-*, FLT-*, WAT-01 to WAT-07, MIN-*, ESC-*. Tests: T-FLT, T-TER, T-ORB, T-TOOL, T-MIS.
+**Done when:** the pilot completes the fixture level in Node. Scenarios: ORB-01 to ORB-07, ORB-09 to ORB-11, FLT-*, WAT-01 to WAT-07, MIN-*, ESC-*. Tests: T-FLT, T-TER, T-ORB, T-TOOL, T-MIS.
 
 ### Stage 2: Rendering and vertical slice
 
@@ -2126,7 +2233,7 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 - Mission HUD, pause, result screens with no meta-game.
 - Terrain regeneration in a Worker or across frames.
 
-**Done when:** Verdania's fixture is playable from departure to complete, performance budgets are met on the target device, and a person, not a script, has played it. Scenarios: INP-01 to INP-04, INP-06 to INP-10.
+**Done when:** Verdania's fixture is playable from departure to complete, performance budgets are met on the target device, and a person, not a script, has played it. Scenarios: INP-01 to INP-04, INP-06, INP-08 to INP-10.
 
 ### Stage 3: Levels and selector
 
@@ -2135,10 +2242,11 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 - `LevelConfig`, schema, world types, `bake-levels` tool.
 - 12 level configs and their lore in both languages, with "rover" replaced.
 - Level selector, dossier, briefing without loadout, next planet, congratulations.
-- Save system v1 with validation. Reset progress.
+- Save system v1 with validation.
+- Settings screen with language, theme and Reset Progress. Later stages add player name (6), volumes and quality (8), and reduced flash (9).
 - Liquids: acid and lava.
 
-**Done when:** a player can go from level 1 to level 12. Scenarios: LVL-01 to LVL-08, LVL-10, LVL-11, SAV-*, CON-01, CON-02, CON-03, CON-06, WAT-08, WAT-09, WAT-10.
+**Done when:** a player can go from level 1 to level 12. Scenarios: INP-07, LVL-01 to LVL-08, LVL-10, LVL-11, SAV-01 to SAV-03, SAV-06, SAV-07, SET-01, SET-03, CON-01, CON-02, CON-03, CON-06, WAT-08, WAT-09, WAT-10.
 
 ### Stage 4: Modules, cargo and storage
 
@@ -2151,7 +2259,7 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 - Loadout in the briefing. `applyLoadout`.
 - Hints on level cards.
 
-**Done when:** collect an item, die and lose it, replay and keep it. Scenarios: STO-*, LOA-01 to LOA-06, LVL-09, CON-04, CON-05, CON-08.
+**Done when:** collect an item, die and lose it, replay and keep it. Scenarios: ORB-08, STO-*, LOA-01 to LOA-06, LVL-09, SAV-04, CON-04, CON-05, CON-08.
 
 ### Stage 5: Balance
 
@@ -2171,7 +2279,7 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 - Leaderboard screen stored in the save, player name.
 - Achievements, toasts, achievements screen.
 
-**Done when:** scenarios SCO-* and ACH-* pass.
+**Done when:** scenarios SCO-*, ACH-* and SAV-05 pass.
 
 ### Stage 7: Story intro
 
@@ -2201,7 +2309,7 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 - Touch controls.
 - Test on all browsers in section 10.5.
 
-**Done when:** INP-05 and SET-01, SET-03, SET-05 pass, and the audit findings are closed.
+**Done when:** INP-05 and SET-05 pass, and the audit findings are closed.
 
 ### Stage 10: Release
 
@@ -2232,6 +2340,11 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 | D-11 | Radar is free, and the laser is the limited resource | Radar exists to make the laser worth aiming. The owner stated that relationship directly. |
 | D-12 | Monorepo with `frontend` and `infra` workspaces. Frontend is built first, and infra in Stage 10 | Owner's decision. |
 | D-14 | Score is the main metric, and best time is kept per level | The 2D game's only goal was best time, and this game asks for a points board. |
+| D-16 | The repository is local for now, and `npm run ci` is the gate. The GitHub workflow is added with the remote | Owner's decision. A workflow nothing runs could not be verified. |
+| D-17 | Tests are locked, and scenarios activate through a manifest (section 3.6) | Owner's rule, also used in the arcade monorepo. Copying all scenarios in Stage 0 would otherwise leave `main` red. |
+| D-18 | `@sim` scenarios and unit tests use frozen constants | Stage 5 can retune values without changing tests. |
+| D-19 | `core` receives resolved `MissionParams` instead of a module list | `core` may not import `meta`, where `applyLoadout` lives. |
+| D-20 | `ui` is purely presentational, and containers in `app/screens` connect it (section 3.7) | Makes components testable alone and keeps the layer rules strict. |
 
 ### Open decisions, with the default used in this spec
 

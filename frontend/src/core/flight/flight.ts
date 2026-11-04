@@ -36,7 +36,9 @@ function stepInWater(state: MissionState, input: InputFrame, dt: number): void {
   lander.parked = false;
 
   if (powered && (input.thrust || input.moveX !== 0 || input.moveY !== 0)) {
-    state.battery = Math.max(0, state.battery - c.TURBINE_BURN * dt);
+    const burn =
+      c.TURBINE_BURN * (state.params.level.liquid === 'acid' ? c.ACID_BURN_MULTIPLIER : 1);
+    state.battery = Math.max(0, state.battery - burn * dt);
     state.propulsion = 'turbines';
   }
   const up = input.thrust && powered ? c.TURBINE_UP : 0;
@@ -175,6 +177,11 @@ export function stepFlight(
 
   const nowInWater = isInWater(level, lander.y, c);
   if (nowInWater !== wasInWater) events.push({ type: nowInWater ? 'Submerged' : 'Surfaced' });
+
+  if (nowInWater && level.liquid === 'lava') {
+    explode(state, events, 'lava');
+    return;
+  }
 
   let onLakeBed = false;
   if (nowInWater) onLakeBed = touchLakeBed(state, ground, events);

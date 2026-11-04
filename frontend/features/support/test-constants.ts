@@ -70,6 +70,7 @@ export const TEST_CONSTANTS: GameConstants = Object.freeze({
   IMPACT_SIDE_FACTOR: 0.5,
 
   TURBINE_BURN: 6,
+  ACID_BURN_MULTIPLIER: 2,
   SOLAR_CHARGE: 1.5,
   TURBINE_UP: 14,
   TURBINE_ACCEL: 20,

@@ -120,6 +120,7 @@
     "crash": "El módulo chocó contra el suelo demasiado rápido y explotó.",
     "hard-landing": "El módulo sufrió un aterrizaje brusco de más.",
     "lake-bed": "El módulo golpeó el lecho del lago con demasiada fuerza una vez de más.",
+    "lava": "El módulo tocó la lava y quedó destruido.",
     "stranded": "El módulo se quedó sin combustible y está varado en el planeta.",
     "battery": "La batería se agotó bajo el agua y las turbinas no pueden sacar el módulo."
   },
@@ -128,6 +129,7 @@
     "crash": "Consejo: frena con tiempo. La lectura de impacto te avisa si vas demasiado rápido.",
     "hard-landing": "Consejo: no pases del límite seguro y recuerda que la velocidad lateral también cuenta.",
     "lake-bed": "Consejo: mantén Espacio para frenar antes de llegar al fondo.",
+    "lava": "Consejo: mantente sobre la lava. Destruye el módulo al contacto, sin importar sus PV.",
     "stranded": "Consejo: la marca del indicador de combustible es lo que necesita el escape. Mantente por encima.",
     "battery": "Consejo: vigila la batería y sal del agua antes de que se agote."
   }

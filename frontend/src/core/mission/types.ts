@@ -27,7 +27,7 @@ export type MissionPhase =
   | 'ABORTED';
 
 export type FailureCause =
-  'collision' | 'crash' | 'hard-landing' | 'lake-bed' | 'stranded' | 'battery';
+  'collision' | 'crash' | 'hard-landing' | 'lake-bed' | 'lava' | 'stranded' | 'battery';
 
 export type DamageSource = 'asteroid' | 'pirate' | 'landing' | 'lake-bed';
 

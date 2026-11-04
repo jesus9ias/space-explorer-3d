@@ -68,6 +68,7 @@ export const CONSTANTS = {
 
   // Water
   TURBINE_BURN: 6,
+  ACID_BURN_MULTIPLIER: 2,
   SOLAR_CHARGE: 1.5,
   TURBINE_UP: 14,
   TURBINE_ACCEL: 20,

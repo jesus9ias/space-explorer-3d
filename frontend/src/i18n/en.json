@@ -120,6 +120,7 @@
     "crash": "The lander hit the ground too fast and exploded.",
     "hard-landing": "The lander took one hard landing too many.",
     "lake-bed": "The lander hit the lake bed too hard, once too often.",
+    "lava": "The lander touched the lava and was destroyed.",
     "stranded": "The lander ran out of fuel and is stranded on the planet.",
     "battery": "The battery died underwater, and the turbines can't lift the lander out."
   },
@@ -128,6 +129,7 @@
     "crash": "Tip: start braking early. The impact reading tells you when you are too fast.",
     "hard-landing": "Tip: stay under the safe limit, and remember that sideways speed counts too.",
     "lake-bed": "Tip: hold Space to slow down before reaching the bottom.",
+    "lava": "Tip: stay above the lava. It destroys the lander on contact, whatever its HP.",
     "stranded": "Tip: the mark on the fuel gauge is what the escape needs. Stay above it.",
     "battery": "Tip: watch the battery, and leave the water before it runs out."
   }

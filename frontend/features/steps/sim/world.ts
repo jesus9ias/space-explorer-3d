@@ -9,11 +9,15 @@ export class SimWorld {
   history: MissionState[] = [];
   /** Values saved by a Given or When step, to compare in a Then step. */
   baseline!: MissionState;
+  /** The state when the scenario began. */
+  initial!: MissionState;
   boostRatio?: number;
+  finalStates?: [MissionState, MissionState];
 
   begin(state: MissionState): void {
     this.state = state;
     this.baseline = state;
+    this.initial = state;
     this.events = [];
     this.history = [];
   }

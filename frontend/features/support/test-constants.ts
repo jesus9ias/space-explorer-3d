@@ -78,6 +78,7 @@ export const TEST_CONSTANTS: GameConstants = Object.freeze({
   WATER_LINE_OFFSET: 0.8,
 
   CONTACT_RADIUS: 3,
+  CRYSTAL_HEIGHT: 1.2,
   RADAR_RADIUS: 50,
   RADAR_COOLDOWN: 1.5,
   RADAR_ROUNDING: 10,

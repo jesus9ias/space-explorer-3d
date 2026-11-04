@@ -383,6 +383,7 @@ az = wind.z + (side && fuel > 0 ? -moveY * H_ACCEL : 0) - H_DRAG * vz
 | Constant | Value |
 |---|---|
 | `CONTACT_RADIUS` | 3 m, from the lander's center (height 0.9) |
+| `CRYSTAL_HEIGHT` | 1.2 m above the ground, for surface and underwater sites |
 | `RADAR_RADIUS`, `RADAR_COOLDOWN` | 50 m, 1.5 s |
 | `BEACON_TIME` | 6 s |
 | `DIG_RATE` | 1.5 m/s |

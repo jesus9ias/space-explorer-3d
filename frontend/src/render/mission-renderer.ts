@@ -102,7 +102,16 @@ export function createMissionRenderer(
     dispose() {
       window.removeEventListener('resize', resize);
       terrain.dispose();
+      // Every level builds its own scene, so a finished one must give all of it back.
+      scene.traverse((object) => {
+        if (object instanceof THREE.Mesh || object instanceof THREE.Points) {
+          object.geometry.dispose();
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          materials.forEach((material: THREE.Material) => material.dispose());
+        }
+      });
       renderer.dispose();
+      renderer.forceContextLoss();
     },
   };
 }

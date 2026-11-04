@@ -3,9 +3,6 @@
     "title": "Space Explorer 3D",
     "loading": "Preparing the mission…"
   },
-  "title": {
-    "launch": "Launch"
-  },
   "language": {
     "label": "Language",
     "en": "English",
@@ -74,7 +71,8 @@
     "earlyEscape": "Warning: leaving now fails the mission ({{metres}} m left)",
     "radarFound": "Buried mineral located! Land on the beacon and dig with E",
     "radarNoSignal": "No signal",
-    "radarDistance": "Weak signal: about {{metres}} m away. Move and try again"
+    "radarDistance": "Weak signal: about {{metres}} m away. Move and try again",
+    "sinking": "No turbines here: the lander can't move in this liquid"
   },
   "pause": {
     "title": "Paused",
@@ -113,7 +111,8 @@
     "abortedNote": "You left the planet with minerals missing, and the cargo was lost.",
     "replay": "Replay",
     "restart": "Restart",
-    "back": "Back to missions"
+    "back": "Back to missions",
+    "next": "Next planet"
   },
   "cause": {
     "collision": "The lander took too many hits from obstacles in orbit.",
@@ -196,5 +195,63 @@
         "p3": "We came to Terminus because it holds the last and greatest reserve our probes ever found — the reason the whole expedition reaches this far. Beyond it there is nothing charted, and no fuel to go looking."
       }
     }
+  },
+  "select": {
+    "title": "Missions",
+    "settings": "Settings",
+    "play": "Play",
+    "info": "Info",
+    "locked": "Locked",
+    "distance": "{{value}} light years",
+    "gravity": "Gravity {{value}}x",
+    "bestScore": "Best score: {{value}}",
+    "bestTime": "Best time: {{value}} s",
+    "stars": "{{count}} of 3 stars"
+  },
+  "dossier": {
+    "eyebrow": "Planet dossier",
+    "distance": "Distance",
+    "mass": "Mass",
+    "massValue": "{{value}}x Earth masses",
+    "gravity": "Gravity",
+    "gravityValue": "{{value}}x",
+    "characteristics": "Unique characteristics",
+    "completions": "Completed {{count}} times",
+    "close": "Close"
+  },
+  "briefing": {
+    "eyebrow": "Mission briefing",
+    "minerals": "Required minerals",
+    "surface": "{{count}} on the surface",
+    "underwater": "{{count}} underwater",
+    "buried": "{{count}} buried",
+    "resources": "Resources",
+    "fuel": "Fuel: {{value}}",
+    "battery": "Battery: {{value}}",
+    "laser": "Laser: {{value}} s",
+    "hp": "HP: {{value}}",
+    "launch": "Launch",
+    "back": "Back"
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "reset": "Reset progress",
+    "resetConfirm": "This erases all your progress and can't be undone. Are you sure?",
+    "resetYes": "Yes, erase everything",
+    "resetNo": "Cancel",
+    "close": "Close"
+  },
+  "congratulations": {
+    "title": "Congratulations!",
+    "body": "You have reached the edge of the map and come back with every mineral. Humanity has its future again, thanks to you.",
+    "back": "Back to missions"
+  },
+  "notice": {
+    "noStorage": "This browser is blocking storage, so your progress will not be saved.",
+    "invalidSave": "Some saved data was invalid and has been reset."
   }
 }

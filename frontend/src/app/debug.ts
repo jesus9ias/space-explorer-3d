@@ -10,6 +10,8 @@ export interface DebugOptions {
   mission: boolean;
   /** Run with no drawing, for tests of the HUD and input: ?render=off */
   renderOff: boolean;
+  /** Open this level: ?level=3 */
+  level: number | null;
   /** Skip ahead: ?phase=orbit, descent, surface or escape */
   phase: string | null;
   /** No orbit collisions: ?god */
@@ -21,6 +23,7 @@ export interface DebugOptions {
 export const NO_DEBUG: DebugOptions = {
   mission: false,
   renderOff: false,
+  level: null,
   phase: null,
   god: false,
   perf: false,
@@ -30,7 +33,8 @@ export const NO_DEBUG: DebugOptions = {
 export function readDebugOptions(search: string): DebugOptions {
   const params = new URLSearchParams(search);
   return {
-    mission: params.has('mission') || params.has('phase'),
+    mission: params.has('mission') || params.has('phase') || params.has('level'),
+    level: params.has('level') ? Number(params.get('level')) : null,
     renderOff: params.get('render') === 'off',
     phase: params.get('phase'),
     god: params.has('god'),

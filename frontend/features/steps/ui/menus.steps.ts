@@ -74,7 +74,9 @@ When('the player chooses Exit to missions', async ({ page }) => {
   await page.getByRole('button', { name: 'Exit to missions' }).click();
 });
 
+// Used as a When on a fresh page, and as a Then after leaving a mission.
 Then('the level selector shows', async ({ page }) => {
+  if (page.url() === 'about:blank') await page.goto('/');
   await expect(page.getByRole('article')).toHaveCount(LEVELS.length);
 });
 
@@ -89,11 +91,6 @@ Then('storage has not changed', async ({ page }) => {
 Given('level {int} is locked', async ({ page }, levelId: number) => {
   chosenLevel = levelId;
   await seedSave(page, saveWith());
-});
-
-When('the level selector shows', async ({ page }) => {
-  await page.goto('/');
-  await expect(page.getByRole('article')).toHaveCount(LEVELS.length);
 });
 
 Then('the level {int} card shows a lock and an info button', async ({ page }, levelId: number) => {

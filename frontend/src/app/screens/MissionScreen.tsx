@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SLICE_LEVEL } from '../../content/slice-level';
 import { CONSTANTS } from '../../core/constants';
 import { applyLoadout } from '../../meta/loadout';
 import { createMissionRenderer } from '../../render/mission-renderer';
@@ -21,6 +20,7 @@ import { createFixedStepLoop, runOnAnimationFrames } from '../game-loop';
 import { createHudStore, type HudStore } from '../hud-store';
 import { createKeyboard } from '../input';
 import { createMissionController, type MissionController } from '../mission-controller';
+import type { MissionProps } from './RootScreen';
 
 const STEP_SECONDS = 1 / 60;
 const MAX_STEPS_PER_FRAME = 5;
@@ -48,7 +48,17 @@ function PerfReadout() {
   return <div className="perf-readout">{text}</div>;
 }
 
-function MissionOverlay({ session, onExit }: { session: Session; onExit(): void }) {
+function MissionOverlay({
+  session,
+  onExit,
+  onReplay,
+  onNextPlanet,
+}: {
+  session: Session;
+  onExit(): void;
+  onReplay(): void;
+  onNextPlanet?: () => void;
+}) {
   const { controller, store } = session;
   const { hud, result, paused, helpOpen } = useSyncExternalStore(
     store.subscribe,
@@ -72,16 +82,34 @@ function MissionOverlay({ session, onExit }: { session: Session; onExit(): void 
         />
       )}
       {helpOpen && <ControlsHelp onClose={controller.closeHelp} />}
-      {result && <ResultScreen view={result} onRestart={controller.restart} onExit={onExit} />}
+      {result && (
+        <ResultScreen
+          view={result}
+          onRestart={result.kind === 'complete' ? onReplay : controller.restart}
+          onExit={onExit}
+          onNext={onNextPlanet}
+        />
+      )}
     </>
   );
 }
 
-export default function MissionScreen({ onExit }: { onExit(): void }) {
+export default function MissionScreen({
+  level,
+  unlockedTools,
+  onEnded,
+  onExit,
+  onReplay,
+  onNextPlanet,
+}: MissionProps) {
   const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [session, setSession] = useState<Session | null>(null);
   const debug = import.meta.env.DEV ? readDebugOptions(window.location.search) : NO_DEBUG;
+  const latestOnEnded = useRef(onEnded);
+  useEffect(() => {
+    latestOnEnded.current = onEnded;
+  }, [onEnded]);
 
   useEffect(() => {
     let cleanup = () => undefined as void;
@@ -89,9 +117,8 @@ export default function MissionScreen({ onExit }: { onExit(): void }) {
     // In a timeout, so that the loading text paints first and a discarded mount builds nothing.
     const timer = setTimeout(() => {
       const started = performance.now();
-      const level = SLICE_LEVEL;
       const controller = createMissionController({
-        params: applyLoadout(level, [], [], CONSTANTS),
+        params: applyLoadout(level, [], unlockedTools, CONSTANTS),
         orbitGod: debug.god,
         nextSeed: () => Math.floor(Math.random() * MAX_SEED),
       });
@@ -109,6 +136,18 @@ export default function MissionScreen({ onExit }: { onExit(): void }) {
           ? null
           : createMissionRenderer(canvasRef.current, level);
       if (renderer) controller.onEvents((events) => renderer.onEvents(events));
+
+      // Reports each ending once, and again after a restart.
+      let reported = false;
+      const unsubscribeEnding = controller.subscribe(() => {
+        const { phase } = controller.state;
+        if (phase === 'COMPLETE' || phase === 'FAILED' || phase === 'ABORTED') {
+          if (!reported) latestOnEnded.current(phase);
+          reported = true;
+        } else {
+          reported = false;
+        }
+      });
 
       const probe = createDebugProbe();
       let elapsed = 0;
@@ -141,6 +180,7 @@ export default function MissionScreen({ onExit }: { onExit(): void }) {
 
       cleanup = () => {
         stopFrames();
+        unsubscribeEnding();
         keyboard.dispose();
         renderer?.dispose();
         removeDebug();
@@ -151,13 +191,20 @@ export default function MissionScreen({ onExit }: { onExit(): void }) {
       clearTimeout(timer);
       cleanup();
     };
-  }, [debug.god, debug.phase, debug.renderOff]);
+    // A mission starts once. Unlocked tools can only change when it ends.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [level, debug.god, debug.phase, debug.renderOff]);
 
   return (
     <div className="mission">
       <canvas ref={canvasRef} />
       {session ? (
-        <MissionOverlay session={session} onExit={onExit} />
+        <MissionOverlay
+          session={session}
+          onExit={onExit}
+          onReplay={onReplay}
+          onNextPlanet={onNextPlanet}
+        />
       ) : (
         <div className="mission-loading">{t('app.loading')}</div>
       )}

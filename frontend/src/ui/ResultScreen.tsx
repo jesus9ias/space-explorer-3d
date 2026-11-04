@@ -5,6 +5,8 @@ interface ResultScreenProps {
   view: ResultView;
   onRestart(): void;
   onExit(): void;
+  /** Offered only after a completed mission, when there is a next planet. */
+  onNext?: () => void;
 }
 
 function Details({ view }: { view: ResultView }) {
@@ -39,14 +41,20 @@ function Details({ view }: { view: ResultView }) {
   }
 }
 
-export function ResultScreen({ view, onRestart, onExit }: ResultScreenProps) {
+export function ResultScreen({ view, onRestart, onExit, onNext }: ResultScreenProps) {
   const { t } = useTranslation();
+  const showNext = view.kind === 'complete' && onNext !== undefined;
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-labelledby="result-title">
       <h2 id="result-title">{t(`result.${view.kind}`)}</h2>
       <Details view={view} />
       <div className="modal-actions">
-        <button type="button" autoFocus onClick={onRestart}>
+        {showNext && (
+          <button type="button" autoFocus onClick={onNext}>
+            {t('result.next')}
+          </button>
+        )}
+        <button type="button" autoFocus={!showNext} onClick={onRestart}>
           {t(view.kind === 'complete' ? 'result.replay' : 'result.restart')}
         </button>
         <button type="button" onClick={onExit}>

@@ -87,6 +87,10 @@ export function createTerrainView(level: LevelConfig): TerrainView {
     opacity: 0,
     roughness: 0.2,
     depthWrite: false,
+    ...(level.liquid === 'lava' && {
+      emissive: new THREE.Color(level.palette[0]),
+      emissiveIntensity: 1,
+    }),
   });
   const water = new THREE.Mesh(waterGeometry, waterMaterial);
   water.frustumCulled = false;

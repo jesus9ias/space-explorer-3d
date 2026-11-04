@@ -98,7 +98,9 @@ function promptFor(state: MissionState, extras: HudExtras): PromptView | null {
   if (phase === 'ORBIT') return prompt('orbitControls');
   if (!isOnPlanet(state)) return null;
 
-  if (isInWater(state.params.level, lander.y, state.constants)) return prompt('turbines');
+  if (isInWater(state.params.level, lander.y, state.constants)) {
+    return prompt(state.params.tools.includes('turbines') ? 'turbines' : 'sinking');
+  }
   if (extras.laserHeld && !lander.parked) return prompt('landFirst');
   if (phase === 'ESCAPE') {
     if (lander.parked) return prompt('escapeHold');

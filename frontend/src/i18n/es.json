@@ -3,9 +3,6 @@
     "title": "Explorador Espacial 3D",
     "loading": "Preparando la misión…"
   },
-  "title": {
-    "launch": "Despegar"
-  },
   "language": {
     "label": "Idioma",
     "en": "English",
@@ -74,7 +71,8 @@
     "earlyEscape": "Atención: salir ahora hace fallar la misión (faltan {{metres}} m)",
     "radarFound": "¡Mineral enterrado localizado! Aterriza en la baliza y cava con E",
     "radarNoSignal": "Sin señal",
-    "radarDistance": "Señal débil: a unos {{metres}} m. Muévete y prueba otra vez"
+    "radarDistance": "Señal débil: a unos {{metres}} m. Muévete y prueba otra vez",
+    "sinking": "Sin turbinas: el módulo no puede moverse en este líquido"
   },
   "pause": {
     "title": "En pausa",
@@ -113,7 +111,8 @@
     "abortedNote": "Saliste del planeta sin todos los minerales y se perdió la carga.",
     "replay": "Repetir",
     "restart": "Reiniciar",
-    "back": "Volver a misiones"
+    "back": "Volver a misiones",
+    "next": "Siguiente planeta"
   },
   "cause": {
     "collision": "El módulo recibió demasiados golpes de obstáculos en órbita.",
@@ -196,5 +195,63 @@
         "p3": "Vinimos a Terminus porque guarda la última y mayor reserva que nuestras sondas hallaron jamás — la razón de que toda la expedición llegue tan lejos. Más allá no hay nada cartografiado, ni combustible para ir a buscarlo."
       }
     }
+  },
+  "select": {
+    "title": "Misiones",
+    "settings": "Ajustes",
+    "play": "Jugar",
+    "info": "Info",
+    "locked": "Bloqueado",
+    "distance": "{{value}} años luz",
+    "gravity": "Gravedad {{value}}x",
+    "bestScore": "Mejor puntuación: {{value}}",
+    "bestTime": "Mejor tiempo: {{value}} s",
+    "stars": "{{count}} de 3 estrellas"
+  },
+  "dossier": {
+    "eyebrow": "Expediente del planeta",
+    "distance": "Distancia",
+    "mass": "Masa",
+    "massValue": "{{value}}x la masa de la Tierra",
+    "gravity": "Gravedad",
+    "gravityValue": "{{value}}x",
+    "characteristics": "Características únicas",
+    "completions": "Completado {{count}} veces",
+    "close": "Cerrar"
+  },
+  "briefing": {
+    "eyebrow": "Informe de misión",
+    "minerals": "Minerales requeridos",
+    "surface": "{{count}} en la superficie",
+    "underwater": "{{count}} bajo el agua",
+    "buried": "{{count}} enterrados",
+    "resources": "Recursos",
+    "fuel": "Combustible: {{value}}",
+    "battery": "Batería: {{value}}",
+    "laser": "Láser: {{value}} s",
+    "hp": "PV: {{value}}",
+    "launch": "Despegar",
+    "back": "Volver"
+  },
+  "settings": {
+    "title": "Ajustes",
+    "language": "Idioma",
+    "theme": "Tema",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "reset": "Borrar progreso",
+    "resetConfirm": "Esto borra todo tu progreso y no se puede deshacer. ¿Seguro?",
+    "resetYes": "Sí, borrar todo",
+    "resetNo": "Cancelar",
+    "close": "Cerrar"
+  },
+  "congratulations": {
+    "title": "¡Felicidades!",
+    "body": "Llegaste al borde del mapa y volviste con todos los minerales. La humanidad recupera su futuro gracias a ti.",
+    "back": "Volver a misiones"
+  },
+  "notice": {
+    "noStorage": "Este navegador bloquea el almacenamiento, así que tu progreso no se guardará.",
+    "invalidSave": "Algunos datos guardados no eran válidos y se han restablecido."
   }
 }

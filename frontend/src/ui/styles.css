@@ -1,19 +1,31 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --color-bg: #f4f5fa;
+  --color-surface: #ffffff;
   --color-text: #14162b;
+  --color-muted: #4a4f6e;
   --color-border: #6a6f8f;
   --color-accent: #2f3fb5;
   --color-accent-text: #ffffff;
 }
 
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #0b0d1c;
+  --color-surface: #161a33;
+  --color-text: #eef0ff;
+  --color-muted: #b4b8d4;
+  --color-border: #8a8fb0;
+  --color-accent: #9fb0ff;
+  --color-accent-text: #0b0d1c;
+}
+
+/* Before the save loads, and with no JavaScript choice yet. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
+    color-scheme: dark;
     --color-bg: #0b0d1c;
     --color-text: #eef0ff;
-    --color-border: #8a8fb0;
-    --color-accent: #9fb0ff;
-    --color-accent-text: #0b0d1c;
   }
 }
 
@@ -47,6 +59,217 @@ body {
 .title-screen p {
   margin: 0;
   max-width: 40rem;
+}
+
+.level-select {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.level-select__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.level-select__bar h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 4vw, 2.25rem);
+}
+
+.level-select__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.level-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
+.level-card[data-locked='true'] {
+  opacity: 0.85;
+}
+
+.level-card p {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.level-card__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.level-card__icon {
+  font-size: 1.75rem;
+}
+
+.level-card__code {
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+
+.level-card__name {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.level-card p.level-card__locked {
+  font-weight: 600;
+}
+
+.level-card__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.stars {
+  color: var(--color-accent);
+  letter-spacing: 2px;
+}
+
+.level-select button:not(.primary-button),
+.dialog button:not(.primary-button),
+.briefing button:not(.primary-button) {
+  padding: 8px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.level-select button:focus-visible,
+.dialog button:focus-visible,
+.briefing button:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.level-select button[aria-pressed='true'],
+.dialog button[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.level-card .primary-button,
+.briefing .primary-button {
+  padding: 8px 20px;
+  font-size: 1rem;
+}
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
+  background: rgb(0 0 0 / 60%);
+}
+
+.dialog {
+  width: 100%;
+  max-width: 640px;
+  padding: 20px;
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.dialog h2,
+.dialog h3 {
+  margin: 12px 0 8px;
+}
+
+.dialog p {
+  margin: 0 0 8px;
+}
+
+.dialog__eyebrow {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.dossier-stats {
+  margin: 12px 0;
+  display: grid;
+  gap: 4px;
+}
+
+.dossier-stats > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dossier-stats dt {
+  color: var(--color-muted);
+}
+
+.dossier-stats dd {
+  margin: 0;
+}
+
+.briefing {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.briefing h1 {
+  margin: 0 0 16px;
+}
+
+.briefing h2 {
+  margin: 16px 0 4px;
+  font-size: 1.1rem;
+}
+
+.briefing p {
+  margin: 0 0 4px;
+}
+
+.notices {
+  padding: 8px 16px;
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.notices p {
+  margin: 0;
 }
 
 .primary-button {

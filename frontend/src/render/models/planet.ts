@@ -95,6 +95,10 @@ export function createPlanetModel(level: LevelConfig): PlanetModel {
           transparent: true,
           opacity: 0.8,
           roughness: 0.3,
+          ...(level.liquid === 'lava' && {
+            emissive: new THREE.Color(level.palette[0]),
+            emissiveIntensity: 1,
+          }),
         }),
       ),
     );

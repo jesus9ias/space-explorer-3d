@@ -213,6 +213,8 @@ interface InputFrame {
 
 **Active scenarios.** All scenarios are copied in Stage 0, but only those of finished or current stages run. `frontend/features/active-scenarios.json` lists their IDs by stage, and both runners build their tag filter from it. Activating a scenario never edits a `.feature` file. Active scenarios run in strict mode, so an undefined step fails.
 
+**Where `@ui` runs.** On a development build, whose debug API (`window.dbg`, `?phase=`, `?render=off`) lets scenarios set up and read a mission. Scenarios that do not need a picture use `?render=off`, so they do not depend on a graphics card. SET-05 runs on the production build, because that is what it tests. `frontend/e2e/` holds a smoke test that draws a whole mission on a software renderer.
+
 **Frozen constants.** Scenarios and unit tests contain literal values such as "4 units" or "75 fuel". They pass `features/support/test-constants.ts` through `MissionOptions.constants`, holding the values of section 5, so retuning `core/constants.ts` in Stage 5 does not break them. Only the reference pilot and CON-07 use the real constants.
 
 **Where TDD applies**
@@ -2347,6 +2349,7 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 | D-18 | `@sim` scenarios and unit tests use frozen constants | Stage 5 can retune values without changing tests. |
 | D-19 | `core` receives resolved `MissionParams` instead of a module list | `core` may not import `meta`, where `applyLoadout` lives. |
 | D-20 | `ui` is purely presentational, and containers in `app/screens` connect it (section 3.7) | Makes components testable alone and keeps the layer rules strict. |
+| D-21 | `@ui` scenarios run on a development build, except SET-05 | Production builds have no debug API, by section 10.4, and the scenarios need one to set up a mission. |
 
 ### Open decisions, with the default used in this spec
 

@@ -191,12 +191,6 @@ describe('mission controller', () => {
 
   it('counts damage for the screen flash', () => {
     const { controller } = setup();
-    const state = withState(parkedAt(controller.state), {
-      phase: 'DESCENT',
-      lander: { y: 100, vy: -18, parked: false },
-    });
-    const y = state.lander.y;
-    expect(y).toBe(100);
     expect(controller.damageCount).toBe(0);
     const start = controller.state;
     controller.setStateForDebug(

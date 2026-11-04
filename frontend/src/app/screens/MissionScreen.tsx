@@ -95,7 +95,9 @@ export default function MissionScreen({ onExit }: { onExit(): void }) {
         orbitGod: debug.god,
         nextSeed: () => Math.floor(Math.random() * MAX_SEED),
       });
-      if (debug.phase) controller.setStateForDebug(jumpToPhase(controller.state, debug.phase));
+      if (import.meta.env.DEV && debug.phase) {
+        controller.setStateForDebug(jumpToPhase(controller.state, debug.phase));
+      }
 
       const keyboard = createKeyboard(window, {
         onAction: controller.action,
@@ -159,7 +161,7 @@ export default function MissionScreen({ onExit }: { onExit(): void }) {
       ) : (
         <div className="mission-loading">{t('app.loading')}</div>
       )}
-      {debug.perf && <PerfReadout />}
+      {import.meta.env.DEV && debug.perf && <PerfReadout />}
     </div>
   );
 }

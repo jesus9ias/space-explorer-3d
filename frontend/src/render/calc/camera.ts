@@ -4,7 +4,8 @@ export const CHASE_BACK = 16;
 export const CHASE_UP = 8;
 export const TOP_VIEW_UP = 25;
 const CLEARANCE = 1.5;
-const SAMPLES = [0.25, 0.5, 0.75, 1];
+// Every 2 m of the 16 m behind the lander: a crater rim is narrow, and can fall between samples.
+const SAMPLES = [0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1];
 
 export function smoothstep(value: number, low: number, high: number): number {
   const t = Math.min(1, Math.max(0, (value - low) / (high - low)));

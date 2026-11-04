@@ -3,7 +3,7 @@ import { BAKED_SITES } from './baked-sites';
 import { LEVEL_DEFINITIONS } from './definitions';
 
 export const LEVELS: LevelConfig[] = LEVEL_DEFINITIONS.map(
-  ({ counts, mineralKind, ...definition }) => {
+  ({ counts, mineralKind, itemPlacements, ...definition }) => {
     const baked = BAKED_SITES[definition.slug];
     if (!baked) throw new Error(`Level ${definition.slug} is not baked: run npm run bake`);
     return {
@@ -16,7 +16,14 @@ export const LEVELS: LevelConfig[] = LEVEL_DEFINITIONS.map(
         z: site.z,
         mineralKind,
       })),
-      items: [],
+      items: baked.items.map((site, i) => ({
+        id: `${definition.slug}.${itemPlacements[i]!.moduleId}`,
+        moduleId: itemPlacements[i]!.moduleId,
+        type: itemPlacements[i]!.type,
+        requires: itemPlacements[i]!.requires,
+        x: site.x,
+        z: site.z,
+      })),
     };
   },
 );

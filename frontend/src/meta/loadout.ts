@@ -1,11 +1,12 @@
+import { LOADOUT_SLOTS, moduleById } from '../content/modules';
 import type { LevelConfig, ModuleId, ToolId } from '../content/types';
 import type { GameConstants } from '../core/constants';
 import type { MissionParams } from '../core/mission/params';
 
-/** Stage 1 resolves tools and base values. Module effects arrive in Stage 4 (spec 14). */
+/** The effective values of one mission: the level, its tools and the loadout (spec 7.6). */
 export function applyLoadout(
   level: LevelConfig,
-  _modules: readonly ModuleId[],
+  modules: readonly ModuleId[],
   unlockedTools: readonly ToolId[],
   constants: GameConstants,
 ): MissionParams {
@@ -13,7 +14,7 @@ export function applyLoadout(
   const toolCharge = (tool: ToolId, levelValue: number, unlockedValue: number) =>
     !level.tools.includes(tool) && tools.includes(tool) ? unlockedValue : levelValue;
 
-  return {
+  const params: MissionParams = {
     level,
     tools,
     fuel: level.fuel,
@@ -28,4 +29,30 @@ export function applyLoadout(
     radarShowsDirection: false,
     allMineralsDetected: false,
   };
+
+  for (const id of modules.slice(0, LOADOUT_SLOTS)) {
+    const { effect, needsTool } = moduleById(id);
+    if (needsTool && !tools.includes(needsTool)) continue;
+    // Amounts add up, so that modules of a family stack (D-03).
+    params.fuel += effect.fuel ?? 0;
+    params.battery += effect.battery ?? 0;
+    params.laser += effect.laser ?? 0;
+    params.hp += effect.hp ?? 0;
+    params.shieldCharges += effect.shieldCharges ?? 0;
+    // These replace the base value.
+    params.windFactor = effect.windFactor ?? params.windFactor;
+    params.safeImpact = effect.safeImpact ?? params.safeImpact;
+    params.crashImpact = effect.crashImpact ?? params.crashImpact;
+    params.radarRadius = effect.radarRadius ?? params.radarRadius;
+    params.radarShowsDirection = effect.radarShowsDirection ?? params.radarShowsDirection;
+    params.allMineralsDetected = effect.allMineralsDetected ?? params.allMineralsDetected;
+  }
+  return params;
+}
+
+/** Equips or takes off a module. A full loadout adds nothing. */
+export function toggleLoadout(loadout: readonly ModuleId[], id: ModuleId): ModuleId[] {
+  if (loadout.includes(id)) return loadout.filter((module) => module !== id);
+  if (loadout.length >= LOADOUT_SLOTS) return [...loadout];
+  return [...loadout, id];
 }

@@ -3,6 +3,7 @@ import type { SiteType } from '../types';
 export interface BakedLevel {
   landingDir: [number, number, number];
   minerals: { type: SiteType; x: number; z: number }[];
+  items: { x: number; z: number }[];
 }
 
 // Written by tools/bake-levels.ts. Do not edit by hand.
@@ -19,6 +20,16 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         type: 'surface',
         x: -102.85,
         z: 12.85,
+      },
+    ],
+    items: [
+      {
+        x: 103.34,
+        z: -23.93,
+      },
+      {
+        x: 25.47,
+        z: 34.75,
       },
     ],
   },
@@ -39,6 +50,12 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         type: 'surface',
         x: -5.82,
         z: 106.96,
+      },
+    ],
+    items: [
+      {
+        x: -45.85,
+        z: -87.63,
       },
     ],
   },
@@ -71,6 +88,12 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         z: 52.6,
       },
     ],
+    items: [
+      {
+        x: 7.97,
+        z: -105.83,
+      },
+    ],
   },
   aridus: {
     landingDir: [-0.32, 0.02, -0.02],
@@ -91,6 +114,12 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         z: -23.64,
       },
     ],
+    items: [
+      {
+        x: 54.6,
+        z: 50.9,
+      },
+    ],
   },
   caldera: {
     landingDir: [0.5, -0.38, 0.37],
@@ -109,6 +138,12 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         type: 'surface',
         x: -45.21,
         z: 56.76,
+      },
+    ],
+    items: [
+      {
+        x: 31.03,
+        z: 37.4,
       },
     ],
   },
@@ -136,6 +171,12 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         z: -20.09,
       },
     ],
+    items: [
+      {
+        x: 107.64,
+        z: 6.98,
+      },
+    ],
   },
   cavus: {
     landingDir: [0.06, -0.48, 0.33],
@@ -159,6 +200,12 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         type: 'surface',
         x: -81.37,
         z: 58.35,
+      },
+    ],
+    items: [
+      {
+        x: 40.8,
+        z: 27.22,
       },
     ],
   },
@@ -186,6 +233,12 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         z: 69.55,
       },
     ],
+    items: [
+      {
+        x: -47.1,
+        z: 78.77,
+      },
+    ],
   },
   crystalis: {
     landingDir: [-0.05, 0.37, 0.16],
@@ -211,6 +264,12 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         z: -60.79,
       },
     ],
+    items: [
+      {
+        x: 21.34,
+        z: -90.09,
+      },
+    ],
   },
   procella: {
     landingDir: [0.16, -0.46, -0.32],
@@ -234,6 +293,12 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         type: 'surface',
         x: -54.31,
         z: -26.17,
+      },
+    ],
+    items: [
+      {
+        x: -94.29,
+        z: 5.94,
       },
     ],
   },
@@ -264,6 +329,12 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         type: 'surface',
         x: 83.71,
         z: -25.68,
+      },
+    ],
+    items: [
+      {
+        x: 95.58,
+        z: 48.84,
       },
     ],
   },
@@ -301,5 +372,6 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         z: -44.33,
       },
     ],
+    items: [],
   },
 };

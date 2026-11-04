@@ -1,7 +1,15 @@
+import type { ModuleId } from '../../content/types';
 import { TIME_EPSILON } from '../constants';
 import type { GameEvent } from './events';
 import { setPhase } from './transitions';
 import type { MissionState } from './types';
+
+/** The optional items collected so far: unconfirmed until the mission completes (spec 7.4). */
+export function itemsInCargo(state: MissionState): { id: string; moduleId: ModuleId }[] {
+  return state.items
+    .filter((item) => item.collected)
+    .map((item) => ({ id: item.id, moduleId: item.moduleId }));
+}
 
 export function missionResult(state: MissionState): { collected: number; required: number } {
   return {

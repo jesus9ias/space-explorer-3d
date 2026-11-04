@@ -206,7 +206,8 @@
     "gravity": "Gravedad {{value}}x",
     "bestScore": "Mejor puntuación: {{value}}",
     "bestTime": "Mejor tiempo: {{value}} s",
-    "stars": "{{count}} de 3 estrellas"
+    "stars": "{{count}} de 3 estrellas",
+    "storage": "Almacén"
   },
   "dossier": {
     "eyebrow": "Expediente del planeta",
@@ -217,7 +218,9 @@
     "gravityValue": "{{value}}x",
     "characteristics": "Características únicas",
     "completions": "Completado {{count}} veces",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "mineralsFound": "Minerales hallados: {{count}}",
+    "itemsFound": "Objetos hallados: {{found}} / {{total}}"
   },
   "briefing": {
     "eyebrow": "Informe de misión",
@@ -253,5 +256,127 @@
   "notice": {
     "noStorage": "Este navegador bloquea el almacenamiento, así que tu progreso no se guardará.",
     "invalidSave": "Algunos datos guardados no eran válidos y se han restablecido."
+  },
+  "module": {
+    "fuel_tank_1": {
+      "name": "Tanque auxiliar Mk I",
+      "effect": "+15 de combustible"
+    },
+    "fuel_tank_2": {
+      "name": "Tanque auxiliar Mk II",
+      "effect": "+25 de combustible"
+    },
+    "battery_1": {
+      "name": "Celda de batería Mk I",
+      "effect": "+40 de batería"
+    },
+    "battery_2": {
+      "name": "Celda de batería Mk II",
+      "effect": "+60 de batería"
+    },
+    "laser_cap": {
+      "name": "Condensador láser",
+      "effect": "+3 s de láser"
+    },
+    "radar_array": {
+      "name": "Antena de radar",
+      "effect": "Radio de radar de 90 m, y una señal débil también indica la dirección"
+    },
+    "prospector": {
+      "name": "Escáner de prospección",
+      "effect": "Todos los minerales en la brújula desde el inicio, incluso los enterrados"
+    },
+    "hull_plating": {
+      "name": "Blindaje de casco",
+      "effect": "+1 PV"
+    },
+    "shield_1": {
+      "name": "Escudo antiasteroides",
+      "effect": "Absorbe 1 colisión en órbita por misión"
+    },
+    "shield_2": {
+      "name": "Escudo antiasteroides Mk II",
+      "effect": "Absorbe 2 colisiones en órbita por misión"
+    },
+    "gyro": {
+      "name": "Estabilizador giroscópico",
+      "effect": "La mitad de la fuerza del viento"
+    },
+    "shocks": {
+      "name": "Amortiguadores",
+      "effect": "Impacto seguro de 14 m/s, choque a 36 m/s"
+    }
+  },
+  "mineral": {
+    "verdanite": {
+      "name": "Verdanita",
+      "lore": "Cristalizada en la savia que se acumula entre raíces titánicas."
+    },
+    "ferrumite": {
+      "name": "Ferrumita",
+      "lore": "Queda en bloques toscos al enfriarse la lava rica en hierro."
+    },
+    "cryolite": {
+      "name": "Criolita",
+      "lore": "Sellada y preservada durante eras bajo el hielo."
+    },
+    "aridite": {
+      "name": "Aridita",
+      "lore": "Pétalos de mineral al descubierto por un viento que nunca para."
+    },
+    "pyrolite": {
+      "name": "Pirolita",
+      "lore": "Empujada desde el manto con cada erupción."
+    },
+    "marisite": {
+      "name": "Marisita",
+      "lore": "Precipita lentamente del mar y se posa en bancos relucientes."
+    },
+    "cavusite": {
+      "name": "Cavusita",
+      "lore": "Una geoda enterrada por mil millones de años de impactos."
+    },
+    "toxinite": {
+      "name": "Toxinita",
+      "lore": "El ácido la lixivia de la roca y crece en sus lagos."
+    },
+    "prismatite": {
+      "name": "Prismatita",
+      "lore": "Engarzada en crestas de cristal bajo una presión aplastante."
+    },
+    "stormite": {
+      "name": "Tormentita",
+      "lore": "Fundida en bancos densos por relámpagos sin fin."
+    },
+    "ferroxite": {
+      "name": "Ferroxita",
+      "lore": "Encerrada en la corteza metálica por un campo que tuerce cada instrumento."
+    },
+    "terminite": {
+      "name": "Terminita",
+      "lore": "La última y mayor reserva que nuestras sondas hallaron jamás."
+    }
+  },
+  "storage": {
+    "title": "Almacén",
+    "minerals": "Minerales",
+    "modules": "Módulos",
+    "unknown": "Desconocido",
+    "recovered": "Recuperado: {{count}}",
+    "foundOn": "Hallado en {{planet}}",
+    "fromPlanet": "De {{planet}}",
+    "equipped": "Equipado",
+    "close": "Cerrar"
+  },
+  "loadout": {
+    "title": "Equipamiento",
+    "slots": "Ranuras: {{used}} / {{slots}}",
+    "empty": "Los módulos son mejoras opcionales que encuentras en los planetas y conservas para siempre. Toda misión se puede completar sin ellos.",
+    "recommended": "Recomendado",
+    "noEffect": "Sin efecto aquí"
+  },
+  "hint": {
+    "item": "Aún queda algo por encontrar",
+    "new-tool": "Una herramienta nueva puede alcanzar algo aquí"
   }
 }

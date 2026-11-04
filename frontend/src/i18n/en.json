@@ -206,7 +206,8 @@
     "gravity": "Gravity {{value}}x",
     "bestScore": "Best score: {{value}}",
     "bestTime": "Best time: {{value}} s",
-    "stars": "{{count}} of 3 stars"
+    "stars": "{{count}} of 3 stars",
+    "storage": "Storage"
   },
   "dossier": {
     "eyebrow": "Planet dossier",
@@ -217,7 +218,9 @@
     "gravityValue": "{{value}}x",
     "characteristics": "Unique characteristics",
     "completions": "Completed {{count}} times",
-    "close": "Close"
+    "close": "Close",
+    "mineralsFound": "Minerals found: {{count}}",
+    "itemsFound": "Items found: {{found}} / {{total}}"
   },
   "briefing": {
     "eyebrow": "Mission briefing",
@@ -253,5 +256,127 @@
   "notice": {
     "noStorage": "This browser is blocking storage, so your progress will not be saved.",
     "invalidSave": "Some saved data was invalid and has been reset."
+  },
+  "module": {
+    "fuel_tank_1": {
+      "name": "Aux Fuel Tank Mk I",
+      "effect": "+15 fuel"
+    },
+    "fuel_tank_2": {
+      "name": "Aux Fuel Tank Mk II",
+      "effect": "+25 fuel"
+    },
+    "battery_1": {
+      "name": "Battery Cell Mk I",
+      "effect": "+40 battery"
+    },
+    "battery_2": {
+      "name": "Battery Cell Mk II",
+      "effect": "+60 battery"
+    },
+    "laser_cap": {
+      "name": "Laser Capacitor",
+      "effect": "+3 s of laser"
+    },
+    "radar_array": {
+      "name": "Radar Array",
+      "effect": "Radar radius 90 m, and a weak signal also shows the direction"
+    },
+    "prospector": {
+      "name": "Prospector Scanner",
+      "effect": "All minerals on the compass from the start, buried ones included"
+    },
+    "hull_plating": {
+      "name": "Hull Plating",
+      "effect": "+1 HP"
+    },
+    "shield_1": {
+      "name": "Asteroid Shield",
+      "effect": "Absorbs 1 orbit collision per mission"
+    },
+    "shield_2": {
+      "name": "Asteroid Shield Mk II",
+      "effect": "Absorbs 2 orbit collisions per mission"
+    },
+    "gyro": {
+      "name": "Gyro Stabilizer",
+      "effect": "Half the force of the wind"
+    },
+    "shocks": {
+      "name": "Shock Absorbers",
+      "effect": "Safe impact 14 m/s, crash impact 36 m/s"
+    }
+  },
+  "mineral": {
+    "verdanite": {
+      "name": "Verdanite",
+      "lore": "Crystallized from the sap that pools among titanic roots."
+    },
+    "ferrumite": {
+      "name": "Ferrumite",
+      "lore": "Left in rough blocks as iron-rich lava cools."
+    },
+    "cryolite": {
+      "name": "Cryolite",
+      "lore": "Sealed and preserved for ages under the ice."
+    },
+    "aridite": {
+      "name": "Aridite",
+      "lore": "Petals of mineral laid bare by a wind that never stops."
+    },
+    "pyrolite": {
+      "name": "Pyrolite",
+      "lore": "Pumped up from the mantle by every eruption."
+    },
+    "marisite": {
+      "name": "Marisite",
+      "lore": "Rains slowly out of the sea and settles in glittering drifts."
+    },
+    "cavusite": {
+      "name": "Cavusite",
+      "lore": "A geode buried by a billion years of impacts."
+    },
+    "toxinite": {
+      "name": "Toxinite",
+      "lore": "Leached from the bedrock by acid, and grown in its lakes."
+    },
+    "prismatite": {
+      "name": "Prismatite",
+      "lore": "Threaded through ridges of raw crystal under crushing pressure."
+    },
+    "stormite": {
+      "name": "Stormite",
+      "lore": "Fused in dense drifts by endless lightning."
+    },
+    "ferroxite": {
+      "name": "Ferroxite",
+      "lore": "Locked into the metal crust by a field that bends every instrument."
+    },
+    "terminite": {
+      "name": "Terminite",
+      "lore": "The last and greatest reserve our probes ever found."
+    }
+  },
+  "storage": {
+    "title": "Storage",
+    "minerals": "Minerals",
+    "modules": "Modules",
+    "unknown": "Unknown",
+    "recovered": "Recovered: {{count}}",
+    "foundOn": "Found on {{planet}}",
+    "fromPlanet": "From {{planet}}",
+    "equipped": "Equipped",
+    "close": "Close"
+  },
+  "loadout": {
+    "title": "Loadout",
+    "slots": "Slots: {{used}} / {{slots}}",
+    "empty": "Modules are optional upgrades that you find on planets and keep for good. Every mission can be completed without them.",
+    "recommended": "Recommended",
+    "noEffect": "No effect here"
+  },
+  "hint": {
+    "item": "Something is still out there",
+    "new-tool": "A new tool can reach something here"
   }
 }

@@ -1,11 +1,20 @@
-import type { LevelConfig, MineralKind, SiteType } from '../types';
+import type { LevelConfig, MineralKind, ModuleId, SiteType, ToolId } from '../types';
 
 export type SiteCounts = Record<SiteType, number>;
+
+/** Where an optional item goes (spec 7.3). far and high narrow the search on its terrain. */
+export interface ItemPlacement {
+  moduleId: ModuleId;
+  type: SiteType;
+  requires: ToolId[];
+  prefer?: 'far' | 'high';
+}
 
 /** Everything about a level except what bake-levels finds on its terrain. */
 export type LevelDefinition = Omit<LevelConfig, 'landingDir' | 'minerals' | 'items'> & {
   counts: SiteCounts;
   mineralKind: MineralKind;
+  itemPlacements: ItemPlacement[];
 };
 
 const DEFAULT_SITE_RANGE: [number, number] = [40, 110];
@@ -53,6 +62,10 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     orbit: { duration: 30, asteroids: 25, pirates: 1 },
     counts: { surface: 2, underwater: 0, buried: 0 },
     mineralKind: 'verdanite',
+    itemPlacements: [
+      { moduleId: 'fuel_tank_1', type: 'surface', requires: [], prefer: 'far' },
+      { moduleId: 'laser_cap', type: 'buried', requires: ['laser'] },
+    ],
     music: 'discovery',
     recommended: [],
   }),
@@ -82,6 +95,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     orbit: { duration: 33, asteroids: 30, pirates: 2 },
     counts: { surface: 3, underwater: 0, buried: 0 },
     mineralKind: 'ferrumite',
+    itemPlacements: [{ moduleId: 'hull_plating', type: 'surface', requires: [] }],
     music: 'heat',
     recommended: [],
   }),
@@ -111,6 +125,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     orbit: { duration: 35, asteroids: 32, pirates: 2 },
     counts: { surface: 3, underwater: 1, buried: 1 },
     mineralKind: 'cryolite',
+    itemPlacements: [{ moduleId: 'battery_1', type: 'underwater', requires: ['turbines'] }],
     music: 'ice',
     recommended: ['fuel_tank_1'],
   }),
@@ -140,6 +155,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     orbit: { duration: 38, asteroids: 36, pirates: 3 },
     counts: { surface: 3, underwater: 0, buried: 0 },
     mineralKind: 'aridite',
+    itemPlacements: [{ moduleId: 'radar_array', type: 'buried', requires: ['laser'] }],
     music: 'dust',
     recommended: ['gyro'],
   }),
@@ -169,6 +185,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     orbit: { duration: 40, asteroids: 40, pirates: 3 },
     counts: { surface: 3, underwater: 0, buried: 0 },
     mineralKind: 'pyrolite',
+    itemPlacements: [{ moduleId: 'shocks', type: 'surface', requires: [], prefer: 'high' }],
     music: 'heat',
     recommended: ['hull_plating'],
   }),
@@ -198,6 +215,9 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     orbit: { duration: 42, asteroids: 42, pirates: 4 },
     counts: { surface: 2, underwater: 2, buried: 0 },
     mineralKind: 'marisite',
+    itemPlacements: [
+      { moduleId: 'fuel_tank_2', type: 'underwater', requires: ['turbines'], prefer: 'far' },
+    ],
     music: 'discovery',
     recommended: ['battery_1'],
   }),
@@ -227,6 +247,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     orbit: { duration: 44, asteroids: 45, pirates: 4 },
     counts: { surface: 3, underwater: 0, buried: 1 },
     mineralKind: 'cavusite',
+    itemPlacements: [{ moduleId: 'shield_1', type: 'buried', requires: ['laser'] }],
     music: 'dust',
     recommended: ['radar_array', 'laser_cap'],
   }),
@@ -256,6 +277,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     orbit: { duration: 46, asteroids: 48, pirates: 5 },
     counts: { surface: 3, underwater: 1, buried: 0 },
     mineralKind: 'toxinite',
+    itemPlacements: [{ moduleId: 'battery_2', type: 'underwater', requires: ['turbines'] }],
     music: 'hazard',
     recommended: ['battery_1'],
   }),
@@ -285,6 +307,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     orbit: { duration: 48, asteroids: 50, pirates: 5 },
     counts: { surface: 2, underwater: 1, buried: 1 },
     mineralKind: 'prismatite',
+    itemPlacements: [{ moduleId: 'gyro', type: 'surface', requires: [], prefer: 'high' }],
     music: 'wonder',
     recommended: ['fuel_tank_2'],
   }),
@@ -314,6 +337,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     orbit: { duration: 50, asteroids: 52, pirates: 6 },
     counts: { surface: 4, underwater: 0, buried: 0 },
     mineralKind: 'stormite',
+    itemPlacements: [{ moduleId: 'shield_2', type: 'surface', requires: [], prefer: 'far' }],
     music: 'storm',
     recommended: ['gyro'],
   }),
@@ -343,6 +367,9 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     orbit: { duration: 52, asteroids: 55, pirates: 7 },
     counts: { surface: 2, underwater: 2, buried: 1 },
     mineralKind: 'ferroxite',
+    itemPlacements: [
+      { moduleId: 'prospector', type: 'buried', requires: ['laser'], prefer: 'far' },
+    ],
     music: 'hazard',
     recommended: ['fuel_tank_2', 'battery_2'],
   }),
@@ -372,6 +399,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     orbit: { duration: 55, asteroids: 60, pirates: 8 },
     counts: { surface: 2, underwater: 2, buried: 2 },
     mineralKind: 'terminite',
+    itemPlacements: [],
     music: 'ice',
     recommended: ['prospector', 'fuel_tank_2', 'gyro'],
   }),

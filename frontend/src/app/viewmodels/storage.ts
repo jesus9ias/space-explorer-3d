@@ -1,0 +1,72 @@
+import { levelById } from '../../content/levels';
+import { MINERALS } from '../../content/minerals';
+import { LOADOUT_SLOTS, moduleById, MODULES, originOfModule } from '../../content/modules';
+import type { LevelConfig, ModuleId, ToolId } from '../../content/types';
+import type { GameConstants } from '../../core/constants';
+import { applyLoadout } from '../../meta/loadout';
+import type { Save } from '../../meta/save';
+import type { LoadoutView, StorageView } from '../../ui/view-types';
+
+export function storageView(save: Save): StorageView {
+  return {
+    minerals: MINERALS.map(({ kind, levelId }) => {
+      const count = save.storage.minerals[kind] ?? 0;
+      return { kind, planet: levelById(levelId).name, found: count > 0, count };
+    }),
+    modules: MODULES.map(({ id }) => {
+      const found = save.storage.modules.includes(id);
+      return {
+        id,
+        found,
+        planet: found ? (originOfModule(id)?.name ?? null) : null,
+        equipped: save.loadout.includes(id),
+      };
+    }),
+  };
+}
+
+/** Equipped modules that are still owned. A reset can leave others behind. */
+export function ownedLoadout(save: Save, loadout: readonly ModuleId[]): ModuleId[] {
+  return loadout.filter((id) => save.storage.modules.includes(id));
+}
+
+export function loadoutView(
+  save: Save,
+  level: LevelConfig,
+  loadout: readonly ModuleId[],
+): LoadoutView {
+  const equipped = ownedLoadout(save, loadout);
+  const tools = new Set<ToolId>([...level.tools, ...save.tools]);
+  const full = equipped.length >= LOADOUT_SLOTS;
+  return {
+    isEmpty: save.storage.modules.length === 0,
+    used: equipped.length,
+    slots: LOADOUT_SLOTS,
+    modules: save.storage.modules.map((id) => {
+      const { needsTool } = moduleById(id);
+      const isEquipped = equipped.includes(id);
+      return {
+        id,
+        equipped: isEquipped,
+        recommended: level.recommended.includes(id),
+        noEffect: needsTool !== undefined && !tools.has(needsTool),
+        canToggle: isEquipped || !full,
+      };
+    }),
+  };
+}
+
+export function resourcesWithLoadout(
+  level: LevelConfig,
+  loadout: readonly ModuleId[],
+  unlockedTools: readonly ToolId[],
+  constants: GameConstants,
+) {
+  const params = applyLoadout(level, loadout, unlockedTools, constants);
+  return {
+    fuel: params.fuel,
+    battery: params.tools.includes('turbines') ? params.battery : null,
+    laser: params.tools.includes('laser') ? params.laser : null,
+    hp: params.hp,
+  };
+}

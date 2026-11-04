@@ -1,0 +1,14 @@
+{
+  "app": {
+    "title": "Explorador Espacial 3D"
+  },
+  "language": {
+    "label": "Idioma",
+    "en": "English",
+    "es": "Español"
+  },
+  "noWebgl": {
+    "title": "Este navegador no puede ejecutar el juego",
+    "body": "Explorador Espacial 3D necesita WebGL2. Actualiza tu navegador o activa la aceleración por hardware y vuelve a cargar la página."
+  }
+}

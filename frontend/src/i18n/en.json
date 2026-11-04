@@ -1,0 +1,14 @@
+{
+  "app": {
+    "title": "Space Explorer 3D"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "es": "Español"
+  },
+  "noWebgl": {
+    "title": "This browser can't run the game",
+    "body": "Space Explorer 3D needs WebGL2. Update your browser or turn on hardware acceleration, then reload the page."
+  }
+}

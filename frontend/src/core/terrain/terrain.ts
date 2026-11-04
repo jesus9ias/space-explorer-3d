@@ -91,7 +91,7 @@ function heightFromNoise(noise3: NoiseFunction3D, level: LevelConfig, [x, y, z]:
 
 /** Normalized height of the planet in a direction (spec 9.2). */
 export function planetHeight(level: LevelConfig, direction: Vec3): number {
-  return heightFromNoise(fieldOf(level).noise3, level, direction);
+  return heightFromNoise(fieldOf(level).noise3, level, normalize(direction));
 }
 
 /** The planet's 2D noise in -1 to 1, shared by the terrain detail and the wind. */

@@ -100,5 +100,15 @@ export const CONSTANTS = {
 
 export type GameConstants = typeof CONSTANTS;
 
+/** The shape of the wind formula in spec 5.2. Levels set its strength. */
+export const WIND_NOISE = {
+  ANGLE_RATE: 0.05,
+  ANGLE_OFFSET: 3.7,
+  STRENGTH_RATE: 0.1,
+  STRENGTH_OFFSET: 9.1,
+  STRENGTH_BASE: 0.6,
+  STRENGTH_VARIATION: 0.4,
+};
+
 /** Absorbs floating point error when a timer that adds dt is compared to its limit. */
 export const TIME_EPSILON = 1e-9;

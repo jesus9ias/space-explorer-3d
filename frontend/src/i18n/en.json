@@ -1,6 +1,10 @@
 {
   "app": {
-    "title": "Space Explorer 3D"
+    "title": "Space Explorer 3D",
+    "loading": "Preparing the mission…"
+  },
+  "title": {
+    "launch": "Launch"
   },
   "language": {
     "label": "Language",
@@ -10,5 +14,121 @@
   "noWebgl": {
     "title": "This browser can't run the game",
     "body": "Space Explorer 3D needs WebGL2. Update your browser or turn on hardware acceleration, then reload the page."
+  },
+  "phase": {
+    "DEPARTURE": "Departure",
+    "ORBIT": "Orbit",
+    "ENTRY": "Entry",
+    "DESCENT": "Descent",
+    "SURFACE": "Surface",
+    "ESCAPE": "Escape",
+    "EXPLODING": "Destroyed",
+    "COMPLETE": "Complete",
+    "FAILED": "Failed",
+    "ABORTED": "Aborted"
+  },
+  "hud": {
+    "hp": "HP {{hp}} / {{max}}",
+    "shield": "Shield {{charges}}",
+    "distance": "Distance to atmosphere: {{percent}}%",
+    "boost": "Boost",
+    "altitude": "Altitude: {{value}} m",
+    "verticalSpeed": "Vertical speed: {{value}} m/s",
+    "impactSafe": "Impact: {{value}} m/s (limit {{limit}}): safe",
+    "impactUnsafe": "Impact: {{value}} m/s (limit {{limit}}): too fast",
+    "gravity": "Gravity: {{value}}x",
+    "thrusters": "Thrusters",
+    "turbines": "Turbines",
+    "fuel": "Fuel",
+    "fuelReserve": "Fuel needed to escape",
+    "battery": "Battery",
+    "laser": "Laser",
+    "wind": "Wind {{value}}",
+    "minerals": "Minerals: {{collected}} / {{total}}",
+    "cargo": "Cargo: {{count}} item (unconfirmed)",
+    "compassMineral": "{{distance}} m ({{site}})",
+    "compassRadar": "Use radar",
+    "compassEscape": "{{metres}} m to escape"
+  },
+  "site": {
+    "surface": "surface",
+    "underwater": "underwater",
+    "buried": "buried"
+  },
+  "prompt": {
+    "leaving": "The lander leaves the mothership…",
+    "orbitControls": "WASD: move. Space: up. Shift: boost. Survive until the atmosphere!",
+    "brake": "Hold Space to brake",
+    "turbines": "Turbines on: WASD to swim, Space to rise",
+    "landFirst": "Land before firing the laser",
+    "hop": "Space: hop, WASD: steer in the air",
+    "hopRadar": "Space: hop, WASD: steer in the air. Q: radar for buried minerals",
+    "dig": "Hold E to dig here",
+    "laserDepleted": "Laser depleted: this mission can no longer be won",
+    "escapeHold": "All minerals on board! Hold Space to escape",
+    "escapeClimb": "Keep climbing: {{metres}} m to escape",
+    "cannotDrive": "The lander can't drive: press Space to hop",
+    "mineralExposed": "Exposed! Touch it to collect it",
+    "mineralCollected": "Mineral collected",
+    "itemCollected": "Module in cargo. Complete the mission to keep it",
+    "earlyEscape": "Warning: leaving now fails the mission ({{metres}} m left)",
+    "radarFound": "Buried mineral located! Land on the beacon and dig with E",
+    "radarNoSignal": "No signal",
+    "radarDistance": "Weak signal: about {{metres}} m away. Move and try again"
+  },
+  "pause": {
+    "title": "Paused",
+    "continue": "Continue",
+    "restart": "Restart",
+    "exit": "Exit to missions",
+    "controls": "Controls"
+  },
+  "help": {
+    "title": "Controls",
+    "close": "Close",
+    "moveKeys": "W A S D",
+    "move": "Move, or arrow keys",
+    "thrustKeys": "Space",
+    "thrust": "Thrust, brake, hop, swim up",
+    "boostKeys": "Shift",
+    "boost": "Boost, in orbit only",
+    "laserKeys": "E",
+    "laser": "Dig with the laser while parked",
+    "radarKeys": "Q",
+    "radar": "Radar",
+    "pauseKeys": "Esc",
+    "pause": "Pause",
+    "helpKeys": "C",
+    "help": "This help"
+  },
+  "result": {
+    "complete": "Mission complete",
+    "failed": "Mission failed",
+    "aborted": "Mission failed: early escape",
+    "minerals": "Minerals: {{collected}} / {{required}}",
+    "time": "Time: {{seconds}} s",
+    "fuel": "Fuel left: {{percent}}%",
+    "hp": "HP left: {{hp}}",
+    "lost": "Lost from cargo: {{minerals}} minerals, {{items}} items",
+    "abortedNote": "You left the planet with minerals missing, and the cargo was lost.",
+    "replay": "Replay",
+    "restart": "Restart",
+    "back": "Back to missions"
+  },
+  "cause": {
+    "collision": "The lander took too many hits from obstacles in orbit.",
+    "crash": "The lander hit the ground too fast and exploded.",
+    "hard-landing": "The lander took one hard landing too many.",
+    "lake-bed": "The lander hit the lake bed too hard, once too often.",
+    "stranded": "The lander ran out of fuel and is stranded on the planet.",
+    "battery": "The battery died underwater, and the turbines can't lift the lander out."
+  },
+  "tip": {
+    "collision": "Tip: keep moving, and watch for asteroids coming straight at you.",
+    "crash": "Tip: start braking early. The impact reading tells you when you are too fast.",
+    "hard-landing": "Tip: stay under the safe limit, and remember that sideways speed counts too.",
+    "lake-bed": "Tip: hold Space to slow down before reaching the bottom.",
+    "stranded": "Tip: the mark on the fuel gauge is what the escape needs. Stay above it.",
+    "battery": "Tip: watch the battery, and leave the water before it runs out."
   }
 }

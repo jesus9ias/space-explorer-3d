@@ -1,6 +1,10 @@
 {
   "app": {
-    "title": "Explorador Espacial 3D"
+    "title": "Explorador Espacial 3D",
+    "loading": "Preparando la misión…"
+  },
+  "title": {
+    "launch": "Despegar"
   },
   "language": {
     "label": "Idioma",
@@ -10,5 +14,121 @@
   "noWebgl": {
     "title": "Este navegador no puede ejecutar el juego",
     "body": "Explorador Espacial 3D necesita WebGL2. Actualiza tu navegador o activa la aceleración por hardware y vuelve a cargar la página."
+  },
+  "phase": {
+    "DEPARTURE": "Salida",
+    "ORBIT": "Órbita",
+    "ENTRY": "Entrada",
+    "DESCENT": "Descenso",
+    "SURFACE": "Superficie",
+    "ESCAPE": "Escape",
+    "EXPLODING": "Destruido",
+    "COMPLETE": "Completada",
+    "FAILED": "Fallida",
+    "ABORTED": "Abortada"
+  },
+  "hud": {
+    "hp": "PV {{hp}} / {{max}}",
+    "shield": "Escudo {{charges}}",
+    "distance": "Distancia a la atmósfera: {{percent}}%",
+    "boost": "Turbo",
+    "altitude": "Altitud: {{value}} m",
+    "verticalSpeed": "Velocidad vertical: {{value}} m/s",
+    "impactSafe": "Impacto: {{value}} m/s (límite {{limit}}): seguro",
+    "impactUnsafe": "Impacto: {{value}} m/s (límite {{limit}}): demasiado rápido",
+    "gravity": "Gravedad: {{value}}x",
+    "thrusters": "Propulsores",
+    "turbines": "Turbinas",
+    "fuel": "Combustible",
+    "fuelReserve": "Combustible necesario para escapar",
+    "battery": "Batería",
+    "laser": "Láser",
+    "wind": "Viento {{value}}",
+    "minerals": "Minerales: {{collected}} / {{total}}",
+    "cargo": "Carga: {{count}} objeto (sin confirmar)",
+    "compassMineral": "{{distance}} m ({{site}})",
+    "compassRadar": "Usa el radar",
+    "compassEscape": "{{metres}} m para escapar"
+  },
+  "site": {
+    "surface": "superficie",
+    "underwater": "bajo el agua",
+    "buried": "enterrado"
+  },
+  "prompt": {
+    "leaving": "El módulo sale de la nave nodriza…",
+    "orbitControls": "WASD: moverse. Espacio: subir. Shift: turbo. ¡Sobrevive hasta la atmósfera!",
+    "brake": "Mantén Espacio para frenar",
+    "turbines": "Turbinas activas: WASD para nadar, Espacio para subir",
+    "landFirst": "Aterriza antes de disparar el láser",
+    "hop": "Espacio: saltar, WASD: dirigir en el aire",
+    "hopRadar": "Espacio: saltar, WASD: dirigir en el aire. Q: radar para minerales enterrados",
+    "dig": "Mantén E para cavar aquí",
+    "laserDepleted": "Láser agotado: ya no se puede ganar esta misión",
+    "escapeHold": "¡Todos los minerales a bordo! Mantén Espacio para escapar",
+    "escapeClimb": "Sigue subiendo: faltan {{metres}} m para escapar",
+    "cannotDrive": "El módulo no puede rodar: pulsa Espacio para saltar",
+    "mineralExposed": "¡Al descubierto! Tócalo para recogerlo",
+    "mineralCollected": "Mineral recogido",
+    "itemCollected": "Módulo en la carga. Completa la misión para conservarlo",
+    "earlyEscape": "Atención: salir ahora hace fallar la misión (faltan {{metres}} m)",
+    "radarFound": "¡Mineral enterrado localizado! Aterriza en la baliza y cava con E",
+    "radarNoSignal": "Sin señal",
+    "radarDistance": "Señal débil: a unos {{metres}} m. Muévete y prueba otra vez"
+  },
+  "pause": {
+    "title": "En pausa",
+    "continue": "Continuar",
+    "restart": "Reiniciar",
+    "exit": "Salir a misiones",
+    "controls": "Controles"
+  },
+  "help": {
+    "title": "Controles",
+    "close": "Cerrar",
+    "moveKeys": "W A S D",
+    "move": "Moverse, o flechas",
+    "thrustKeys": "Espacio",
+    "thrust": "Propulsar, frenar, saltar, subir nadando",
+    "boostKeys": "Shift",
+    "boost": "Turbo, solo en órbita",
+    "laserKeys": "E",
+    "laser": "Cavar con el láser estando aparcado",
+    "radarKeys": "Q",
+    "radar": "Radar",
+    "pauseKeys": "Esc",
+    "pause": "Pausa",
+    "helpKeys": "C",
+    "help": "Esta ayuda"
+  },
+  "result": {
+    "complete": "Misión completada",
+    "failed": "Misión fallida",
+    "aborted": "Misión fallida: escape anticipado",
+    "minerals": "Minerales: {{collected}} / {{required}}",
+    "time": "Tiempo: {{seconds}} s",
+    "fuel": "Combustible restante: {{percent}}%",
+    "hp": "PV restantes: {{hp}}",
+    "lost": "Perdido de la carga: {{minerals}} minerales, {{items}} objetos",
+    "abortedNote": "Saliste del planeta sin todos los minerales y se perdió la carga.",
+    "replay": "Repetir",
+    "restart": "Reiniciar",
+    "back": "Volver a misiones"
+  },
+  "cause": {
+    "collision": "El módulo recibió demasiados golpes de obstáculos en órbita.",
+    "crash": "El módulo chocó contra el suelo demasiado rápido y explotó.",
+    "hard-landing": "El módulo sufrió un aterrizaje brusco de más.",
+    "lake-bed": "El módulo golpeó el lecho del lago con demasiada fuerza una vez de más.",
+    "stranded": "El módulo se quedó sin combustible y está varado en el planeta.",
+    "battery": "La batería se agotó bajo el agua y las turbinas no pueden sacar el módulo."
+  },
+  "tip": {
+    "collision": "Consejo: no dejes de moverte y vigila los asteroides que vienen directo hacia ti.",
+    "crash": "Consejo: frena con tiempo. La lectura de impacto te avisa si vas demasiado rápido.",
+    "hard-landing": "Consejo: no pases del límite seguro y recuerda que la velocidad lateral también cuenta.",
+    "lake-bed": "Consejo: mantén Espacio para frenar antes de llegar al fondo.",
+    "stranded": "Consejo: la marca del indicador de combustible es lo que necesita el escape. Mantente por encima.",
+    "battery": "Consejo: vigila la batería y sal del agua antes de que se agote."
   }
 }

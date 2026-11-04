@@ -4,14 +4,20 @@ import { LANGUAGES, type Language } from '../content/language';
 interface TitleScreenProps {
   language: Language;
   onLanguageChange: (language: Language) => void;
+  onLaunch?: () => void;
 }
 
-export function TitleScreen({ language, onLanguageChange }: TitleScreenProps) {
+export function TitleScreen({ language, onLanguageChange, onLaunch }: TitleScreenProps) {
   const { t } = useTranslation();
 
   return (
     <main className="title-screen">
       <h1>{t('app.title')}</h1>
+      {onLaunch && (
+        <button type="button" className="primary-button" autoFocus onClick={onLaunch}>
+          {t('title.launch')}
+        </button>
+      )}
       <div className="language-switch" role="group" aria-label={t('language.label')}>
         {LANGUAGES.map((code) => (
           <button

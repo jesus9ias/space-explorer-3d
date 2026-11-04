@@ -1,0 +1,131 @@
+import { useTranslation } from 'react-i18next';
+import type { CompassView, HudView, PlanetHudView } from './view-types';
+
+function Gauge({
+  label,
+  percent,
+  kind,
+  markPercent,
+  markTitle,
+}: {
+  label: string;
+  percent: number;
+  kind: string;
+  markPercent?: number;
+  markTitle?: string;
+}) {
+  return (
+    <div className="gauge">
+      <span>{label}</span>
+      <div
+        className="gauge-track"
+        role="meter"
+        aria-label={label}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percent}
+      >
+        <div className={`gauge-fill gauge-fill--${kind}`} style={{ width: `${percent}%` }} />
+        {markPercent !== undefined && (
+          <div className="gauge-mark" title={markTitle} style={{ left: `${markPercent}%` }} />
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Arrow({ degrees }: { degrees: number }) {
+  return (
+    <span className="hud-arrow" aria-hidden="true" style={{ transform: `rotate(${degrees}deg)` }}>
+      ➜
+    </span>
+  );
+}
+
+function Compass({ compass }: { compass: CompassView }) {
+  const { t } = useTranslation();
+  if (!compass) return null;
+  if (compass.kind === 'use-radar') return <div className="hud-box">{t('hud.compassRadar')}</div>;
+  if (compass.kind === 'escape') {
+    return <div className="hud-box">{t('hud.compassEscape', { metres: compass.metresLeft })}</div>;
+  }
+  return (
+    <div className="hud-box">
+      <Arrow degrees={compass.angleDegrees} />
+      <div>
+        {t('hud.compassMineral', {
+          distance: compass.distance,
+          site: t(`site.${compass.siteType}`),
+        })}
+      </div>
+    </div>
+  );
+}
+
+function PlanetPanel({ planet }: { planet: PlanetHudView }) {
+  const { t } = useTranslation();
+  const impactKey = planet.impactSafe ? 'hud.impactSafe' : 'hud.impactUnsafe';
+  return (
+    <>
+      <div>{t('hud.altitude', { value: planet.altitude })}</div>
+      <div>{t('hud.verticalSpeed', { value: planet.verticalSpeed })}</div>
+      <div className={planet.impactSafe ? 'hud-safe' : 'hud-unsafe'}>
+        {t(impactKey, { value: planet.impactSpeed, limit: planet.safeImpact })}
+      </div>
+      <div>{t('hud.gravity', { value: planet.gravity })}</div>
+      <div>{t(`hud.${planet.propulsion}`)}</div>
+      <Gauge
+        label={t('hud.fuel')}
+        kind="fuel"
+        percent={planet.fuelPercent}
+        markPercent={planet.fuelReservePercent}
+        markTitle={t('hud.fuelReserve')}
+      />
+      {planet.batteryPercent !== null && (
+        <Gauge label={t('hud.battery')} kind="battery" percent={planet.batteryPercent} />
+      )}
+      {planet.laserPercent !== null && (
+        <Gauge label={t('hud.laser')} kind="laser" percent={planet.laserPercent} />
+      )}
+      <div>
+        {t('hud.minerals', { collected: planet.mineralsCollected, total: planet.mineralsTotal })}
+      </div>
+      {planet.cargoItems > 0 && <div>{t('hud.cargo', { count: planet.cargoItems })}</div>}
+    </>
+  );
+}
+
+export function MissionHud({ view }: { view: HudView }) {
+  const { t } = useTranslation();
+  const { planet, orbit, prompt } = view;
+  return (
+    <div className="hud">
+      <div className="hud-panel hud-panel--left">
+        <div className="hud-hp">{t('hud.hp', { hp: view.hp, max: view.maxHp })}</div>
+        {view.shieldCharges > 0 && <div>{t('hud.shield', { charges: view.shieldCharges })}</div>}
+        <div>
+          {view.planetName} · {t(`phase.${view.phase}`)}
+        </div>
+        {orbit && (
+          <>
+            <div>{t('hud.distance', { percent: orbit.progressPercent })}</div>
+            {orbit.boosting && <div>{t('hud.boost')}</div>}
+          </>
+        )}
+        {planet && <PlanetPanel planet={planet} />}
+      </div>
+      {planet && (
+        <div className="hud-panel hud-panel--right">
+          {planet.wind && (
+            <div className="hud-box">
+              <Arrow degrees={planet.wind.angleDegrees} />
+              <div>{t('hud.wind', { value: planet.wind.strength })}</div>
+            </div>
+          )}
+          <Compass compass={planet.compass} />
+        </div>
+      )}
+      {prompt && <div className="hud-prompt">{t(`prompt.${prompt.key}`, prompt.params)}</div>}
+    </div>
+  );
+}

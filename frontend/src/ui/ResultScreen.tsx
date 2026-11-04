@@ -1,0 +1,58 @@
+import { useTranslation } from 'react-i18next';
+import type { ResultView } from './view-types';
+
+interface ResultScreenProps {
+  view: ResultView;
+  onRestart(): void;
+  onExit(): void;
+}
+
+function Details({ view }: { view: ResultView }) {
+  const { t } = useTranslation();
+  switch (view.kind) {
+    case 'complete':
+      return (
+        <>
+          <p>{t('result.minerals', { collected: view.collected, required: view.required })}</p>
+          <p>{t('result.time', { seconds: view.seconds })}</p>
+          <p>{t('result.fuel', { percent: view.fuelPercent })}</p>
+          <p>{t('result.hp', { hp: view.hp })}</p>
+        </>
+      );
+    case 'failed':
+      return (
+        <>
+          <p>{t(`cause.${view.cause}`)}</p>
+          {(view.mineralsLost > 0 || view.itemsLost > 0) && (
+            <p>{t('result.lost', { minerals: view.mineralsLost, items: view.itemsLost })}</p>
+          )}
+          <p>{t(`tip.${view.cause}`)}</p>
+        </>
+      );
+    case 'aborted':
+      return (
+        <>
+          <p>{t('result.minerals', { collected: view.collected, required: view.required })}</p>
+          <p>{t('result.abortedNote')}</p>
+        </>
+      );
+  }
+}
+
+export function ResultScreen({ view, onRestart, onExit }: ResultScreenProps) {
+  const { t } = useTranslation();
+  return (
+    <div className="modal" role="dialog" aria-modal="true" aria-labelledby="result-title">
+      <h2 id="result-title">{t(`result.${view.kind}`)}</h2>
+      <Details view={view} />
+      <div className="modal-actions">
+        <button type="button" autoFocus onClick={onRestart}>
+          {t(view.kind === 'complete' ? 'result.replay' : 'result.restart')}
+        </button>
+        <button type="button" onClick={onExit}>
+          {t('result.back')}
+        </button>
+      </div>
+    </div>
+  );
+}

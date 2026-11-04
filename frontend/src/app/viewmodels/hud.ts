@@ -1,0 +1,159 @@
+import { impactOf, isInWater } from '../../core/flight/flight';
+import { escapeReserve } from '../../core/flight/reserve';
+import type { GameEvent } from '../../core/mission/events';
+import type { MissionState } from '../../core/mission/types';
+import { groundY, seaHeight } from '../../core/terrain/terrain';
+import { compass } from '../../core/tools/tools';
+import type { CompassView, HudView, PlanetHudView, PromptView } from '../../ui/view-types';
+
+const TINT_OFFSET = 1.5;
+
+const MESSAGE_SECONDS = { short: 2, long: 3, warning: 0.6 };
+
+export interface HudExtras {
+  message: PromptView | null;
+  damageCount: number;
+  laserHeld: boolean;
+}
+
+export interface TimedMessage extends PromptView {
+  seconds: number;
+}
+
+const percent = (value: number, maximum: number) =>
+  maximum > 0 ? Math.round((value / maximum) * 100) : 0;
+const oneDecimal = (value: number) => Math.round(value * 10) / 10;
+const angleOf = (x: number, z: number) => Math.round((Math.atan2(z, x) * 180) / Math.PI);
+
+const isOnPlanet = (state: MissionState) =>
+  ['ENTRY', 'DESCENT', 'SURFACE', 'ESCAPE'].includes(state.phase);
+
+function compassView(state: MissionState): CompassView {
+  const reading = compass(state);
+  if (reading?.kind !== 'mineral') return reading;
+  return {
+    kind: 'mineral',
+    siteType: reading.siteType,
+    distance: Math.round(reading.distance),
+    angleDegrees: angleOf(reading.dx, reading.dz),
+  };
+}
+
+function planetView(state: MissionState): PlanetHudView {
+  const c = state.constants;
+  const { params, lander } = state;
+  const { level } = params;
+  const inWater = isInWater(level, lander.y, c);
+  const impact = impactOf(lander.vy, lander.vx, lander.vz, c);
+  const hasWind = !lander.parked && !inWater;
+  return {
+    altitude: Math.round(lander.y - groundY(level, state.craters, lander.x, lander.z)),
+    verticalSpeed: oneDecimal(lander.vy),
+    impactSpeed: oneDecimal(impact),
+    safeImpact: params.safeImpact,
+    impactSafe: impact <= params.safeImpact,
+    gravity: level.gravity,
+    propulsion: inWater ? 'turbines' : 'thrusters',
+    fuelPercent: percent(state.fuel, params.fuel),
+    fuelReservePercent: Math.min(100, percent(escapeReserve(level.gravity, c), params.fuel)),
+    batteryPercent: params.tools.includes('turbines')
+      ? percent(state.battery, params.battery)
+      : null,
+    laserPercent: params.tools.includes('laser') ? percent(state.laser, params.laser) : null,
+    wind: hasWind
+      ? {
+          strength: oneDecimal(Math.hypot(state.wind.x, state.wind.z)),
+          angleDegrees: angleOf(state.wind.x, state.wind.z),
+        }
+      : null,
+    compass: compassView(state),
+    mineralsCollected: state.minerals.filter((mineral) => mineral.collected).length,
+    mineralsTotal: state.minerals.length,
+    cargoItems: state.items.filter((item) => item.collected).length,
+  };
+}
+
+const prompt = (key: string, params: Record<string, number> = {}): PromptView => ({ key, params });
+
+function parkedPrompt(state: MissionState): PromptView {
+  const c = state.constants;
+  const { lander } = state;
+  const buried = state.minerals.filter(
+    (mineral) => mineral.type === 'buried' && !mineral.exposed && !mineral.collected,
+  );
+  if (buried.length > 0 && state.laser <= 0) return prompt('laserDepleted');
+  const onSite = buried.some(
+    (mineral) =>
+      mineral.detected && Math.hypot(mineral.x - lander.x, mineral.z - lander.z) < c.CRATER_RADIUS,
+  );
+  if (onSite) return prompt('dig');
+  return prompt(buried.some((mineral) => !mineral.detected) ? 'hopRadar' : 'hop');
+}
+
+function promptFor(state: MissionState, extras: HudExtras): PromptView | null {
+  const { lander, phase } = state;
+  if (phase === 'EXPLODING' || phase === 'ENTRY') return null;
+  if (extras.message) return extras.message;
+  if (phase === 'DEPARTURE') return prompt('leaving');
+  if (phase === 'ORBIT') return prompt('orbitControls');
+  if (!isOnPlanet(state)) return null;
+
+  if (isInWater(state.params.level, lander.y, state.constants)) return prompt('turbines');
+  if (extras.laserHeld && !lander.parked) return prompt('landFirst');
+  if (phase === 'ESCAPE') {
+    if (lander.parked) return prompt('escapeHold');
+    return prompt('escapeClimb', { metres: Math.ceil(state.constants.START_ALTITUDE - lander.y) });
+  }
+  return lander.parked ? parkedPrompt(state) : prompt('brake');
+}
+
+export function hudView(state: MissionState, extras: HudExtras): HudView {
+  const onPlanet = isOnPlanet(state);
+  const { orbit, lander, params } = state;
+  return {
+    phase: state.phase,
+    planetName: params.level.name,
+    hp: state.hp,
+    maxHp: params.hp,
+    shieldCharges: state.shieldCharges,
+    orbit:
+      state.phase === 'ORBIT'
+        ? { progressPercent: percent(orbit.distance, orbit.goal), boosting: state.boosting }
+        : null,
+    planet: onPlanet ? planetView(state) : null,
+    prompt: promptFor(state, extras),
+    underwater:
+      onPlanet &&
+      params.level.liquid !== 'none' &&
+      lander.y + TINT_OFFSET < seaHeight(params.level),
+    entryFading: state.phase === 'ENTRY',
+    damageCount: extras.damageCount,
+  };
+}
+
+export function messageForEvent(event: GameEvent): TimedMessage | null {
+  const message = (key: string, seconds: number, params: Record<string, number> = {}) => ({
+    key,
+    params,
+    seconds,
+  });
+  switch (event.type) {
+    case 'CannotDrive':
+      return message('cannotDrive', MESSAGE_SECONDS.short);
+    case 'MineralExposed':
+    case 'ItemExposed':
+      return message('mineralExposed', MESSAGE_SECONDS.short);
+    case 'MineralCollected':
+      return message('mineralCollected', MESSAGE_SECONDS.short);
+    case 'ItemCollected':
+      return message('itemCollected', MESSAGE_SECONDS.long);
+    case 'EscapeWarning':
+      return message('earlyEscape', MESSAGE_SECONDS.warning, { metres: event.metresLeft });
+    case 'RadarPulse':
+      if (event.result === 'found') return message('radarFound', MESSAGE_SECONDS.long);
+      if (event.result === 'no-signal') return message('radarNoSignal', MESSAGE_SECONDS.short);
+      return message('radarDistance', MESSAGE_SECONDS.long, { metres: event.distance });
+    default:
+      return null;
+  }
+}

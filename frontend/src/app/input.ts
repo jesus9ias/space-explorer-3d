@@ -1,0 +1,97 @@
+import type { InputFrame } from '../core/mission/types';
+
+export type KeyAction = 'pause' | 'help' | 'restart';
+
+const ACTIONS: Record<string, KeyAction> = {
+  Escape: 'pause',
+  KeyC: 'help',
+  KeyR: 'restart',
+};
+
+const GAME_KEYS = new Set([
+  'KeyW',
+  'KeyA',
+  'KeyS',
+  'KeyD',
+  'ArrowUp',
+  'ArrowDown',
+  'ArrowLeft',
+  'ArrowRight',
+  'Space',
+  'ShiftLeft',
+  'ShiftRight',
+  'KeyE',
+  'KeyQ',
+]);
+
+function axis(negative: boolean, positive: boolean): -1 | 0 | 1 {
+  if (positive === negative) return 0;
+  return positive ? 1 : -1;
+}
+
+export function frameFromKeys(held: ReadonlySet<string>, pressed: ReadonlySet<string>): InputFrame {
+  return {
+    moveX: axis(
+      held.has('KeyA') || held.has('ArrowLeft'),
+      held.has('KeyD') || held.has('ArrowRight'),
+    ),
+    moveY: axis(held.has('KeyS') || held.has('ArrowDown'), held.has('KeyW') || held.has('ArrowUp')),
+    thrust: held.has('Space'),
+    thrustPressed: pressed.has('Space'),
+    boost: held.has('ShiftLeft') || held.has('ShiftRight'),
+    laser: held.has('KeyE'),
+    radarPressed: pressed.has('KeyQ'),
+  };
+}
+
+export interface Keyboard {
+  frame(): InputFrame;
+  /** Called after a step uses the frame, so that a press counts only once. */
+  consumePresses(): void;
+  dispose(): void;
+}
+
+interface KeyboardCallbacks {
+  onAction(action: KeyAction): void;
+  onFocusLost(): void;
+}
+
+export function createKeyboard(target: Window, callbacks: KeyboardCallbacks): Keyboard {
+  const held = new Set<string>();
+  const pressed = new Set<string>();
+
+  const onKeyDown = (event: KeyboardEvent) => {
+    const action = ACTIONS[event.code];
+    if (action) {
+      if (!event.repeat) callbacks.onAction(action);
+      return;
+    }
+    if (!GAME_KEYS.has(event.code)) return;
+    event.preventDefault();
+    held.add(event.code);
+    if (!event.repeat) pressed.add(event.code);
+  };
+  const onKeyUp = (event: KeyboardEvent) => {
+    held.delete(event.code);
+  };
+  // A key released while the window has no focus would otherwise stay held.
+  const onBlur = () => {
+    held.clear();
+    pressed.clear();
+    callbacks.onFocusLost();
+  };
+
+  target.addEventListener('keydown', onKeyDown);
+  target.addEventListener('keyup', onKeyUp);
+  target.addEventListener('blur', onBlur);
+
+  return {
+    frame: () => frameFromKeys(held, pressed),
+    consumePresses: () => pressed.clear(),
+    dispose: () => {
+      target.removeEventListener('keydown', onKeyDown);
+      target.removeEventListener('keyup', onKeyUp);
+      target.removeEventListener('blur', onBlur);
+    },
+  };
+}

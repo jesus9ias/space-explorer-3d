@@ -1,10 +1,21 @@
 import { CONSTANTS, TIME_EPSILON } from '../constants';
+import { stepFlight } from '../flight/flight';
 import { spawnAsteroid, stepOrbit, waitingPirate } from '../orbit/orbit';
 import { groundY } from '../terrain/terrain';
 import type { GameEvent } from './events';
 import type { MissionOptions, MissionParams } from './params';
 import { setPhase } from './transitions';
 import type { InputFrame, ItemState, MineralState, MissionState } from './types';
+
+const IDLE_INPUT: InputFrame = {
+  moveX: 0,
+  moveY: 0,
+  thrust: false,
+  thrustPressed: false,
+  boost: false,
+  laser: false,
+  radarPressed: false,
+};
 
 function siteHeight(
   params: MissionParams,
@@ -129,6 +140,21 @@ export function step(
       break;
     case 'ORBIT':
       stepOrbit(next, input, dt, events);
+      break;
+    case 'ENTRY':
+      stepFlight(next, IDLE_INPUT, dt, events);
+      if (next.phaseTime + TIME_EPSILON >= c.ENTRY_TIME) setPhase(next, events, 'DESCENT');
+      break;
+    case 'DESCENT':
+    case 'SURFACE':
+    case 'ESCAPE':
+      stepFlight(next, input, dt, events);
+      break;
+    case 'EXPLODING':
+      if (next.phaseTime + TIME_EPSILON >= c.EXPLOSION_TIME) {
+        events.push({ type: 'MissionFailed', cause: next.failure ?? 'crash' });
+        setPhase(next, events, 'FAILED');
+      }
       break;
     default:
       break;

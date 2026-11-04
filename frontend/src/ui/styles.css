@@ -66,6 +66,16 @@ body {
   outline-offset: 2px;
 }
 
+.perf-readout {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  padding: 2px 8px;
+  background: rgb(0 0 0 / 60%);
+  color: #7dff9a;
+  font: 12px monospace;
+}
+
 .mission-loading {
   position: fixed;
   inset: 0;

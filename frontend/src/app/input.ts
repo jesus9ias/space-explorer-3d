@@ -54,6 +54,8 @@ export interface Keyboard {
 interface KeyboardCallbacks {
   onAction(action: KeyAction): void;
   onFocusLost(): void;
+  /** False while a menu is open, so that Space and the arrows work on its buttons. */
+  isCapturing?(): boolean;
 }
 
 export function createKeyboard(target: Window, callbacks: KeyboardCallbacks): Keyboard {
@@ -67,6 +69,7 @@ export function createKeyboard(target: Window, callbacks: KeyboardCallbacks): Ke
       return;
     }
     if (!GAME_KEYS.has(event.code)) return;
+    if (callbacks.isCapturing && !callbacks.isCapturing()) return;
     event.preventDefault();
     held.add(event.code);
     if (!event.repeat) pressed.add(event.code);

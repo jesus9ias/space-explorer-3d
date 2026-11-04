@@ -17,8 +17,9 @@ export default defineConfig({
   reporter: 'list',
   use: { baseURL: `http://localhost:${PORT}` },
   projects: [{ name: 'chromium', use: devices['Desktop Chrome'] }],
+  // A development build, whose debug API lets scenarios set up and read a mission (spec 3.6).
   webServer: {
-    command: 'npm run preview',
+    command: `npx vite --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: true,
   },

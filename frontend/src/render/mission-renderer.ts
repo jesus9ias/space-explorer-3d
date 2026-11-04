@@ -1,0 +1,108 @@
+import * as THREE from 'three';
+import type { LevelConfig } from '../content/types';
+import type { GameEvent } from '../core/mission/events';
+import type { MissionState } from '../core/mission/types';
+import { interpolatePosition } from './calc/interpolate';
+import type { Frame, View } from './frame';
+import {
+  createCameraView,
+  createEffectsView,
+  createLanderView,
+  createSitesView,
+} from './views/lander-views';
+import { createTerrainView } from './views/terrain-view';
+import {
+  createMothershipView,
+  createObstaclesView,
+  createPlanetView,
+  createSkyView,
+} from './views/world-views';
+
+const MAX_PIXEL_RATIO = 2;
+const FAR_PLANE = 30000;
+const FIELD_OF_VIEW = 60;
+const MAX_LANDER_JUMP = 50;
+
+export interface MissionRenderer {
+  draw(state: MissionState, previous: MissionState, alpha: number, seconds: number): void;
+  onEvents(events: readonly GameEvent[]): void;
+  dispose(): void;
+}
+
+export function createMissionRenderer(
+  canvas: HTMLCanvasElement,
+  level: LevelConfig,
+): MissionRenderer {
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true,
+    logarithmicDepthBuffer: true,
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, FAR_PLANE);
+  const resize = () => {
+    const { clientWidth, clientHeight } = canvas;
+    renderer.setSize(clientWidth, clientHeight, false);
+    camera.aspect = clientWidth / Math.max(1, clientHeight);
+    camera.updateProjectionMatrix();
+  };
+  resize();
+  window.addEventListener('resize', resize);
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Render order: sphere and ocean, terrain, water, then overlays (spec 9.3).
+  const terrain = createTerrainView(level);
+  scene.add(terrain.group);
+  const views: View[] = [
+    terrain,
+    createPlanetView(level, scene),
+    createObstaclesView(level, scene),
+    createMothershipView(scene),
+    createLanderView(level, scene),
+    createSitesView(level, scene),
+    createEffectsView(level, scene),
+    createCameraView(level, camera, reducedMotion),
+    createSkyView(level, scene, camera),
+  ];
+
+  // Compiling here keeps the stall out of the mission (spec 10.1).
+  renderer.compile(scene, camera);
+
+  let lastFrame: Frame | null = null;
+  let lastTime = 0;
+
+  return {
+    draw(state, previous, alpha, seconds) {
+      if (state.time < lastTime) views.forEach((view) => view.reset?.());
+      lastTime = state.time;
+
+      const frame: Frame = {
+        state,
+        previous,
+        alpha,
+        seconds,
+        lander: interpolatePosition(previous.lander, state.lander, alpha, MAX_LANDER_JUMP),
+        onPlanet: state.orbit.distance >= state.orbit.goal,
+        terrainFade: terrain.fade,
+      };
+      lastFrame = frame;
+      for (const view of views) {
+        view.update(frame);
+        frame.terrainFade = terrain.fade;
+      }
+      renderer.render(scene, camera);
+    },
+    onEvents(events) {
+      if (!lastFrame) return;
+      for (const view of views) view.onEvents?.(events, lastFrame);
+    },
+    dispose() {
+      window.removeEventListener('resize', resize);
+      terrain.dispose();
+      renderer.dispose();
+    },
+  };
+}

@@ -1,0 +1,38 @@
+import { setWorldConstructor } from '@cucumber/cucumber';
+import type { GameEvent } from '../../../src/core/mission/events';
+import type { InputFrame, MissionState } from '../../../src/core/mission/types';
+import { NO_INPUT, run, stepOnce } from '../../support/mission-builder';
+
+export class SimWorld {
+  state!: MissionState;
+  events: GameEvent[] = [];
+  history: MissionState[] = [];
+  /** Values saved by a Given or When step, to compare in a Then step. */
+  baseline!: MissionState;
+  boostRatio?: number;
+
+  begin(state: MissionState): void {
+    this.state = state;
+    this.baseline = state;
+    this.events = [];
+    this.history = [];
+  }
+
+  advance(seconds: number, frame: InputFrame = NO_INPUT): void {
+    this.baseline = this.state;
+    const result = run(this.state, frame, seconds);
+    this.record(result);
+  }
+
+  stepOnce(frame: InputFrame = NO_INPUT): void {
+    this.record(stepOnce(this.state, frame));
+  }
+
+  private record(result: { state: MissionState; events: GameEvent[]; history: MissionState[] }) {
+    this.state = result.state;
+    this.events.push(...result.events);
+    this.history.push(...result.history);
+  }
+}
+
+setWorldConstructor(SimWorld);

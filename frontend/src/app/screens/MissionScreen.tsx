@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CONSTANTS } from '../../core/constants';
+import { itemsInCargo } from '../../core/mission/escape';
 import { applyLoadout } from '../../meta/loadout';
 import { createMissionRenderer } from '../../render/mission-renderer';
 import { ControlsHelp } from '../../ui/ControlsHelp';
@@ -97,6 +98,8 @@ function MissionOverlay({
 export default function MissionScreen({
   level,
   unlockedTools,
+  loadout,
+  collectedItems,
   onEnded,
   onExit,
   onReplay,
@@ -118,7 +121,8 @@ export default function MissionScreen({
     const timer = setTimeout(() => {
       const started = performance.now();
       const controller = createMissionController({
-        params: applyLoadout(level, [], unlockedTools, CONSTANTS),
+        params: applyLoadout(level, loadout, unlockedTools, CONSTANTS),
+        collectedItems: [...collectedItems],
         orbitGod: debug.god,
         nextSeed: () => Math.floor(Math.random() * MAX_SEED),
       });
@@ -142,7 +146,7 @@ export default function MissionScreen({
       const unsubscribeEnding = controller.subscribe(() => {
         const { phase } = controller.state;
         if (phase === 'COMPLETE' || phase === 'FAILED' || phase === 'ABORTED') {
-          if (!reported) latestOnEnded.current(phase);
+          if (!reported) latestOnEnded.current(phase, itemsInCargo(controller.state));
           reported = true;
         } else {
           reported = false;

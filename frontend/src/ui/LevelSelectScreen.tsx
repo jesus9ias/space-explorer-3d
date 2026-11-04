@@ -9,6 +9,7 @@ interface LevelSelectScreenProps {
   onPlay(levelId: number): void;
   onInfo(levelId: number): void;
   onSettings(): void;
+  onStorage?: () => void;
   onLanguageChange(language: Language): void;
 }
 
@@ -42,6 +43,7 @@ function LevelCard({
           <Stars count={card.stars} />
           {card.bestScore !== null && <p>{t('select.bestScore', { value: card.bestScore })}</p>}
           {card.bestTime !== null && <p>{t('select.bestTime', { value: card.bestTime })}</p>}
+          {card.hint && <p className="level-card__hint">{t(`hint.${card.hint}`)}</p>}
         </>
       )}
       <div className="level-card__actions">
@@ -64,6 +66,7 @@ export function LevelSelectScreen({
   onPlay,
   onInfo,
   onSettings,
+  onStorage,
   onLanguageChange,
 }: LevelSelectScreenProps) {
   const { t } = useTranslation();
@@ -84,6 +87,11 @@ export function LevelSelectScreen({
               </button>
             ))}
           </div>
+          {onStorage && (
+            <button type="button" onClick={onStorage}>
+              {t('select.storage')}
+            </button>
+          )}
           <button type="button" onClick={onSettings}>
             {t('select.settings')}
           </button>

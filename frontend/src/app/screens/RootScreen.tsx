@@ -11,9 +11,15 @@ import {
 import { useTranslation } from 'react-i18next';
 import type { Language } from '../../content/language';
 import { LAST_LEVEL_ID, levelById, nextLevel } from '../../content/levels';
-import type { LevelConfig, ToolId } from '../../content/types';
+import type { LevelConfig, ModuleId, ToolId } from '../../content/types';
 import { CONSTANTS } from '../../core/constants';
-import { commitMission, resetProgress, type MissionEnding } from '../../meta/progress';
+import { toggleLoadout } from '../../meta/loadout';
+import {
+  commitMission,
+  resetProgress,
+  type CommittedItem,
+  type MissionEnding,
+} from '../../meta/progress';
 import { createNewSave, type Theme } from '../../meta/save';
 import { BriefingScreen } from '../../ui/BriefingScreen';
 import { CongratulationsScreen } from '../../ui/CongratulationsScreen';
@@ -27,11 +33,15 @@ import { createSaveStorage } from '../persistence/save-storage';
 import { INITIAL_ROUTE, route, type Route } from '../router';
 import { createSaveStore, type SaveStore } from '../save-store';
 import { briefingView, dossierView, levelCards } from '../viewmodels/levels';
+import { loadoutView, ownedLoadout, resourcesWithLoadout } from '../viewmodels/storage';
+import { StorageContainer } from './StorageContainer';
 
 export interface MissionProps {
   level: LevelConfig;
   unlockedTools: readonly ToolId[];
-  onEnded(ending: MissionEnding): void;
+  loadout: readonly ModuleId[];
+  collectedItems: readonly string[];
+  onEnded(ending: MissionEnding, items?: readonly CommittedItem[]): void;
   onExit(): void;
   onReplay(): void;
   onNextPlanet?: () => void;
@@ -69,6 +79,8 @@ export function RootScreen({
     : INITIAL_ROUTE;
   const [current, dispatch] = useReducer(route, initial);
   const congratulationsDue = useRef(false);
+  // The loadout being chosen in the briefing. It is saved on Launch (spec 10.2).
+  const [draftLoadout, setDraftLoadout] = useState(save.loadout);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -96,12 +108,22 @@ export function RootScreen({
   );
 
   if (current.screen === 'briefing') {
+    const level = levelById(current.levelId);
+    const equipped = ownedLoadout(save, draftLoadout);
     return (
       <>
         {notices}
         <BriefingScreen
-          view={briefingView(levelById(current.levelId), save.tools, CONSTANTS)}
-          onLaunch={() => dispatch({ type: 'launch' })}
+          view={{
+            ...briefingView(level, save.tools, CONSTANTS),
+            ...resourcesWithLoadout(level, equipped, save.tools, CONSTANTS),
+          }}
+          loadout={loadoutView(save, level, equipped)}
+          onToggleModule={(id) => setDraftLoadout(toggleLoadout(equipped, id))}
+          onLaunch={() => {
+            store.update((previous) => ({ ...previous, loadout: equipped }));
+            dispatch({ type: 'launch' });
+          }}
           onBack={back}
         />
       </>
@@ -110,18 +132,20 @@ export function RootScreen({
 
   if (current.screen === 'mission') {
     const { levelId } = current;
-    const onEnded = (ending: MissionEnding) => {
+    const onEnded = (ending: MissionEnding, items: readonly CommittedItem[] = []) => {
       const first = !store.getSnapshot().levels[levelId]?.completions;
       if (ending === 'COMPLETE' && levelId === LAST_LEVEL_ID && first) {
         congratulationsDue.current = true;
       }
-      store.update((previous) => commitMission(previous, levelId, ending));
+      store.update((previous) => commitMission(previous, levelId, ending, items));
     };
     return (
       <Suspense fallback={<div className="mission-loading">{t('app.loading')}</div>}>
         <Mission
           level={levelById(levelId)}
           unlockedTools={save.tools}
+          loadout={save.loadout}
+          collectedItems={save.storage.itemsCollected}
           onEnded={onEnded}
           onExit={() => {
             dispatch({ type: 'exitMission', firstFinalCompletion: congratulationsDue.current });
@@ -147,11 +171,13 @@ export function RootScreen({
         onPlay={(levelId) => dispatch({ type: 'openBriefing', levelId })}
         onInfo={(levelId) => dispatch({ type: 'openDossier', levelId })}
         onSettings={() => dispatch({ type: 'openSettings' })}
+        onStorage={() => dispatch({ type: 'openStorage' })}
         onLanguageChange={changeLanguage}
       />
       {current.screen === 'dossier' && (
         <PlanetDossier view={dossierView(save, current.levelId)} onClose={back} />
       )}
+      {current.screen === 'storage' && <StorageContainer save={save} onClose={back} />}
       {current.screen === 'settings' && (
         <SettingsScreen
           language={language}

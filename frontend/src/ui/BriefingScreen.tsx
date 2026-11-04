@@ -1,15 +1,63 @@
 import { useTranslation } from 'react-i18next';
-import type { BriefingView } from './view-types';
+import type { ModuleId } from '../content/types';
+import type { BriefingView, LoadoutView } from './view-types';
 
 const SITE_TYPES = ['surface', 'underwater', 'buried'] as const;
 
 interface BriefingScreenProps {
   view: BriefingView;
+  loadout?: LoadoutView;
+  onToggleModule?: (id: ModuleId) => void;
   onLaunch(): void;
   onBack(): void;
 }
 
-export function BriefingScreen({ view, onLaunch, onBack }: BriefingScreenProps) {
+function Loadout({
+  loadout,
+  onToggleModule,
+}: {
+  loadout: LoadoutView;
+  onToggleModule?: (id: ModuleId) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <section>
+      <h2>{t('loadout.title')}</h2>
+      {loadout.isEmpty ? (
+        <p>{t('loadout.empty')}</p>
+      ) : (
+        <>
+          <p>{t('loadout.slots', { used: loadout.used, slots: loadout.slots })}</p>
+          <div className="loadout-modules">
+            {loadout.modules.map((module) => (
+              <button
+                key={module.id}
+                type="button"
+                className="loadout-module"
+                aria-pressed={module.equipped}
+                disabled={!module.canToggle}
+                onClick={() => onToggleModule?.(module.id)}
+              >
+                <strong>{t(`module.${module.id}.name`)}</strong>
+                <span>{t(`module.${module.id}.effect`)}</span>
+                {module.recommended && <span>{t('loadout.recommended')}</span>}
+                {module.noEffect && <span>{t('loadout.noEffect')}</span>}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
+export function BriefingScreen({
+  view,
+  loadout,
+  onToggleModule,
+  onLaunch,
+  onBack,
+}: BriefingScreenProps) {
   const { t } = useTranslation();
   return (
     <main className="briefing">
@@ -28,6 +76,7 @@ export function BriefingScreen({ view, onLaunch, onBack }: BriefingScreenProps) 
         {view.laser !== null && <p>{t('briefing.laser', { value: view.laser })}</p>}
         <p>{t('briefing.hp', { value: view.hp })}</p>
       </section>
+      {loadout && <Loadout loadout={loadout} onToggleModule={onToggleModule} />}
       <div className="dialog__actions">
         <button type="button" className="primary-button" autoFocus onClick={onLaunch}>
           {t('briefing.launch')}

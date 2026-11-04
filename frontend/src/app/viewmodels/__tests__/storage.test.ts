@@ -76,7 +76,7 @@ describe('T-VM: loadoutView', () => {
 
   it('gives a battery module an effect once its tool is available', () => {
     const save = { ...owning('battery_1'), tools: ['turbines' as const] };
-    expect(loadoutView(save, aridus, ['turbines']).modules[0]?.noEffect).toBe(false);
+    expect(loadoutView(save, aridus, []).modules[0]?.noEffect).toBe(false);
   });
 
   it('counts the slots and stops adding when they are full', () => {

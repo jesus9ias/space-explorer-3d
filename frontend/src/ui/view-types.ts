@@ -1,4 +1,4 @@
-import type { SiteType } from '../content/types';
+import type { MineralKind, ModuleId, SiteType } from '../content/types';
 
 /** What the screens show. Viewmodels in app/viewmodels compute these (spec 3.7). */
 
@@ -51,6 +51,8 @@ export interface HudView {
   damageCount: number;
 }
 
+export type LevelHint = 'item' | 'new-tool' | null;
+
 export interface LevelCardView {
   levelId: number;
   icon: string;
@@ -62,6 +64,7 @@ export interface LevelCardView {
   stars: number;
   bestScore: number | null;
   bestTime: number | null;
+  hint?: LevelHint;
 }
 
 export interface DossierView {
@@ -78,6 +81,9 @@ export interface DossierView {
     stars: number;
     bestScore: number | null;
     bestTime: number | null;
+    mineralsFound?: number;
+    itemsFound?: number;
+    itemsTotal?: number;
   } | null;
 }
 
@@ -89,6 +95,24 @@ export interface BriefingView {
   battery: number | null;
   laser: number | null;
   hp: number;
+}
+
+export interface StorageView {
+  minerals: { kind: MineralKind; planet: string; found: boolean; count: number }[];
+  modules: { id: ModuleId; found: boolean; planet: string | null; equipped: boolean }[];
+}
+
+export interface LoadoutView {
+  isEmpty: boolean;
+  used: number;
+  slots: number;
+  modules: {
+    id: ModuleId;
+    equipped: boolean;
+    recommended: boolean;
+    noEffect: boolean;
+    canToggle: boolean;
+  }[];
 }
 
 export type ResultView =

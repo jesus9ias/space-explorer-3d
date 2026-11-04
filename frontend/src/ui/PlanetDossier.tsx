@@ -55,6 +55,17 @@ export function PlanetDossier({ view, onClose }: { view: DossierView; onClose():
               <p>{t('select.bestTime', { value: view.results.bestTime })}</p>
             )}
             <p>{t('dossier.completions', { count: view.results.completions })}</p>
+            {view.results.mineralsFound !== undefined && (
+              <p>{t('dossier.mineralsFound', { count: view.results.mineralsFound })}</p>
+            )}
+            {view.results.itemsTotal !== undefined && view.results.itemsTotal > 0 && (
+              <p>
+                {t('dossier.itemsFound', {
+                  found: view.results.itemsFound,
+                  total: view.results.itemsTotal,
+                })}
+              </p>
+            )}
           </div>
         )}
         <h3>{t('dossier.characteristics')}</h3>

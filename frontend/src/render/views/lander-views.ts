@@ -6,6 +6,7 @@ import { groundY, seaHeight } from '../../core/terrain/terrain';
 import { cameraBlend, chaseCameraHeight, CHASE_BACK, TOP_VIEW_UP } from '../calc/camera';
 import type { Frame, View } from '../frame';
 import { createLanderModel } from '../models/lander';
+import { createMineralModel } from '../models/minerals';
 import {
   createBeacon,
   createCrystalModel,
@@ -175,7 +176,12 @@ export function createSitesView(level: LevelConfig, scene: THREE.Scene): View {
     scene.add(crystal.group, beacon);
     return { crystal, beacon };
   };
-  const minerals = level.minerals.map(() => place(0x55ffee, 0x22ccbb));
+  const minerals = level.minerals.map((site): SiteModel => {
+    const crystal = createMineralModel(site.mineralKind);
+    const beacon = createBeacon();
+    scene.add(crystal.group, beacon);
+    return { crystal, beacon };
+  });
   // Optional items share one clearly different look (spec 9.1).
   const items = level.items.map(() => place(0xffd24d, 0xcc8800));
 

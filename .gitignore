@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.local
+
+# Playwright and playwright-bdd output
+playwright-report/
+test-results/
+.features-gen/
+
+.claude/settings.local.json

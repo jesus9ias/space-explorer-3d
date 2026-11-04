@@ -1,0 +1,27 @@
+{
+  "name": "space-explorer-3d",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "frontend",
+    "infra"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w frontend",
+    "build": "npm run build -w frontend",
+    "typecheck": "npm run typecheck -w frontend",
+    "lint": "npm run lint -w frontend",
+    "test": "npm run test -w frontend",
+    "test:sim": "npm run test:sim -w frontend",
+    "test:ui": "npm run test:ui -w frontend",
+    "ci": "npm run ci -w frontend",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "husky": "9.1.7"
+  }
+}

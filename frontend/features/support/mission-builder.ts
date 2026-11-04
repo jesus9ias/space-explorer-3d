@@ -88,7 +88,7 @@ export function runUntil(
   return { state: current, events, history: [], seconds: steps * DT };
 }
 
-type Patch = Partial<MissionState> & { lander?: Partial<MissionState['lander']> };
+type Patch = Partial<Omit<MissionState, 'lander'>> & { lander?: Partial<MissionState['lander']> };
 
 /** A copy of the state with some fields replaced, to set up a scenario. */
 export function withState(state: MissionState, patch: Patch): MissionState {
@@ -137,6 +137,16 @@ export function inLake(state: MissionState, heightAboveBed = 1): MissionState {
     phaseTime: 0,
     lander: { x, y: ground(state, x, z) + heightAboveBed, z, vx: 0, vy: 0, vz: 0, parked: false },
   });
+}
+
+/** A point at least this high above the liquid, where a long dig stays out of it. */
+export function highGround(state: MissionState, height: number): { x: number; z: number } {
+  for (let x = -200; x <= 200; x += 5) {
+    for (let z = -200; z <= 200; z += 5) {
+      if (ground(state, x, z) > seaOf(state) + height) return { x, z };
+    }
+  }
+  throw new Error(`The level has no ground ${height} m above its liquid`);
 }
 
 export const seaOf = (state: MissionState): number => seaHeight(state.params.level);

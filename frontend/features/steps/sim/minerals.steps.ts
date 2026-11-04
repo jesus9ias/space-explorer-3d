@@ -5,6 +5,7 @@ import { buildPatchHeights, groundY } from '../../../src/core/terrain/terrain';
 import {
   eventsOfType,
   ground,
+  highGround,
   inAir,
   inLake,
   input,
@@ -96,8 +97,11 @@ Given('a parked lander over a crater', function (this: SimWorld) {
 Given(
   'a parked lander far from any buried mineral with {int} seconds of laser charge',
   function (this: SimWorld, s: number) {
-    const state = withState(parkedAt(calm()), { laser: s });
-    this.begin(withMinerals(state, [mineralAt(state, 'buried', 60, 0)]));
+    // On high ground: 7 seconds of digging would otherwise reach the water line.
+    const start = calm();
+    const { x, z } = highGround(start, 12);
+    const state = withState(parkedAt(start, x, z), { laser: s });
+    this.begin(withMinerals(state, [mineralAt(state, 'buried', x + 60, z)]));
   },
 );
 

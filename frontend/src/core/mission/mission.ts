@@ -2,6 +2,8 @@ import { CONSTANTS, TIME_EPSILON } from '../constants';
 import { stepFlight } from '../flight/flight';
 import { spawnAsteroid, stepOrbit, waitingPirate } from '../orbit/orbit';
 import { groundY } from '../terrain/terrain';
+import { stepTools } from '../tools/tools';
+import { stepEscape } from './escape';
 import type { GameEvent } from './events';
 import type { MissionOptions, MissionParams } from './params';
 import { setPhase } from './transitions';
@@ -149,6 +151,10 @@ export function step(
     case 'SURFACE':
     case 'ESCAPE':
       stepFlight(next, input, dt, events);
+      if (next.phase === 'DESCENT' || next.phase === 'SURFACE' || next.phase === 'ESCAPE') {
+        stepTools(next, input, dt, events);
+        stepEscape(next, dt, events);
+      }
       break;
     case 'EXPLODING':
       if (next.phaseTime + TIME_EPSILON >= c.EXPLOSION_TIME) {

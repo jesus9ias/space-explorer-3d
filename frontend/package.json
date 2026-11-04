@@ -15,7 +15,8 @@
     "test:watch": "vitest",
     "test:sim": "cross-env NODE_OPTIONS=--import=tsx cucumber-js",
     "test:ui": "vite build && bddgen && playwright test",
-    "ci": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run test:sim && npm run test:ui"
+    "ci": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run test:sim && npm run test:ui",
+    "test:coverage": "vitest run --coverage --coverage.include=src/core/** --coverage.include=src/meta/** --coverage.reporter=text"
   },
   "dependencies": {
     "i18next": "26.7.1",
@@ -38,6 +39,7 @@
     "@types/react-dom": "19.3.0",
     "@types/three": "0.170.0",
     "@vitejs/plugin-react": "6.2.1",
+    "@vitest/coverage-v8": "5.1.0",
     "cross-env": "10.1.0",
     "eslint": "10.14.0",
     "eslint-config-prettier": "10.1.8",

@@ -58,7 +58,8 @@ Then(
       state.lander.y <= ground(state, state.lander.x, state.lander.z);
     const atBed = runUntil(this.state, NO_INPUT, onBed, 120).state;
     assert.equal(atBed.phase, 'SURFACE');
-    assert.equal(run(atBed, NO_INPUT, seconds - 1 / 60).state.phase, 'SURFACE');
+    // The step that reaches the bed already counts toward the timeout.
+    assert.equal(run(atBed, NO_INPUT, seconds - 2 / 60).state.phase, 'SURFACE');
     assert.equal(run(atBed, NO_INPUT, seconds).state.phase, 'FAILED');
   },
 );

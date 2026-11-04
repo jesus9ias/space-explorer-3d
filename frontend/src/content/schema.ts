@@ -1,0 +1,88 @@
+import { z } from 'zod';
+
+const hex = z.string().regex(/^#[0-9a-f]{6}$/i);
+
+const tool = z.enum(['turbines', 'laser']);
+
+const moduleId = z.enum([
+  'fuel_tank_1',
+  'fuel_tank_2',
+  'battery_1',
+  'battery_2',
+  'laser_cap',
+  'radar_array',
+  'prospector',
+  'hull_plating',
+  'shield_1',
+  'shield_2',
+  'gyro',
+  'shocks',
+]);
+
+const siteType = z.enum(['surface', 'underwater', 'buried']);
+
+const mineralSite = z.object({
+  id: z.string().min(1),
+  type: siteType,
+  x: z.number(),
+  z: z.number(),
+  mineralKind: z.string().min(1),
+});
+
+const itemSite = z.object({
+  id: z.string().min(1),
+  moduleId,
+  type: siteType,
+  x: z.number(),
+  z: z.number(),
+  requires: z.array(tool),
+});
+
+/** Spec 6.1. Tests check every level against this. */
+export const levelSchema = z.object({
+  id: z.number().int().positive(),
+  slug: z.string().regex(/^[a-z]+$/),
+  name: z.string().min(1),
+  designation: z.string().min(1),
+  worldType: z.enum([
+    'verdant',
+    'volcanic',
+    'frozen',
+    'desert',
+    'oceanic',
+    'barren',
+    'toxic',
+    'crystalline',
+    'storm',
+    'metallic',
+  ]),
+  distanceLy: z.number().positive(),
+  massEarths: z.number().positive(),
+  radius: z.number().positive(),
+  gravity: z.number().positive(),
+  wind: z.number().nonnegative(),
+  seaLevel: z.number(),
+  liquid: z.enum(['none', 'water', 'acid', 'lava']),
+  amp: z.number().positive(),
+  freq: z.number().positive(),
+  seed: z.number().int(),
+  palette: z.tuple([hex, hex, hex, hex, hex, hex]),
+  atmosphere: hex,
+  sky: z.object({ top: hex, bottom: hex }),
+  fuel: z.number().positive(),
+  battery: z.number().nonnegative(),
+  laser: z.number().nonnegative(),
+  tools: z.array(tool),
+  orbit: z.object({
+    duration: z.number().positive(),
+    asteroids: z.number().int().positive(),
+    pirates: z.number().int().nonnegative(),
+  }),
+  landingDir: z.tuple([z.number(), z.number(), z.number()]),
+  siteRange: z.tuple([z.number().positive(), z.number().positive()]),
+  minerals: z.array(mineralSite).min(1),
+  items: z.array(itemSite),
+  parTime: z.number().positive(),
+  music: z.enum(['menu', 'discovery', 'heat', 'ice', 'dust', 'hazard', 'wonder', 'storm']),
+  recommended: z.array(moduleId),
+});

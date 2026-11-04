@@ -69,6 +69,7 @@ export default tseslint.config(
     plugins: { 'react-hooks': reactHooks },
     rules: {
       ...reactHooks.configs.recommended.rules,
+      '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }],
       'no-eval': 'error',
       'no-new-func': 'error',
       'no-restricted-syntax': ['error', ...UNSAFE_SYNTAX],

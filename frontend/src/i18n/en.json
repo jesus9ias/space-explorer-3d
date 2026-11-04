@@ -132,5 +132,69 @@
     "lava": "Tip: stay above the lava. It destroys the lander on contact, whatever its HP.",
     "stranded": "Tip: the mark on the fuel gauge is what the escape needs. Stay above it.",
     "battery": "Tip: watch the battery, and leave the water before it runs out."
+  },
+  "planet": {
+    "info": {
+      "verdania": {
+        "p1": "Verdania is a young, low-gravity world smothered in jungle. Bioluminescent canopies glow through a perpetual green dusk, and the mineral we seek grows crystallized in the sap that pools among its titanic roots.",
+        "p2": "Its feeble gravity is the trap. The lander's thrusters, tuned for Earth, would fling it skyward at the lightest touch, so the descent program is throttled down to feather-soft bursts — and its hull is sealed against corrosive spores that eat through ordinary seals.",
+        "p3": "Verdania was chosen as the first waypoint for the simplest reason: at just 4.2 light years it is the nearest world to carry a confirmed mineral signature, an ideal proving ground before the long reaches beyond."
+      },
+      "ferrum": {
+        "p1": "Ferrum is a scorched, iron-red world where rivers of molten metal wind between fields of cooling basalt beneath an ash-choked sky.",
+        "p2": "Landing means reading the heat: only the darkened, hardened flats are solid enough to hold the lander, and its underside is armored against the radiant glare rising from the still-warm rock.",
+        "p3": "The mineral concentrates as Ferrum's iron-rich lava cools, leaving rich seams laced through the crusted flows — a harvest possible only in the brief windows when the flows go dark."
+      },
+      "glacius": {
+        "p1": "Glacius is a silent world of frozen seas, its surface a shell of blue-white ice sealing dark meltwater lakes far below.",
+        "p2": "It is the first world to demand the full toolkit: the laser bores through metres of ice to reach what is buried beneath, while the turbines let the lander dive the frigid lakes — every system running hot against the cold.",
+        "p3": "Deep scans placed one of the richest mineral deposits yet recorded under Glacius's ice, sealed and preserved by the freeze — reason enough to send a lander equipped to cut and to dive."
+      },
+      "aridus": {
+        "p1": "Aridus is an ocean of dunes without a drop of water, its ochre sands marching in ridges from horizon to horizon under a pale, dust-veiled sun.",
+        "p2": "The danger is the sand itself: it swallows landing sites whole and clogs every intake, so the thrusters are sealed against grit and the lander must aim for the rare shelves of bare rock the storms leave exposed.",
+        "p3": "Relentless wind is Aridus's gift — it scours the dunes down to the bedrock and lays bare veins of mineral that on calmer worlds would lie buried, free for the taking to any lander that can land."
+      },
+      "caldera": {
+        "p1": "Caldera is one wound of a world — a single supervolcano so vast its crater spans a continent, ringed by geysers that breathe sulfur into a bruised orange sky.",
+        "p2": "Survival is a matter of timing: the ground pulses with eruptions, and the lander must set down on the hardened rim between them, its shell braced against ash-fall and sudden surges of heat.",
+        "p3": "Caldera's churning depths act like a furnace-pump, driving mineral up from the mantle to crust over on the surface — a deposit renewed with every eruption, if a lander dares to gather it between the blasts."
+      },
+      "maris": {
+        "p1": "Maris is a world drowned in shallow seas, a scattering of low archipelagos breaking an endless expanse of turquoise water under a mild, gentle gravity.",
+        "p2": "There is no ice to cut here, only water to cross — the lander rides its turbines to dive between the islands and skim the sea floor, kept buoyant and sealed against the pressure of the depths.",
+        "p3": "On Maris the mineral rains slowly out of the water itself, settling in glittering drifts across the sea floor — a deposit no drill could reach, waiting only for a lander that can dive."
+      },
+      "cavus": {
+        "p1": "Cavus is a grey, cratered husk of a world, airless and still, its plains pocked by the scars of a billion years of impacts.",
+        "p2": "What matters here lies buried under deep regolith, so the lander leans on its laser to cut into crater floors and expose the seams below — no water, no weather, only patient digging under a heavy pull.",
+        "p3": "Those same ancient impacts are why we came: they punched deep enough to bury pockets of mineral in the crater floors, shielded from the void, marked now by scans for the lander to unearth."
+      },
+      "toxina": {
+        "p1": "Toxina hides beneath drifting banks of acid cloud that fall as caustic rain, pooling into lakes that steam and hiss across its stained, corroded plains.",
+        "p2": "Everything here corrodes, so the lander wears an acid-proof hull, and its turbines carry it across the caustic lakes where the richest deposits settle — every seam and joint sealed against a world trying to dissolve it.",
+        "p3": "It is the acid itself that concentrates the prize: it leaches the mineral out of the bedrock and gathers it in the lake beds, a natural refinery worth braving for a lander built to endure it."
+      },
+      "crystalis": {
+        "p1": "Spectral surveys mark Crystalis as a world drowning in pressure. Deep in its violet atmosphere that pressure crushes carbon into a ceaseless rain of diamonds that settles onto ridges of raw crystal, while shallow lakes of liquefied mineral pool in the valleys between the peaks.",
+        "p2": "Preparing the lander means armoring it against attrition: its descent shell is hardened to shrug off a hail of gem shards that would pit ordinary alloys, the sampling laser is retuned to cleave crystal lattices cleanly instead of shattering the specimen, and the turbine intakes are sealed against the abrasive slurry of the lakes.",
+        "p3": "Crystalis was chosen for one decisive reason: long-range spectrometry traced one of the richest reserves of the energy mineral ever recorded, threaded through its crystal ridges. A rare alignment of its star with two outer giants opened a narrow gravity-assist corridor at just the right moment, shaving years off the crossing and sparing fuel we could not afford to burn."
+      },
+      "procella": {
+        "p1": "Procella never rests. A single planet-wide tempest wraps it in hurricane winds and endless lightning, its heavy sky torn by walls of racing cloud.",
+        "p2": "Here the flying itself is the trial: crushing gravity drags the lander down while gusts hurl it sideways, so it carries extra fuel and must dart for the calm wind-shadows behind the ridges to touch down at all.",
+        "p3": "The unending storm is what draws us — its lightning charges the dust and sweeps the mineral into dense, statically-bound drifts in the lee of the highlands, concentrated as no still world could manage."
+      },
+      "ferrox": {
+        "p1": "Ferrox is a dense, metal-dark world where the ground rings underfoot and pools of liquid metal lie mirror-still between ridges of raw ore, its magnetic field bending every instrument.",
+        "p2": "Its magnetism throws navigation into chaos, so the lander flies on dead reckoning; the laser cuts the hardened ore to reach what is locked inside, and the turbines drive it through the quicksilver pools where the heaviest samples sink.",
+        "p3": "Ferrox holds the densest concentration of the mineral we have ever measured, fused into its metal crust — a prize rich enough to justify the long haul and the toolkit needed to pry it loose."
+      },
+      "terminus": {
+        "p1": "Terminus is the edge of the map — the farthest world in reach, a frozen expanse where observations suggest even the methane lies locked as ice under a black, star-strewn sky.",
+        "p2": "It asks everything at once: the harshest gravity yet, cryogenic cold, buried seams for the laser and sunken lakes for the turbines. Nothing about the lander is spared here at the end of the line.",
+        "p3": "We came to Terminus because it holds the last and greatest reserve our probes ever found — the reason the whole expedition reaches this far. Beyond it there is nothing charted, and no fuel to go looking."
+      }
+    }
   }
 }

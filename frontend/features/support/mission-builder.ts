@@ -1,8 +1,8 @@
-import type { LevelConfig, ToolId } from '../../src/content/types';
+import type { LevelConfig, SiteType, ToolId } from '../../src/content/types';
 import type { GameEvent } from '../../src/core/mission/events';
 import { createMission, step } from '../../src/core/mission/mission';
 import type { MissionParams } from '../../src/core/mission/params';
-import type { InputFrame, MissionState } from '../../src/core/mission/types';
+import type { InputFrame, MineralState, MissionState } from '../../src/core/mission/types';
 import { groundY, seaHeight } from '../../src/core/terrain/terrain';
 import { applyLoadout } from '../../src/meta/loadout';
 import { createFixtureLevel, FIXTURE_LAKE } from './fixture-level';
@@ -140,6 +140,36 @@ export function inLake(state: MissionState, heightAboveBed = 1): MissionState {
 }
 
 export const seaOf = (state: MissionState): number => seaHeight(state.params.level);
+
+/** A required mineral placed by hand, at the height createMission would give it. */
+export function mineralAt(
+  state: MissionState,
+  type: SiteType,
+  x: number,
+  z: number,
+  id = 'target',
+): MineralState {
+  const height = ground(state, x, z);
+  return {
+    id,
+    type,
+    mineralKind: 'verdanite',
+    x,
+    y:
+      type === 'buried'
+        ? height - TEST_CONSTANTS.BURIED_DEPTH
+        : height + TEST_CONSTANTS.CRYSTAL_HEIGHT,
+    z,
+    exposed: type !== 'buried',
+    collected: false,
+    detected: false,
+    beaconTime: 0,
+  };
+}
+
+export function withMinerals(state: MissionState, minerals: MineralState[]): MissionState {
+  return withState(state, { minerals });
+}
 
 export function eventsOfType<T extends GameEvent['type']>(
   events: readonly GameEvent[],

@@ -12,6 +12,7 @@ export class SimWorld {
   /** The state when the scenario began. */
   initial!: MissionState;
   boostRatio?: number;
+  groundBefore?: number;
   finalStates?: [MissionState, MissionState];
 
   begin(state: MissionState): void {

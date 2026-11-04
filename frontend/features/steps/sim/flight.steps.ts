@@ -78,7 +78,8 @@ Given('a lander in the air with {int} fuel', function (this: SimWorld, fuel: num
 });
 
 Given('two missions with the same level, seed and input sequence', function (this: SimWorld) {
-  this.begin(newMission({ orbitSeed: 1234, orbitGod: false }));
+  // God mode, so that the run reaches the planet instead of ending in orbit.
+  this.begin(newMission({ orbitSeed: 1234, orbitGod: true }));
 });
 
 When('the player holds Space for {int} second(s)', function (this: SimWorld, seconds: number) {
@@ -248,4 +249,6 @@ Then(
 Then('their final states are identical', function (this: SimWorld) {
   const [first, second] = this.finalStates!;
   assert.deepEqual(first, second);
+  // The run must have left orbit, or it would prove little about the planet.
+  assert.ok(first.orbit.asteroids.length === 0, `ended in ${first.phase}`);
 });

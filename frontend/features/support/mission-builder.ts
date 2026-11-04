@@ -1,4 +1,4 @@
-import type { LevelConfig, SiteType, ToolId } from '../../src/content/types';
+import type { LevelConfig, ModuleId, SiteType, ToolId } from '../../src/content/types';
 import type { GameEvent } from '../../src/core/mission/events';
 import { createMission, step } from '../../src/core/mission/mission';
 import type { MissionParams } from '../../src/core/mission/params';
@@ -26,6 +26,7 @@ export interface TestMissionOptions {
   level?: Partial<LevelConfig>;
   params?: Partial<MissionParams>;
   unlockedTools?: ToolId[];
+  modules?: ModuleId[];
   orbitSeed?: number;
   collectedItems?: string[];
   orbitGod?: boolean;
@@ -34,7 +35,7 @@ export interface TestMissionOptions {
 export function newMission(options: TestMissionOptions = {}): MissionState {
   const level = createFixtureLevel(options.level);
   const params = {
-    ...applyLoadout(level, [], options.unlockedTools ?? [], TEST_CONSTANTS),
+    ...applyLoadout(level, options.modules ?? [], options.unlockedTools ?? [], TEST_CONSTANTS),
     ...options.params,
   };
   return createMission(params, {

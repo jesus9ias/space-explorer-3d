@@ -1,6 +1,7 @@
 import { setWorldConstructor } from '@cucumber/cucumber';
 import type { GameEvent } from '../../../src/core/mission/events';
 import type { InputFrame, MissionState } from '../../../src/core/mission/types';
+import type { LevelConfig } from '../../../src/content/types';
 import type { Save } from '../../../src/meta/save';
 import { NO_INPUT, run, stepOnce } from '../../support/mission-builder';
 
@@ -16,6 +17,7 @@ export class SimWorld {
   save?: Save;
   saveText?: string;
   saveWarnings?: string[];
+  moduleLevel?: LevelConfig;
   groundBefore?: number;
   finalStates?: [MissionState, MissionState];
 

@@ -147,7 +147,8 @@ function createMission(params: MissionParams, options: MissionOptions): MissionS
 function step(state: MissionState, input: InputFrame, dt: number): { state: MissionState; events: GameEvent[] };
 
 // Effective values for one mission. The type lives in core. meta/loadout's
-// applyLoadout(level, modules, unlockedTools) computes it, because core may not import meta.
+// applyLoadout(level, modules, unlockedTools, constants) computes it, because core may not
+// import meta. The constants are a parameter because meta may import only types from core.
 interface MissionParams {
   level: LevelConfig;
   tools: ToolId[];
@@ -413,7 +414,7 @@ az = wind.z + (side && fuel > 0 ? -moveY * H_ACCEL : 0) - H_DRAG * vz
 - Reaching the escape altitude while armed:
   - All required minerals on board: `COMPLETE`.
   - Any missing: `ABORTED`, shown as "Mission failed: early escape" with the counts.
-- Climbing (`vy > 0`) within `ESCAPE_WARN_MARGIN` (200 m) of it, with the check armed and minerals missing, shows a warning with the metres left.
+- Climbing (`vy > 0`) within `ESCAPE_WARN_MARGIN` (200 m) of it, with the check armed and minerals missing, shows a warning with the metres left. The warning event repeats at most every `ESCAPE_WARN_INTERVAL` (0.5 s).
 - Optional items are never needed for escape.
 
 **Failure causes**
@@ -641,7 +642,7 @@ The step before each mission shows:
 - Three loadout slots filled from owned modules, with recommended modules marked.
 - Launch and Back buttons.
 
-The last loadout is remembered. The loadout cannot change once a mission starts. `applyLoadout(level, modules, unlockedTools)` is a pure function in `meta` that returns the `MissionParams` for `createMission`, and modules of the same family stack (D-03). With no modules owned, the loadout section explains what modules are and that they are optional.
+The last loadout is remembered. The loadout cannot change once a mission starts. `applyLoadout(level, modules, unlockedTools, constants)` is a pure function in `meta` that returns the `MissionParams` for `createMission`, and modules of the same family stack (D-03). With no modules owned, the loadout section explains what modules are and that they are optional.
 
 ### 7.7 Score and stars
 

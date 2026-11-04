@@ -1,0 +1,100 @@
+export type Hex = string;
+
+export type ToolId = 'turbines' | 'laser';
+
+export type ModuleId =
+  | 'fuel_tank_1'
+  | 'fuel_tank_2'
+  | 'battery_1'
+  | 'battery_2'
+  | 'laser_cap'
+  | 'radar_array'
+  | 'prospector'
+  | 'hull_plating'
+  | 'shield_1'
+  | 'shield_2'
+  | 'gyro'
+  | 'shocks';
+
+export type WorldType =
+  | 'verdant'
+  | 'volcanic'
+  | 'frozen'
+  | 'desert'
+  | 'oceanic'
+  | 'barren'
+  | 'toxic'
+  | 'crystalline'
+  | 'storm'
+  | 'metallic';
+
+export type MineralKind =
+  | 'verdanite'
+  | 'ferrumite'
+  | 'cryolite'
+  | 'aridite'
+  | 'pyrolite'
+  | 'marisite'
+  | 'cavusite'
+  | 'toxinite'
+  | 'prismatite'
+  | 'stormite'
+  | 'ferroxite'
+  | 'terminite';
+
+export type TrackId =
+  'menu' | 'discovery' | 'heat' | 'ice' | 'dust' | 'hazard' | 'wonder' | 'storm';
+
+export type Liquid = 'none' | 'water' | 'acid' | 'lava';
+
+export type SiteType = 'surface' | 'underwater' | 'buried';
+
+export interface MineralSite {
+  id: string;
+  type: SiteType;
+  x: number;
+  z: number;
+  mineralKind: MineralKind;
+}
+
+export interface ItemSite {
+  id: string;
+  moduleId: ModuleId;
+  type: SiteType;
+  x: number;
+  z: number;
+  requires: ToolId[];
+}
+
+export interface LevelConfig {
+  id: number;
+  slug: string;
+  name: string;
+  designation: string;
+  worldType: WorldType;
+  distanceLy: number;
+  massEarths: number;
+  radius: number;
+  gravity: number;
+  wind: number;
+  seaLevel: number;
+  liquid: Liquid;
+  amp: number;
+  freq: number;
+  seed: number;
+  palette: [Hex, Hex, Hex, Hex, Hex, Hex];
+  atmosphere: Hex;
+  sky: { top: Hex; bottom: Hex };
+  fuel: number;
+  battery: number;
+  laser: number;
+  tools: ToolId[];
+  orbit: { duration: number; asteroids: number; pirates: number };
+  landingDir: [number, number, number];
+  siteRange: [number, number];
+  minerals: MineralSite[];
+  items: ItemSite[];
+  parTime: number;
+  music: TrackId;
+  recommended: ModuleId[];
+}

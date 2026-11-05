@@ -691,6 +691,8 @@ Round down to an integer. Mission time runs from `DEPARTURE` to escape, without 
 - ★★ Completed at or under par time.
 - ★★★ Completed at or under par time with no HP lost.
 
+The weights live in `content/scoring.ts` (D-26). The rows of the result screen add up to the total: the rounding down falls on the time row.
+
 ### 7.8 Leaderboard
 
 Stored in `localStorage` with the rest of the progress, with no backend:
@@ -704,7 +706,9 @@ Failed runs are never recorded. Progress and scores belong to one browser, and c
 
 ### 7.9 Achievements
 
-Evaluated by a pure function on game events and saved state. Evaluated at commit unless noted, so failed runs do not count except where stated. Unlocking shows a toast. Hidden ones show as "???" until earned.
+Evaluated by a pure function on game events and saved state. Evaluated at commit unless noted, so failed runs do not count except where stated. Unlocking shows a toast. Hidden ones show as "???" until earned. The thresholds live in `content/achievements.ts` (D-26).
+
+How the conditions read: a collision on `dodger` includes one that a shield absorbed. A hop on `hopper` is any lift-off from the ground. "Only one place" on `one_shot` means the mission has one crater when the mineral is exposed, so digging on after that does not lose it, and neither does digging twice close enough for the craters to merge. `no_modules` reads the loadout saved on Launch.
 
 | ID | Name | Condition |
 |---|---|---|
@@ -2388,6 +2392,8 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 | D-22 | The level selector's top bar also has the language switch, besides Settings | The language is the first thing a new player may need, before any menu. |
 | D-23 | Fuel, par times and the extra rules of section 6.4 come from the reference pilot, and human playtests may still change them | The pilot gives a repeatable measure, but it is not a person. The human playtest of Stage 5 is still pending. |
 | D-24 | The pixel ratio is capped at 1 until the quality setting of Stage 8 | Frame rate on Terminus followed the pixel count, and this alone brought the 1% lows within budget. High-density screens look softer for now. |
+| D-25 | Stage 5 merged and Stage 6 started with the human playtest of levels 1 to 3 and the integrated-graphics measurement still pending | Owner's decision on 2026-11-05: no other person is available to play for now. Both remain open, and the full playthrough of Stage 10 is the latest they can happen. |
+| D-26 | Score weights and achievement thresholds live in `content/`, not in `core/constants.ts` | They are not simulation values, `meta` can read `content` directly, and adding them to `GameConstants` would force a change to the frozen test constants. |
 
 ### Open decisions, with the default used in this spec
 

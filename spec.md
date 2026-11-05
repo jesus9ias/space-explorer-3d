@@ -797,6 +797,10 @@ Ported from the 2D game, which is the reference for its look and feel. Reuse its
 
 **Audio:** `frontend/public/audio/intro.mp3`, "Musical Atmo Sound" by Alien_I_Trust / Dimension X, Pixabay Content License, id 240618. Keep a `frontend/public/audio/CREDITS.md`, as the 2D game does.
 
+**Closing beat.** The congratulations screen shows the cosmos of the start screen behind a last line, which answers the end of the story. English: "Far behind you, one by one, the windows of the city light up again. It was not too late." Spanish: "Muy lejos, una a una, las ventanas de la ciudad vuelven a encenderse. No era demasiado tarde."
+
+The timing and the timeline live in `content/intro.ts`. Following section 3.7, `intro/` only draws: the timers and the audio live in `app/`.
+
 ## 9. Art, rendering and audio
 
 ### 9.1 Look
@@ -2394,6 +2398,7 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 | D-24 | The pixel ratio is capped at 1 until the quality setting of Stage 8 | Frame rate on Terminus followed the pixel count, and this alone brought the 1% lows within budget. High-density screens look softer for now. |
 | D-25 | Stage 5 merged and Stage 6 started with the human playtest of levels 1 to 3 and the integrated-graphics measurement still pending | Owner's decision on 2026-11-05: no other person is available to play for now. Both remain open, and the full playthrough of Stage 10 is the latest they can happen. |
 | D-26 | Score weights and achievement thresholds live in `content/`, not in `core/constants.ts` | They are not simulation values, `meta` can read `content` directly, and adding them to `GameConstants` would force a change to the frozen test constants. |
+| D-27 | Under Playwright's `--mode e2e`, the intro does not open by itself unless a scenario asks for it through `window.__e2eAutoIntro` | The scenarios of earlier stages start from a new save and test what lies behind the intro. Their steps are locked, and an overlay on every one of them would test nothing new. Other builds always open it. |
 
 ### Open decisions, with the default used in this spec
 

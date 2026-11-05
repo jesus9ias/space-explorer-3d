@@ -103,7 +103,7 @@ test('no on-screen controls show on a device with no touch', async ({ page }) =>
   await expect(page.getByRole('button', { name: 'Thrust', exact: true })).toHaveCount(0);
 });
 
-test('reduced flash changes the damage flash, and is remembered', async ({ page }) => {
+test('the reduced flash setting is remembered', async ({ page }) => {
   await openGame(page);
   await page.getByRole('button', { name: 'Settings' }).click();
   await page.getByRole('checkbox', { name: 'Reduced flash' }).check();

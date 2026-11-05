@@ -261,11 +261,15 @@ export function createSitesView(level: LevelConfig, scene: THREE.Scene): View {
 }
 
 /** Radar ring, laser beam, landing shadow and fireball. */
-export function createEffectsView(level: LevelConfig, scene: THREE.Scene): View {
+export function createEffectsView(
+  level: LevelConfig,
+  scene: THREE.Scene,
+  reducedFlash = false,
+): View {
   const ring = createRadarRing();
   const beam = createLaserBeam();
   const shadow = createLandingShadow();
-  const fireball = createFireball();
+  const fireball = createFireball(reducedFlash);
   scene.add(ring, beam, shadow, fireball.group);
   const up = new THREE.Vector3(0, 1, 0);
   const from = new THREE.Vector3();

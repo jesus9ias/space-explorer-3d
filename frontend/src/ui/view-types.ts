@@ -2,6 +2,9 @@ import type { MineralKind, ModuleId, SiteType, ToolId } from '../content/types';
 
 /** What the screens show. Viewmodels in app/viewmodels compute these (spec 3.7). */
 
+/** What an on-screen control can hold. */
+export type TouchAction = 'up' | 'down' | 'left' | 'right' | 'thrust' | 'boost' | 'laser' | 'radar';
+
 export interface PromptView {
   key: string;
   params: Record<string, number>;

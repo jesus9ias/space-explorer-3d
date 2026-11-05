@@ -99,18 +99,19 @@ export interface Fireball {
 const PUFFS = 18;
 
 /** Expanding, fading puffs (spec 5.6). */
-export function createFireball(): Fireball {
+export function createFireball(reducedFlash = false): Fireball {
   const group = new THREE.Group();
   group.visible = false;
   const geometry = new THREE.IcosahedronGeometry(1, 1);
-  const materials = [0xffe9a0, 0xff9933, 0xff4411].map(
+  const colors = reducedFlash ? [0x8a4a20, 0x5a3018, 0x2e2420] : [0xffe9a0, 0xff9933, 0xff4411];
+  const materials = colors.map(
     (color) =>
       new THREE.MeshBasicMaterial({
         color,
         transparent: true,
         depthWrite: false,
         fog: false,
-        blending: THREE.AdditiveBlending,
+        blending: reducedFlash ? THREE.NormalBlending : THREE.AdditiveBlending,
       }),
   );
   const puffs = Array.from({ length: PUFFS }, (_, i) => {

@@ -1,4 +1,7 @@
 import type { InputFrame } from '../core/mission/types';
+import type { TouchAction } from '../ui/view-types';
+
+export type { TouchAction };
 
 export type KeyAction = 'pause' | 'help' | 'restart';
 
@@ -24,6 +27,21 @@ const GAME_KEYS = new Set([
   'KeyQ',
 ]);
 
+/** The key that each on-screen control stands for, so that both drive the same frame. */
+const TOUCH_KEYS: Record<TouchAction, string> = {
+  up: 'KeyW',
+  down: 'KeyS',
+  left: 'KeyA',
+  right: 'KeyD',
+  thrust: 'Space',
+  boost: 'ShiftLeft',
+  laser: 'KeyE',
+  radar: 'KeyQ',
+};
+
+export const isTouchDevice = (device: Pick<Navigator, 'maxTouchPoints'>): boolean =>
+  device.maxTouchPoints > 0;
+
 function axis(negative: boolean, positive: boolean): -1 | 0 | 1 {
   if (positive === negative) return 0;
   return positive ? 1 : -1;
@@ -48,6 +66,8 @@ export interface Keyboard {
   frame(): InputFrame;
   /** Called after a step uses the frame, so that a press counts only once. */
   consumePresses(): void;
+  hold(action: TouchAction): void;
+  release(action: TouchAction): void;
   dispose(): void;
 }
 
@@ -91,6 +111,15 @@ export function createKeyboard(target: Window, callbacks: KeyboardCallbacks): Ke
   return {
     frame: () => frameFromKeys(held, pressed),
     consumePresses: () => pressed.clear(),
+    hold(action) {
+      if (callbacks.isCapturing && !callbacks.isCapturing()) return;
+      const code = TOUCH_KEYS[action];
+      if (!held.has(code)) pressed.add(code);
+      held.add(code);
+    },
+    release(action) {
+      held.delete(TOUCH_KEYS[action]);
+    },
     dispose: () => {
       target.removeEventListener('keydown', onKeyDown);
       target.removeEventListener('keyup', onKeyUp);

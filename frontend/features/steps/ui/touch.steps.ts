@@ -64,8 +64,8 @@ Then('they drive the same actions as the keyboard', async ({ page }) => {
   });
   await expect.poll(async () => (await frame(page)).thrust).toBe(false);
 
-  await touching(page, 'Pause', async () => {
-    await expect.poll(() => page.evaluate(() => window.dbg!.paused())).toBe(true);
-  });
-  await expect(page.getByRole('heading', { name: 'Paused' })).toBeVisible();
+  // Pause is a tap, not a hold: it acts when the finger lifts.
+  await touching(page, 'Pause', async () => undefined);
+  await expect.poll(() => page.evaluate(() => window.dbg!.paused())).toBe(true);
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible();
 });

@@ -367,7 +367,7 @@ body {
 
 .primary-button:focus-visible,
 .modal button:focus-visible {
-  outline: 3px solid var(--color-accent);
+  outline: 3px solid #fff;
   outline-offset: 2px;
 }
 
@@ -418,7 +418,7 @@ body {
   top: 12px;
   padding: 8px 12px;
   border-radius: 6px;
-  background: rgb(0 0 0 / 55%);
+  background: rgb(0 0 0 / 75%);
 }
 
 .hud-panel--left {
@@ -462,7 +462,7 @@ body {
   padding: 6px 14px;
   border-radius: 6px;
   /* Readable over any terrain, including pale ice and crystal. */
-  background: rgb(0 0 0 / 60%);
+  background: rgb(0 0 0 / 75%);
   font-size: 20px;
   text-align: center;
 }
@@ -536,6 +536,16 @@ body {
   animation: fade-out 0.4s ease-out forwards;
 }
 
+/* Reduced flash: the edge of the screen says it, and the middle does not change. */
+.damage-flash.damage-flash--soft {
+  background: none;
+  box-shadow: inset 0 0 48px rgb(255 0 0 / 70%);
+}
+
+.entry-fade.entry-fade--soft {
+  background: #1a2233;
+}
+
 @keyframes fade-out {
   from {
     opacity: 1;
@@ -546,7 +556,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .damage-flash {
+  .damage-flash:not(.damage-flash--soft) {
     background: rgb(255 0 0 / 20%);
   }
 }
@@ -794,4 +804,159 @@ body {
 /* The accent color is too dark to read over the mission's dark result screen. */
 .modal .stars {
   color: #ffd54a;
+}
+
+/* Whatever else a rule says, focus can always be seen (spec 10.3). */
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.intro :focus-visible,
+.closing-story :focus-visible {
+  outline-color: #fff;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mission {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.touch-controls {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+.touch-button {
+  min-width: 56px;
+  min-height: 56px;
+  padding: 4px;
+  border: 2px solid rgb(255 255 255 / 70%);
+  border-radius: 50%;
+  background: rgb(0 0 0 / 60%);
+  color: #fff;
+  font:
+    600 13px system-ui,
+    sans-serif;
+  touch-action: none;
+  pointer-events: auto;
+}
+
+.touch-button:active {
+  background: rgb(255 255 255 / 35%);
+}
+
+.touch-pad {
+  display: grid;
+  grid-template: repeat(3, 56px) / repeat(3, 56px);
+  gap: 2px;
+}
+
+.touch-button--up {
+  grid-area: 1 / 2;
+}
+
+.touch-button--left {
+  grid-area: 2 / 1;
+}
+
+.touch-button--right {
+  grid-area: 2 / 3;
+}
+
+.touch-button--down {
+  grid-area: 3 / 2;
+}
+
+.touch-actions {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 200px;
+}
+
+.touch-button--thrust {
+  min-width: 84px;
+  min-height: 84px;
+}
+
+.touch-button--pause {
+  border-radius: 12px;
+  min-height: 44px;
+}
+
+/* With on-screen controls, the prompt keeps clear of them. */
+.mission:has(.touch-controls) .hud-prompt {
+  bottom: 200px;
+  max-width: calc(100% - 32px);
+  font-size: 13px;
+}
+
+/* A phone: the HUD has to share the screen with the controls. */
+@media (max-height: 500px), (max-width: 500px) {
+  .mission .hud {
+    font-size: 11px;
+    line-height: 1.25;
+  }
+
+  .mission .hud-panel {
+    top: 6px;
+    padding: 4px 8px;
+  }
+
+  .mission .hud-panel--left {
+    left: 6px;
+    min-width: 0;
+  }
+
+  .mission .hud-hp {
+    font-size: 13px;
+  }
+
+  .mission .gauge {
+    margin-top: 1px;
+  }
+
+  .mission .gauge > span {
+    width: 52px;
+  }
+
+  .mission .gauge-track {
+    width: 90px;
+    height: 6px;
+  }
+
+  .mission .hud-panel--right {
+    right: 6px;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .touch-controls {
+    padding: 6px;
+  }
+}
+
+@media (max-height: 500px) {
+  .mission:has(.touch-controls) .hud-prompt {
+    bottom: 8px;
+    max-width: calc(100% - 430px);
+    font-size: 12px;
+    padding: 4px 8px;
+  }
 }

@@ -136,6 +136,24 @@ export function hudView(state: MissionState, extras: HudExtras): HudView {
   };
 }
 
+const TOUCH_PROMPTS = new Set([
+  'orbitControls',
+  'brake',
+  'turbines',
+  'hop',
+  'hopRadar',
+  'dig',
+  'escapeHold',
+  'cannotDrive',
+  'radarFound',
+]);
+
+/** With no keyboard, the prompts name the on-screen buttons. */
+export function promptForTouch(view: HudView): HudView {
+  if (!view.prompt || !TOUCH_PROMPTS.has(view.prompt.key)) return view;
+  return { ...view, prompt: { ...view.prompt, key: `touch_${view.prompt.key}` } };
+}
+
 export function messageForEvent(event: GameEvent): TimedMessage | null {
   const message = (key: string, seconds: number, params: Record<string, number> = {}) => ({
     key,

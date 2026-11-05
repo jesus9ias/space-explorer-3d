@@ -72,7 +72,16 @@
     "radarFound": "¡Mineral enterrado localizado! Aterriza en la baliza y cava con E",
     "radarNoSignal": "Sin señal",
     "radarDistance": "Señal débil: a unos {{metres}} m. Muévete y prueba otra vez",
-    "sinking": "Sin turbinas: el módulo no puede moverse en este líquido"
+    "sinking": "Sin turbinas: el módulo no puede moverse en este líquido",
+    "touch_orbitControls": "Cruceta: mover. Empuje: subir. Turbo: más rápido. ¡Sobrevive hasta la atmósfera!",
+    "touch_brake": "Mantén Empuje para frenar",
+    "touch_turbines": "Turbinas activas: cruceta para nadar, Empuje para subir",
+    "touch_hop": "Empuje: saltar, cruceta: dirigir en el aire",
+    "touch_hopRadar": "Empuje: saltar, cruceta: dirigir en el aire. El radar encuentra minerales enterrados",
+    "touch_dig": "Mantén Láser para excavar aquí",
+    "touch_escapeHold": "¡Todos los minerales a bordo! Mantén Empuje para escapar",
+    "touch_cannotDrive": "El módulo no puede rodar: pulsa Empuje para saltar",
+    "touch_radarFound": "¡Mineral enterrado localizado! Aterriza en la baliza y excava con Láser"
   },
   "pause": {
     "title": "En pausa",
@@ -269,7 +278,9 @@
     "resetConfirm": "Esto borra todo tu progreso y no se puede deshacer. ¿Seguro?",
     "resetYes": "Sí, borrar todo",
     "resetNo": "Cancelar",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "accessibility": "Accesibilidad",
+    "reducedFlash": "Flash reducido"
   },
   "score": {
     "title": "Puntuación",
@@ -315,12 +326,18 @@
     "close": "Cerrar"
   },
   "achievement": {
-    "first_steps": { "name": "Primeros pasos", "description": "Completa el primer planeta" },
+    "first_steps": {
+      "name": "Primeros pasos",
+      "description": "Completa el primer planeta"
+    },
     "feather": {
       "name": "Toque de pluma",
       "description": "Aterriza con un impacto menor de 2 m/s"
     },
-    "no_scratch": { "name": "Sin un rasguño", "description": "Completa un planeta sin perder PV" },
+    "no_scratch": {
+      "name": "Sin un rasguño",
+      "description": "Completa un planeta sin perder PV"
+    },
     "three_stars": {
       "name": "El mejor de la clase",
       "description": "Consigue 3 estrellas en un planeta"
@@ -333,12 +350,18 @@
       "name": "Con lo justo",
       "description": "Completa un planeta con menos del 3% de combustible"
     },
-    "prospector_a": { "name": "Prospector", "description": "Expón un mineral enterrado" },
+    "prospector_a": {
+      "name": "Prospector",
+      "description": "Expón un mineral enterrado"
+    },
     "one_shot": {
       "name": "A la primera",
       "description": "Expón un mineral enterrado habiendo excavado en un solo lugar en esa misión"
     },
-    "diver": { "name": "Buceador", "description": "Recoge un mineral bajo el agua" },
+    "diver": {
+      "name": "Buceador",
+      "description": "Recoge un mineral bajo el agua"
+    },
     "dodger": {
       "name": "Esquivador",
       "description": "Termina la órbita sin colisiones en el sexto planeta o posterior"
@@ -347,8 +370,14 @@
       "name": "A fondo",
       "description": "Termina la órbita con el impulso activo al menos el 80% del tiempo"
     },
-    "collector": { "name": "Coleccionista", "description": "Ten 6 módulos" },
-    "full_bay": { "name": "Bodega llena", "description": "Ten los 12 módulos" },
+    "collector": {
+      "name": "Coleccionista",
+      "description": "Ten 6 módulos"
+    },
+    "full_bay": {
+      "name": "Bodega llena",
+      "description": "Ten los 12 módulos"
+    },
     "returning": {
       "name": "Valió la pena volver",
       "description": "Trae un módulo de un planeta que ya habías completado"
@@ -357,9 +386,18 @@
       "name": "Lo esencial",
       "description": "Completa el sexto planeta o posterior sin módulos equipados"
     },
-    "hopper": { "name": "Rana", "description": "Da 20 saltos en una misión y complétala" },
-    "boom": { "name": "Desmontaje rápido", "description": "Explota 10 veces" },
-    "last_world": { "name": "Antes de que sea tarde", "description": "Completa el último planeta" }
+    "hopper": {
+      "name": "Rana",
+      "description": "Da 20 saltos en una misión y complétala"
+    },
+    "boom": {
+      "name": "Desmontaje rápido",
+      "description": "Explota 10 veces"
+    },
+    "last_world": {
+      "name": "Antes de que sea tarde",
+      "description": "Completa el último planeta"
+    }
   },
   "congratulations": {
     "title": "¡Felicidades!",
@@ -506,5 +544,17 @@
     "procella": "El viento más fuerte de la campaña, con gravedad alta. Da saltos cortos y aterriza con tiempo.",
     "ferrox": "Dos inmersiones y una excavación con el combustible justo. Empieza por los minerales más cercanos.",
     "terminus": "Todo a la vez, con la gravedad más dura. Vigila la marca del combustible: es lo que necesita el ascenso."
+  },
+  "touch": {
+    "pad": "Movimiento",
+    "up": "Arriba",
+    "down": "Abajo",
+    "left": "Izquierda",
+    "right": "Derecha",
+    "thrust": "Empuje",
+    "boost": "Turbo",
+    "laser": "Láser",
+    "radar": "Radar",
+    "pause": "Pausa"
   }
 }

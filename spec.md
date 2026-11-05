@@ -987,6 +987,8 @@ One `localStorage` key, `se3d_save`, validated with zod and versioned:
 
 Latest two versions of Chrome, Edge, Firefox and Safari, with WebGL2. Without WebGL2, show a clear message instead of a blank page.
 
+**Tested 2026-11-05 on Windows 11,** with a mission drawn, sound running and no errors in the console: Chrome 155, Edge 156 and Firefox 153, the last also with focus trapping and `Esc`. Touch was tested in Chromium's emulation of a phone, not on a phone. **Safari is not tested,** because it does not run on Windows, and neither are the versions before these. Both remain open for Stage 10.
+
 ## 11. HUD and screens
 
 **Mission HUD**

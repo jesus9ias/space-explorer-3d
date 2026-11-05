@@ -22,6 +22,9 @@ export function IntroOverlay({ view, onBegin, onSkip, onToggleMute }: IntroOverl
       aria-modal="true"
       aria-label={t('app.title')}
       data-exiting={view.exiting}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') onSkip();
+      }}
     >
       <IntroScene paragraph={view.started ? view.paragraph : null} />
 

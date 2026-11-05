@@ -10,6 +10,7 @@ import { MissionHud } from '../../ui/MissionHud';
 import { PauseMenu } from '../../ui/PauseMenu';
 import { ResultScreen } from '../../ui/ResultScreen';
 import { ScreenEffects } from '../../ui/ScreenEffects';
+import { TouchControls } from '../../ui/TouchControls';
 import type { CompleteSummaryView } from '../../ui/view-types';
 import {
   createDebugProbe,
@@ -21,7 +22,8 @@ import {
 } from '../debug';
 import { createFixedStepLoop, runOnAnimationFrames } from '../game-loop';
 import { createHudStore, type HudStore } from '../hud-store';
-import { createKeyboard } from '../input';
+import { createKeyboard, isTouchDevice, type Keyboard } from '../input';
+import { promptForTouch } from '../viewmodels/hud';
 import { createMissionController, type MissionController } from '../mission-controller';
 import { renderQualityFor } from '../quality';
 import { createMissionAudio } from '../audio/mission-audio';
@@ -35,6 +37,8 @@ const MAX_SEED = 2 ** 31;
 interface Session {
   controller: MissionController;
   store: HudStore;
+  keyboard: Keyboard;
+  touch: boolean;
 }
 
 function PerfReadout() {
@@ -57,17 +61,19 @@ function PerfReadout() {
 function MissionOverlay({
   session,
   summary,
+  reducedFlash,
   onExit,
   onReplay,
   onNextPlanet,
 }: {
   session: Session;
   summary: CompleteSummaryView | null | undefined;
+  reducedFlash: boolean;
   onExit(): void;
   onReplay(): void;
   onNextPlanet?: () => void;
 }) {
-  const { controller, store } = session;
+  const { controller, store, keyboard, touch } = session;
   const { hud, result, paused, helpOpen } = useSyncExternalStore(
     store.subscribe,
     store.getSnapshot,
@@ -79,14 +85,25 @@ function MissionOverlay({
         underwater={hud.underwater}
         entryFading={hud.entryFading}
         damageCount={hud.damageCount}
+        reducedFlash={reducedFlash}
       />
-      <MissionHud view={hud} />
+      <MissionHud view={touch ? promptForTouch(hud) : hud} />
+      {touch && !paused && !result && (
+        <TouchControls
+          showBoost={hud.orbit !== null}
+          showLaser={(hud.planet?.laserPercent ?? null) !== null}
+          showRadar={hud.planet !== null}
+          onHold={keyboard.hold}
+          onRelease={keyboard.release}
+          onPause={controller.pause}
+        />
+      )}
       {paused && !helpOpen && (
         <PauseMenu
           onContinue={controller.resume}
           onRestart={controller.restart}
           onExit={onExit}
-          onHelp={() => controller.action('help')}
+          {...(!touch && { onHelp: () => controller.action('help') })}
         />
       )}
       {helpOpen && <ControlsHelp onClose={controller.closeHelp} />}
@@ -111,6 +128,7 @@ export default function MissionScreen({
   summary,
   audio,
   quality = 'medium',
+  reducedFlash = false,
   onEnded,
   onExploded,
   onExit,
@@ -154,6 +172,7 @@ export default function MissionScreen({
           ? null
           : createMissionRenderer(canvasRef.current, level, {
               ...renderQualityFor(quality, window.devicePixelRatio),
+              reducedFlash,
               // The debug parameters measure one value at a time (spec 10.1).
               ...(debug.pixelRatio !== undefined && { pixelRatio: debug.pixelRatio }),
               ...(debug.planetDetail !== undefined && { planetDetail: debug.planetDetail }),
@@ -222,7 +241,12 @@ export default function MissionScreen({
         ? installDebugApi(controller, keyboard, probe)
         : () => undefined;
 
-      setSession({ controller, store: createHudStore(controller) });
+      setSession({
+        controller,
+        store: createHudStore(controller),
+        keyboard,
+        touch: isTouchDevice(navigator),
+      });
 
       cleanup = () => {
         stopFrames();
@@ -250,6 +274,7 @@ export default function MissionScreen({
         <MissionOverlay
           session={session}
           summary={summary}
+          reducedFlash={reducedFlash}
           onExit={onExit}
           onReplay={onReplay}
           onNextPlanet={onNextPlanet}

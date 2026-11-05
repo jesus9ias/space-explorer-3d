@@ -48,7 +48,15 @@ export function ResultScreen({ view, summary, onRestart, onExit, onNext }: Resul
   const { t } = useTranslation();
   const showNext = view.kind === 'complete' && onNext !== undefined;
   return (
-    <div className="modal" role="dialog" aria-modal="true" aria-labelledby="result-title">
+    <div
+      className="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="result-title"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') onExit();
+      }}
+    >
       <h2 id="result-title">{t(`result.${view.kind}`)}</h2>
       {view.kind === 'complete' && summary ? (
         <ScoreSummary summary={summary} />

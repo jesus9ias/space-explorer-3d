@@ -72,7 +72,16 @@
     "radarFound": "Buried mineral located! Land on the beacon and dig with E",
     "radarNoSignal": "No signal",
     "radarDistance": "Weak signal: about {{metres}} m away. Move and try again",
-    "sinking": "No turbines here: the lander can't move in this liquid"
+    "sinking": "No turbines here: the lander can't move in this liquid",
+    "touch_orbitControls": "Pad: move. Thrust: up. Boost: faster. Survive until the atmosphere!",
+    "touch_brake": "Hold Thrust to brake",
+    "touch_turbines": "Turbines on: pad to swim, Thrust to rise",
+    "touch_hop": "Thrust: hop, pad: steer in the air",
+    "touch_hopRadar": "Thrust: hop, pad: steer in the air. Radar finds buried minerals",
+    "touch_dig": "Hold Laser to dig here",
+    "touch_escapeHold": "All minerals on board! Hold Thrust to escape",
+    "touch_cannotDrive": "The lander can't drive: press Thrust to hop",
+    "touch_radarFound": "Buried mineral located! Land on the beacon and dig with Laser"
   },
   "pause": {
     "title": "Paused",
@@ -269,7 +278,9 @@
     "resetConfirm": "This erases all your progress and can't be undone. Are you sure?",
     "resetYes": "Yes, erase everything",
     "resetNo": "Cancel",
-    "close": "Close"
+    "close": "Close",
+    "accessibility": "Accessibility",
+    "reducedFlash": "Reduced flash"
   },
   "score": {
     "title": "Score",
@@ -315,18 +326,42 @@
     "close": "Close"
   },
   "achievement": {
-    "first_steps": { "name": "First Steps", "description": "Complete the first planet" },
-    "feather": { "name": "Feather Touch", "description": "Land with an impact under 2 m/s" },
-    "no_scratch": { "name": "Not a Scratch", "description": "Complete a planet with no HP lost" },
-    "three_stars": { "name": "Top of the Class", "description": "Get 3 stars on any planet" },
-    "all_stars": { "name": "Star Chart", "description": "Get 3 stars on all 12 planets" },
-    "fumes": { "name": "Running on Fumes", "description": "Complete a planet with under 3% fuel" },
-    "prospector_a": { "name": "Prospector", "description": "Expose a buried mineral" },
+    "first_steps": {
+      "name": "First Steps",
+      "description": "Complete the first planet"
+    },
+    "feather": {
+      "name": "Feather Touch",
+      "description": "Land with an impact under 2 m/s"
+    },
+    "no_scratch": {
+      "name": "Not a Scratch",
+      "description": "Complete a planet with no HP lost"
+    },
+    "three_stars": {
+      "name": "Top of the Class",
+      "description": "Get 3 stars on any planet"
+    },
+    "all_stars": {
+      "name": "Star Chart",
+      "description": "Get 3 stars on all 12 planets"
+    },
+    "fumes": {
+      "name": "Running on Fumes",
+      "description": "Complete a planet with under 3% fuel"
+    },
+    "prospector_a": {
+      "name": "Prospector",
+      "description": "Expose a buried mineral"
+    },
     "one_shot": {
       "name": "One Shot",
       "description": "Expose a buried mineral having dug in only one place in that mission"
     },
-    "diver": { "name": "Deep Diver", "description": "Collect an underwater mineral" },
+    "diver": {
+      "name": "Deep Diver",
+      "description": "Collect an underwater mineral"
+    },
     "dodger": {
       "name": "Dodger",
       "description": "Finish orbit with no collision on the sixth planet or later"
@@ -335,8 +370,14 @@
       "name": "Pedal Down",
       "description": "Finish orbit holding boost for at least 80% of it"
     },
-    "collector": { "name": "Collector", "description": "Own 6 modules" },
-    "full_bay": { "name": "Full Bay", "description": "Own all 12 modules" },
+    "collector": {
+      "name": "Collector",
+      "description": "Own 6 modules"
+    },
+    "full_bay": {
+      "name": "Full Bay",
+      "description": "Own all 12 modules"
+    },
     "returning": {
       "name": "Worth the Trip",
       "description": "Bring back a module from a planet you had already completed"
@@ -345,9 +386,18 @@
       "name": "Bare Bones",
       "description": "Complete the sixth planet or later with an empty loadout"
     },
-    "hopper": { "name": "Frog", "description": "Make 20 hops in one mission and complete it" },
-    "boom": { "name": "Rapid Disassembly", "description": "Explode 10 times" },
-    "last_world": { "name": "Before It's Too Late", "description": "Complete the last planet" }
+    "hopper": {
+      "name": "Frog",
+      "description": "Make 20 hops in one mission and complete it"
+    },
+    "boom": {
+      "name": "Rapid Disassembly",
+      "description": "Explode 10 times"
+    },
+    "last_world": {
+      "name": "Before It's Too Late",
+      "description": "Complete the last planet"
+    }
   },
   "congratulations": {
     "title": "Congratulations!",
@@ -494,5 +544,17 @@
     "procella": "The strongest wind of the campaign, under heavy gravity. Keep your hops short and your landings early.",
     "ferrox": "Two dives and a dig on a tight fuel budget. Take the nearest minerals first.",
     "terminus": "Everything at once, under the harshest gravity. Watch the mark on the fuel gauge: it is what the climb needs."
+  },
+  "touch": {
+    "pad": "Movement",
+    "up": "Up",
+    "down": "Down",
+    "left": "Left",
+    "right": "Right",
+    "thrust": "Thrust",
+    "boost": "Boost",
+    "laser": "Laser",
+    "radar": "Radar",
+    "pause": "Pause"
   }
 }

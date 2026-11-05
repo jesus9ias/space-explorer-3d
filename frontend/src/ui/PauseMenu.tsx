@@ -4,7 +4,8 @@ interface PauseMenuProps {
   onContinue(): void;
   onRestart(): void;
   onExit(): void;
-  onHelp(): void;
+  /** There is no list of keys to offer on a touch device. */
+  onHelp?: () => void;
 }
 
 export function PauseMenu({ onContinue, onRestart, onExit, onHelp }: PauseMenuProps) {
@@ -19,9 +20,11 @@ export function PauseMenu({ onContinue, onRestart, onExit, onHelp }: PauseMenuPr
         <button type="button" onClick={onRestart}>
           {t('pause.restart')}
         </button>
-        <button type="button" onClick={onHelp}>
-          {t('pause.controls')}
-        </button>
+        {onHelp && (
+          <button type="button" onClick={onHelp}>
+            {t('pause.controls')}
+          </button>
+        )}
         <button type="button" onClick={onExit}>
           {t('pause.exit')}
         </button>

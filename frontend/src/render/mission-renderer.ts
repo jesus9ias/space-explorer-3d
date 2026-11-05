@@ -37,6 +37,7 @@ export interface RenderQuality {
   planetDetail?: number;
   patchResolution?: number;
   particleDensity?: number;
+  reducedFlash?: boolean;
 }
 
 export function createMissionRenderer(
@@ -74,9 +75,9 @@ export function createMissionRenderer(
     createMothershipView(scene),
     createLanderView(level, scene),
     createSitesView(level, scene),
-    createEffectsView(level, scene),
+    createEffectsView(level, scene, quality.reducedFlash),
     createAmbienceView(level, scene, reducedMotion, quality.particleDensity),
-    createCameraView(level, camera, reducedMotion),
+    createCameraView(level, camera, reducedMotion || quality.reducedFlash === true),
     createSkyView(level, scene, camera),
   ];
 

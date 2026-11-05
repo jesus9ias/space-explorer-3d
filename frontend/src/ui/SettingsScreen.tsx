@@ -42,6 +42,8 @@ interface SettingsScreenProps {
   musicVolume?: number;
   sfxVolume?: number;
   quality?: QualityLevel;
+  reducedFlash?: boolean;
+  onReducedFlashChange?: (on: boolean) => void;
   onMusicVolumeChange?: (volume: number) => void;
   onSfxVolumeChange?: (volume: number) => void;
   onQualityChange?: (quality: QualityLevel) => void;
@@ -59,6 +61,8 @@ export function SettingsScreen({
   musicVolume,
   sfxVolume,
   quality,
+  reducedFlash,
+  onReducedFlashChange,
   onMusicVolumeChange,
   onSfxVolumeChange,
   onQualityChange,
@@ -168,6 +172,20 @@ export function SettingsScreen({
                 </button>
               ))}
             </div>
+          </>
+        )}
+
+        {reducedFlash !== undefined && (
+          <>
+            <h3>{t('settings.accessibility')}</h3>
+            <label className="checkbox-row">
+              <input
+                type="checkbox"
+                checked={reducedFlash}
+                onChange={(event) => onReducedFlashChange?.(event.target.checked)}
+              />
+              {t('settings.reducedFlash')}
+            </label>
           </>
         )}
 

@@ -60,6 +60,7 @@ export interface MissionProps {
   summary?: CompleteSummaryView | null;
   audio?: AudioDirector | undefined;
   quality?: QualityLevel;
+  reducedFlash?: boolean;
   onEnded(ending: MissionEnding, items?: readonly CommittedItem[], run?: CompletedRun): void;
   onExploded?: () => void;
   onExit(): void;
@@ -224,6 +225,7 @@ export function RootScreen({
             summary={summary}
             audio={audio}
             quality={save.settings.quality}
+            reducedFlash={save.settings.reducedFlash}
             onEnded={onEnded}
             onExploded={() => saveAndAnnounce((previous) => recordExplosion(previous, localDate()))}
             onExit={() => {
@@ -288,6 +290,8 @@ export function RootScreen({
           musicVolume={save.settings.musicVolume}
           sfxVolume={save.settings.sfxVolume}
           quality={save.settings.quality}
+          reducedFlash={save.settings.reducedFlash}
+          onReducedFlashChange={(reducedFlash) => changeSettings({ reducedFlash })}
           onMusicVolumeChange={(musicVolume) => changeSettings({ musicVolume })}
           onSfxVolumeChange={(sfxVolume) => changeSettings({ sfxVolume })}
           onQualityChange={(quality) => changeSettings({ quality })}

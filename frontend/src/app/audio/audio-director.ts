@@ -143,7 +143,11 @@ export function createAudioDirector(createEngine: () => AudioEngine): AudioDirec
 
   const director: AudioDirector = {
     unlock() {
-      if (unlocked) return;
+      if (unlocked) {
+        // A browser may refuse the first gesture, as a phone does with the start of a touch.
+        if (engine && suspendReasons.size === 0 && engine.state() === 'suspended') engine.resume();
+        return;
+      }
       unlocked = true;
       try {
         engine = createEngine();

@@ -18,6 +18,7 @@ export class SimWorld {
   saveText?: string;
   saveWarnings?: string[];
   moduleLevel?: LevelConfig;
+  pilotPhases?: string[];
   groundBefore?: number;
   finalStates?: [MissionState, MissionState];
 

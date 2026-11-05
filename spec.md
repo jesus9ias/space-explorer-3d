@@ -910,6 +910,8 @@ Provide a graphics quality setting (Low, Medium, High) that scales `PLANET_DETAI
 
 Budgets must be measured in a visible window. Hidden or background tabs throttle `requestAnimationFrame` and give meaningless numbers.
 
+**Measured by the owner, 2026-11-05, with `?perf` on a development build:** 99 fps, 1% lows at 47 fps, worst frame 22 ms, `step()` 0.039 ms, load 431 ms. All are within budget. The readout covers the last 600 frames, and its load time leaves out downloading the mission code. The level and resolution were not recorded.
+
 ### 10.2 Persistence
 
 One `localStorage` key, `se3d_save`, validated with zod and versioned:

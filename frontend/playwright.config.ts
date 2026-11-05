@@ -20,6 +20,8 @@ export default defineConfig({
     {
       name: 'smoke',
       testDir: 'e2e',
+      // After the scenarios: software rendering takes the CPU they need to load their pages.
+      dependencies: ['scenarios'],
       use: {
         ...devices['Desktop Chrome'],
         launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
@@ -28,7 +30,7 @@ export default defineConfig({
   ],
   // A development build, whose debug API lets the tests set up and read a mission (spec 3.6).
   webServer: {
-    command: `npx vite --port ${PORT} --strictPort`,
+    command: `npx vite --port ${PORT} --strictPort --mode e2e`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: true,
   },

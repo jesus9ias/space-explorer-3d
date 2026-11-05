@@ -910,7 +910,14 @@ Provide a graphics quality setting (Low, Medium, High) that scales `PLANET_DETAI
 
 Budgets must be measured in a visible window. Hidden or background tabs throttle `requestAnimationFrame` and give meaningless numbers.
 
-**Measured by the owner, 2026-11-05, with `?perf` on a development build:** 99 fps, 1% lows at 47 fps, worst frame 22 ms, `step()` 0.039 ms, load 431 ms. All are within budget. The readout covers the last 600 frames, and its load time leaves out downloading the mission code. The level and resolution were not recorded.
+**Measured by the owner, 2026-11-05, with `?perf` on a development build.** The readout covers the last 600 frames, and its load time leaves out downloading the mission code. Resolution was not recorded.
+
+| Level | Phase | fps | 1% lows | Worst frame | `step()` | Load | Within budget |
+|---|---|---|---|---|---|---|---|
+| Ferrum | Not recorded | 99 | 47 | 22 ms | 0.039 ms | 431 ms | Yes |
+| Terminus | Descent | 37 | 29 | 35 ms | 0.070 ms | 523 ms | **No: fps and 1% lows** |
+
+The Terminus result is an open problem. The high part of the descent is the most expensive moment, when the planet fills the screen. Crystal lights are now shared as a first step, which has not been measured on a real graphics card. `?dpr=` and `?detail=` in development builds show which part weighs most.
 
 ### 10.2 Persistence
 

@@ -1,5 +1,4 @@
-import { act, screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithI18n } from '../../../../features/support/render-with-i18n';
 import { INTRO_EXIT_DURATION_MS, INTRO_PARAGRAPH_DURATION_MS } from '../../../content/intro';
@@ -28,11 +27,12 @@ function setup({
       startLevelId={startLevelId}
     />,
   );
-  return { store, user: userEvent.setup({ advanceTimers: vi.advanceTimersByTime }) };
+  return { store };
 }
 
 const seen = (save: Save) => ({ ...save, introSeen: true });
 const passTime = (ms: number) => act(() => vi.advanceTimersByTime(ms));
+const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 
 describe('RootScreen: the intro (spec 8)', () => {
   beforeEach(() => {
@@ -66,25 +66,25 @@ describe('RootScreen: the intro (spec 8)', () => {
     expect(screen.queryByRole('button', { name: 'Begin' })).not.toBeInTheDocument();
   });
 
-  it('marks it as seen on Begin, and starts the music', async () => {
-    const { store, user } = setup();
-    await user.click(screen.getByRole('button', { name: 'Begin' }));
+  it('marks it as seen on Begin, and starts the music', () => {
+    const { store } = setup();
+    click('Begin');
     expect(store.getSnapshot().introSeen).toBe(true);
     expect(HTMLMediaElement.prototype.play).toHaveBeenCalledOnce();
   });
 
-  it('does not mark it as seen on Skip, and leaves after the exit', async () => {
-    const { store, user } = setup();
-    await user.click(screen.getByRole('button', { name: 'Skip' }));
+  it('does not mark it as seen on Skip, and leaves after the exit', () => {
+    const { store } = setup();
+    click('Skip');
     expect(screen.getByRole('dialog')).toHaveAttribute('data-exiting', 'true');
     passTime(INTRO_EXIT_DURATION_MS);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(store.getSnapshot().introSeen).toBe(false);
   });
 
-  it('runs the story to the end, and stops the music', async () => {
-    const { user } = setup();
-    await user.click(screen.getByRole('button', { name: 'Begin' }));
+  it('runs the story to the end, and stops the music', () => {
+    setup();
+    click('Begin');
     for (const text of [
       'In a distant',
       'But such',
@@ -102,32 +102,32 @@ describe('RootScreen: the intro (spec 8)', () => {
     expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled();
   });
 
-  it('keeps the story running while the save changes', async () => {
-    const { store, user } = setup();
-    await user.click(screen.getByRole('button', { name: 'Begin' }));
+  it('keeps the story running while the save changes', () => {
+    const { store } = setup();
+    click('Begin');
     passTime(INTRO_PARAGRAPH_DURATION_MS - 1);
     act(() => store.update((save) => ({ ...save, stats: { explosions: 1 } })));
     passTime(1);
     expect(screen.getByTestId('intro-paragraph')).toHaveTextContent('But such');
   });
 
-  it('replays from the selector, without changing the save', async () => {
-    const { store, user } = setup({ change: seen });
+  it('replays from the selector, without changing the save', () => {
+    const { store } = setup({ change: seen });
     const before = store.getSnapshot();
-    await user.click(screen.getByRole('button', { name: 'Replay intro' }));
+    click('Replay intro');
     expect(screen.getByRole('button', { name: 'Begin' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Begin' }));
+    click('Begin');
     expect(store.getSnapshot()).toBe(before);
   });
 
-  it('starts a replay from the start, after an earlier one ended', async () => {
-    const { user } = setup({ change: seen });
-    await user.click(screen.getByRole('button', { name: 'Replay intro' }));
-    await user.click(screen.getByRole('button', { name: 'Begin' }));
+  it('starts a replay from the start, after an earlier one ended', () => {
+    setup({ change: seen });
+    click('Replay intro');
+    click('Begin');
     passTime(INTRO_PARAGRAPH_DURATION_MS);
-    await user.click(screen.getByRole('button', { name: 'Skip' }));
+    click('Skip');
     passTime(INTRO_EXIT_DURATION_MS);
-    await user.click(screen.getByRole('button', { name: 'Replay intro' }));
+    click('Replay intro');
     expect(screen.getByRole('button', { name: 'Begin' })).toBeInTheDocument();
   });
 

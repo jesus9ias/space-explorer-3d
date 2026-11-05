@@ -88,6 +88,11 @@ export function setPlayerName(save: Save, name: string): Save {
   return { ...save, settings: { ...save.settings, playerName } };
 }
 
+/** Only Begin marks the intro as seen. Skipping it does not (spec 8). */
+export function markIntroSeen(save: Save): Save {
+  return save.introSeen ? save : { ...save, introSeen: true };
+}
+
 /** Erases progress. Settings are not progress, and neither is having seen the intro. */
 export function resetProgress(save: Save): Save {
   return {

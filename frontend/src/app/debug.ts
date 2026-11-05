@@ -124,6 +124,8 @@ export interface DebugApi {
 declare global {
   interface Window {
     dbg?: DebugApi;
+    /** Only read under --mode e2e, by the scenarios of the intro (D-27). */
+    __e2eAutoIntro?: boolean;
   }
 }
 

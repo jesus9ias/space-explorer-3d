@@ -12,6 +12,7 @@ interface LevelSelectScreenProps {
   onStorage?: () => void;
   onLeaderboard?: () => void;
   onAchievements?: () => void;
+  onReplayIntro?: () => void;
   onLanguageChange(language: Language): void;
 }
 
@@ -71,6 +72,7 @@ export function LevelSelectScreen({
   onStorage,
   onLeaderboard,
   onAchievements,
+  onReplayIntro,
   onLanguageChange,
 }: LevelSelectScreenProps) {
   const { t } = useTranslation();
@@ -104,6 +106,11 @@ export function LevelSelectScreen({
           {onAchievements && (
             <button type="button" onClick={onAchievements}>
               {t('select.achievements')}
+            </button>
+          )}
+          {onReplayIntro && (
+            <button type="button" onClick={onReplayIntro}>
+              {t('select.replayIntro')}
             </button>
           )}
           <button type="button" onClick={onSettings}>

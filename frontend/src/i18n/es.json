@@ -209,7 +209,20 @@
     "stars": "{{count}} de 3 estrellas",
     "storage": "Almacén",
     "leaderboard": "Clasificación",
-    "achievements": "Logros"
+    "achievements": "Logros",
+    "replayIntro": "Repetir introducción"
+  },
+  "intro": {
+    "begin": "Comenzar",
+    "skip": "Saltar",
+    "mute": "Silenciar música",
+    "unmute": "Activar música",
+    "p1": "Hay en el futuro una época en que los avances tecnológicos han mejorado la vida de la humanidad de forma extraordinaria: hemos colonizado otros planetas y lunas del sistema solar, expandiendo nuestra civilización más allá de la Tierra.",
+    "p2": "Pero esa bonanza trajo consigo una era de consumo voraz. Los combustibles se agotaron, escasearon los bienes más básicos y estallaron los conflictos por controlar lo poco que quedaba. Una crisis sin fin.",
+    "p3": "Fue entonces cuando surgió un noble oficio: el del explorador espacial.",
+    "p4": "Los exploradores viajan en naves de última generación hacia planetas lejanos y jamás pisados. Para soportar travesías de años, duermen en cámaras de sueño profundo que les ahorran el viaje… al precio de acortarles la vida. Pero la recompensa que persiguen es inmensa.",
+    "p5": "En esos mundos podrían hallar minerales que hasta hoy solo existían en la teoría, capaces de generar energía con una eficacia sin precedentes.",
+    "p6": "Ahora tú eres uno de ellos. La humanidad confía su futuro a tus manos y espera tu regreso… antes de que sea demasiado tarde."
   },
   "dossier": {
     "eyebrow": "Expediente del planeta",
@@ -344,6 +357,7 @@
   "congratulations": {
     "title": "¡Felicidades!",
     "body": "Llegaste al borde del mapa y volviste con todos los minerales. La humanidad recupera su futuro gracias a ti.",
+    "story": "Muy lejos, una a una, las ventanas de la ciudad vuelven a encenderse. No era demasiado tarde.",
     "back": "Volver a misiones"
   },
   "notice": {

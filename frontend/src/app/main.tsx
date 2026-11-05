@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { I18nextProvider } from 'react-i18next';
 import { createNewSave } from '../meta/save';
 import '../ui/styles.css';
+import '../ui/intro.css';
 import { readDebugOptions } from './debug';
 import { createI18n } from './i18n';
 import { defaultLanguage } from './language';
@@ -31,10 +32,17 @@ if (import.meta.env.DEV) {
   if (debug.mission) startLevelId = debug.level ?? 1;
 }
 
+const autoIntro = import.meta.env.MODE !== 'e2e' || window.__e2eAutoIntro === true;
+
 createRoot(container).render(
   <StrictMode>
     <I18nextProvider i18n={createI18n(store.getSnapshot().settings.language)}>
-      <RootScreen webgl2={hasWebGL2()} store={store} startLevelId={startLevelId} />
+      <RootScreen
+        webgl2={hasWebGL2()}
+        store={store}
+        startLevelId={startLevelId}
+        autoIntro={autoIntro}
+      />
     </I18nextProvider>
   </StrictMode>,
 );

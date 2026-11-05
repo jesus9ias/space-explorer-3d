@@ -209,7 +209,20 @@
     "stars": "{{count}} of 3 stars",
     "storage": "Storage",
     "leaderboard": "Leaderboard",
-    "achievements": "Achievements"
+    "achievements": "Achievements",
+    "replayIntro": "Replay intro"
+  },
+  "intro": {
+    "begin": "Begin",
+    "skip": "Skip",
+    "mute": "Mute music",
+    "unmute": "Unmute music",
+    "p1": "In a distant future, technology has transformed human life beyond measure. We have colonized other planets and moons across the solar system, spreading our civilization far beyond Earth.",
+    "p2": "But such prosperity gave way to an age of relentless consumption. Fuel ran dry, even the most basic goods grew scarce, and war broke out over what little remained. An endless crisis.",
+    "p3": "It was then that a noble calling was born: the space explorer.",
+    "p4": "Explorers travel in cutting-edge ships toward distant, untouched worlds. To endure voyages that last years, they slumber in deep-sleep chambers that spare them the journey — at the cost of their own lifespan. Yet the reward they chase is immense.",
+    "p5": "On those worlds they may find minerals once thought only theoretical, capable of generating energy with unmatched efficiency.",
+    "p6": "Now you are one of them. Humanity places its future in your hands, and awaits your return… before it is too late."
   },
   "dossier": {
     "eyebrow": "Planet dossier",
@@ -332,6 +345,7 @@
   "congratulations": {
     "title": "Congratulations!",
     "body": "You have reached the edge of the map and come back with every mineral. Humanity has its future again, thanks to you.",
+    "story": "Far behind you, one by one, the windows of the city light up again. It was not too late.",
     "back": "Back to missions"
   },
   "notice": {

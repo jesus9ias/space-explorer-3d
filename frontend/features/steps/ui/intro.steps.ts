@@ -232,12 +232,6 @@ Then('the intro start screen shows', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Begin' })).toBeVisible();
 });
 
-Given('a mission in progress', async ({ page }) => {
-  await seed(page, newSave());
-  await page.goto('/?level=1&render=off');
-  await page.waitForFunction(() => window.dbg !== undefined);
-});
-
 Then('the Replay intro control is not shown', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Replay intro' })).toHaveCount(0);
 });

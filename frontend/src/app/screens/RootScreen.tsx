@@ -1,6 +1,7 @@
 import {
   lazy,
   Suspense,
+  useCallback,
   useEffect,
   useReducer,
   useRef,
@@ -13,10 +14,12 @@ import type { Language } from '../../content/language';
 import { LAST_LEVEL_ID, levelById, nextLevel } from '../../content/levels';
 import type { LevelConfig, ModuleId, ToolId } from '../../content/types';
 import { CONSTANTS } from '../../core/constants';
+import { IntroScene } from '../../intro/IntroScene';
 import { newAchievements, recordExplosion, type CompletedRun } from '../../meta/achievements';
 import { toggleLoadout } from '../../meta/loadout';
 import {
   commitMission,
+  markIntroSeen,
   resetProgress,
   setPlayerName,
   type CommittedItem,
@@ -42,6 +45,7 @@ import { createSaveStore, type SaveStore } from '../save-store';
 import { briefingView, dossierView, levelCards } from '../viewmodels/levels';
 import { achievementsView, completeSummaryView, leaderboardView } from '../viewmodels/score';
 import { loadoutView, ownedLoadout, resourcesWithLoadout } from '../viewmodels/storage';
+import { IntroContainer } from './IntroContainer';
 import { StorageContainer } from './StorageContainer';
 import { useAchievementToasts } from './use-achievement-toasts';
 
@@ -69,7 +73,9 @@ interface RootScreenProps {
   store?: SaveStore;
   Mission?: MissionComponent;
   /** Development only: open this level's mission directly. */
-  startLevelId?: number;
+  startLevelId?: number | undefined;
+  /** Whether a first visit opens the story by itself (D-27). */
+  autoIntro?: boolean;
 }
 
 export function RootScreen({
@@ -77,6 +83,7 @@ export function RootScreen({
   store: givenStore,
   Mission = LazyMissionScreen,
   startLevelId,
+  autoIntro = false,
 }: RootScreenProps) {
   const { i18n, t } = useTranslation();
   const language = defaultLanguage(i18n.language);
@@ -95,6 +102,10 @@ export function RootScreen({
   const [draftLoadout, setDraftLoadout] = useState(save.loadout);
   const [summary, setSummary] = useState<CompleteSummaryView | null>(null);
   const { toasts, announce } = useAchievementToasts();
+  const [introOpen, setIntroOpen] = useState(
+    () => autoIntro && !startLevelId && !store.getSnapshot().introSeen,
+  );
+  const closeIntro = useCallback(() => setIntroOpen(false), []);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -204,7 +215,7 @@ export function RootScreen({
     return (
       <>
         {toastLayer}
-        <CongratulationsScreen onContinue={back} />
+        <CongratulationsScreen onContinue={back} backdrop={<IntroScene paragraph={null} />} />
       </>
     );
   }
@@ -222,8 +233,12 @@ export function RootScreen({
         onStorage={() => dispatch({ type: 'openStorage' })}
         onLeaderboard={() => dispatch({ type: 'openLeaderboard' })}
         onAchievements={() => dispatch({ type: 'openAchievements' })}
+        onReplayIntro={() => setIntroOpen(true)}
         onLanguageChange={changeLanguage}
       />
+      {introOpen && (
+        <IntroContainer onBegin={() => store.update(markIntroSeen)} onClose={closeIntro} />
+      )}
       {current.screen === 'dossier' && (
         <PlanetDossier view={dossierView(save, current.levelId)} onClose={back} />
       )}

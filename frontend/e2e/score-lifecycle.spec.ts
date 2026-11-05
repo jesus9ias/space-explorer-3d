@@ -55,7 +55,14 @@ test('a mission that escapes by itself records its score and its achievements', 
       phase: 'ESCAPE',
       escapeArmed: true,
       minerals: state.minerals.map((mineral) => ({ ...mineral, collected: true })),
-      lander: { ...state.lander, x: 0, z: 0, y: state.constants.START_ALTITUDE - 1, vy: 30 },
+      lander: {
+        ...state.lander,
+        x: 0,
+        z: 0,
+        y: state.constants.START_ALTITUDE - 1,
+        vy: 30,
+        parked: false,
+      },
     })),
   );
 

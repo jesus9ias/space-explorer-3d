@@ -919,8 +919,10 @@ Budgets must be measured in a visible window. Hidden or background tabs throttle
 | Terminus | Descent | Shared lights | 88 | 32 | 35 ms | 0.063 ms | 396 ms | **No: 1% lows** |
 | Terminus | Descent | Shared lights, pixel ratio 1 | 138 | 57 | 28 ms | 0.052 ms | 389 ms | Yes |
 | Terminus | Descent | Shared lights, planet detail 40 | 102 | 47 | 21 ms | 0.053 ms | 141 ms | Yes |
+| Terminus | Orbit | Pixel ratio capped at 1 | 144 | 134 | 8 ms | 0.059 ms | 388 ms | Yes |
+| Terminus | Surface | Pixel ratio capped at 1 | 144 | 132 | 8 ms | 0.102 ms | 396 ms | Yes |
 
-The high part of the descent is the most expensive moment, when the planet fills the screen, and its cost follows the number of pixels. So the pixel ratio is capped at 1 until the quality setting of Stage 8 lets a player raise it (D-24). Orbit and surface on Terminus, and any integrated graphics card, are still to be measured.
+The 144 fps look like the monitor's refresh limit. The high part of the descent is the most expensive moment, when the planet fills the screen, and its cost follows the number of pixels. So the pixel ratio is capped at 1 until the quality setting of Stage 8 lets a player raise it (D-24). An integrated graphics card, the target device, is still to be measured.
 
 ### 10.2 Persistence
 

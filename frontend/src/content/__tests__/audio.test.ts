@@ -22,6 +22,18 @@ const allUrls = [
   ...LOOP_IDS.map(loopUrl),
 ];
 
+const WAV_HEADER_BYTES = 44;
+const FULL_SCALE = 32768;
+
+function samplesOf(url: string): number[] {
+  const bytes = readFileSync(resolve(PUBLIC, url.slice(1)));
+  const samples: number[] = [];
+  for (let at = WAV_HEADER_BYTES; at + 1 < bytes.length; at += 2) {
+    samples.push(bytes.readInt16LE(at) / FULL_SCALE);
+  }
+  return samples;
+}
+
 function filesUnder(directory: string): string[] {
   return readdirSync(directory).flatMap((name) => {
     const path = resolve(directory, name);
@@ -37,6 +49,22 @@ describe('T-AUD: audio files', () => {
     expect(bytes.subarray(0, 4).toString('latin1')).toBe('RIFF');
     expect(bytes.subarray(8, 12).toString('latin1')).toBe('WAVE');
   });
+
+  it.each(allUrls)('%s has sound and does not clip', (url) => {
+    const samples = samplesOf(url);
+    const peak = samples.reduce((max, value) => Math.max(max, Math.abs(value)), 0);
+    expect(peak).toBeGreaterThan(0.1);
+    expect(peak).toBeLessThan(1);
+  });
+
+  it.each([...TRACK_IDS.map(trackUrl), ...LOOP_IDS.map(loopUrl)])(
+    '%s closes its loop without a jump',
+    (url) => {
+      const samples = samplesOf(url);
+      const seam = Math.abs(samples.at(-1)! - samples[0]!);
+      expect(seam).toBeLessThan(0.1);
+    },
+  );
 
   it('has every audio file listed in CREDITS.md', () => {
     const credits = readFileSync(resolve(AUDIO, 'CREDITS.md'), 'utf8');

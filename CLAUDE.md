@@ -12,6 +12,7 @@
 - **No game rules** in `render` or `ui`. **No magic numbers:** gameplay values live in `core/constants.ts` or level data.
 - **Text.** English in code and in the spec. All player-facing text comes from i18n, and `en.json` and `es.json` always have the same keys.
 - **Git.** Work on feature branches. `main` must pass `npm run ci`. The repository is local for now, so do not add a remote or push (D-16).
+- **AWS.** Never read a `.env` file, and never run a deployment, `cdk` against an account or the `aws` CLI. The owner does these. Domains, account values and keys never go in source or docs (D-15). `.claude/settings.json` denies the usual commands, but it cannot catch every spelling, so this rule still applies.
 
 ## Commands
 
@@ -26,5 +27,6 @@ Run these from the repository root:
 | `npm run test:ui` | Build, then active `@ui` scenarios |
 | `npm run bake -w frontend` | Search each level's terrain for its sites, and rewrite `src/content/levels/baked-sites.ts` |
 | `npm run audio -w frontend` | Rewrite the generated music, sound effects and `public/audio/CREDITS.md` |
+| `npm test -w infra` | Test the stack and the workflow with made-up values. Needs a frontend build for the CSP test |
 
 Measure performance only in a visible window. Hidden tabs throttle `requestAnimationFrame` and give meaningless numbers.

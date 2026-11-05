@@ -72,7 +72,8 @@ Online leaderboard and accounts, cloud saves, any use for minerals beyond comple
 | Component tests | React Testing Library, jsdom | Presentational components are tested without a browser. |
 | Scenarios | `@cucumber/cucumber` for `@sim`, Playwright with `playwright-bdd` for `@ui` | Gherkin runs as tests instead of being documentation only. |
 | Quality | ESLint, Prettier, `tsc --noEmit` | All run in `npm run ci`. The pre-commit hook runs only ESLint and Prettier (section 3.6). |
-| Hosting | Static files, no backend | See D-05 and D-15. |
+| Hosting | Static files on S3 and CloudFront, no backend | See D-05 and D-15. |
+| Infrastructure | AWS CDK | Deployed only from a local machine (D-15). |
 
 The repository is a monorepo with npm workspaces (D-12). Pin exact versions in Stage 0. Astro is not carried over from the 2D game: it exists there for the arcade monorepo and adds nothing to a single-page game.
 
@@ -90,8 +91,9 @@ The repository is a monorepo with npm workspaces (D-12). Pin exact versions in S
 ```
 
 - `frontend` must never import from `infra`, or the reverse. Their only link is the static build output in `frontend/dist/`.
-- "CI" in this spec means `npm run ci` at the root: typecheck, lint, unit tests, `@sim` scenarios, `@ui` scenarios and build. The repository is local for now, so this command is the gate (D-16). `.github/workflows/` is added when a remote exists, and only calls this command.
-- No domains, account values or secrets in source. Each workspace has its own `.env.example`.
+- "CI" in this spec means `npm run ci` at the root: typecheck, lint, unit tests, `@sim` scenarios, `@ui` scenarios and build for `frontend`, then typecheck, lint, format check and tests for `infra`. The repository is local for now, so this command is the gate (D-16). The workflow in `.github/workflows/` calls this command, and publishes the frontend only if it passes (D-33).
+- No domains, account values or secrets in source. Each workspace has its own `.env.example`, and the real values live only in a `.env` that git ignores (D-15).
+- Claude does not read a `.env` file and does not run a deployment. The owner does both (D-15).
 
 ### 3.3 Frontend layers and dependency rules
 
@@ -2366,7 +2368,8 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 
 **Goal:** public version 1.0. This is the stage where `infra` gets built.
 
-- In `infra/`: static hosting as code and CI deployment of `frontend/dist/` (D-15). Security headers, CSP. Custom domain if wanted.
+- In `infra/`: a CDK stack with a private S3 bucket, a CloudFront distribution on a subdomain, its DNS records, security headers and a CSP (D-15). It uses a hosted zone and a wildcard certificate that already exist, and creates neither.
+- In `.github/workflows/`: publish `frontend/dist/` on every new commit on `main` in the remote, once CI passes (D-33).
 - Readme, credits. Choose and add the license if it is decided by then (D-13).
 - Full regression playthrough of all 12 levels by a person.
 
@@ -2391,7 +2394,11 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 | D-11 | Radar is free, and the laser is the limited resource | Radar exists to make the laser worth aiming. The owner stated that relationship directly. |
 | D-12 | Monorepo with `frontend` and `infra` workspaces. Frontend is built first, and infra in Stage 10 | Owner's decision. |
 | D-14 | Score is the main metric, and best time is kept per level | The 2D game's only goal was best time, and this game asks for a points board. |
-| D-16 | The repository is local for now, and `npm run ci` is the gate. The GitHub workflow is added with the remote | Owner's decision. A workflow nothing runs could not be verified. |
+| D-15 | Hosting is a private S3 bucket behind CloudFront on a subdomain, with an existing hosted zone and wildcard certificate. The infrastructure is AWS CDK and is deployed only from a local machine. Its AWS values and the subdomain live only in `infra/.env`, and Claude neither reads that file nor deploys | Owner's decision on 2026-11-05. The stack is this repo's own, modeled on the arcade monorepo's, whose shared package this repo cannot import. |
+| D-16 | The repository is local for now, and `npm run ci` is the gate. The owner adds the remote | Owner's decision. The workflow of D-33 exists before the remote, and so has not run yet. |
+| D-33 | Every new commit on `main` in the remote publishes the frontend, by merge or push, once `npm run ci` passes. The workflow never touches the infrastructure. It reads its AWS keys, region, bucket and distribution from GitHub secrets | Owner's decision on 2026-11-05. A workflow cannot read a `.env` that is not in the repository, so these secrets are the one place outside `.env` that holds such values. |
+| D-34 | Only hashed files under `assets/` are cached as immutable. Everything else revalidates on each load | A new deployment must reach players at once, and the music and sound files keep their names between builds. |
+| D-35 | A path that does not exist gets `index.html` with status 404, not 200 | The game has no routes, so a 200 would answer a missing sound or script with a page, and hide the fault. A mistyped address still opens the game. |
 | D-17 | Tests are locked, and scenarios activate through a manifest (section 3.6) | Owner's rule, also used in the arcade monorepo. Copying all scenarios in Stage 0 would otherwise leave `main` red. |
 | D-18 | `@sim` scenarios and unit tests use frozen constants | Stage 5 can retune values without changing tests. |
 | D-19 | `core` receives resolved `MissionParams` instead of a module list | `core` may not import `meta`, where `applyLoadout` lives. |
@@ -2415,7 +2422,6 @@ The spec works as written with these defaults. Changing one later has the impact
 | ID | Question | Default | Impact of changing |
 |---|---|---|---|
 | D-13 | Which license? | Undefined for now, by the owner's decision. No license file, and audio assets must be licensed for use in a game regardless | Decide before making the repo public. |
-| D-15 | Which hosting provider does `infra` use? | Undefined. The 2D game uses S3, CloudFront and Route 53 with AWS CDK, but through its monorepo's shared package, which this repo cannot import directly | Affects only Stage 10. |
 
 ## 16. What to port
 

@@ -18,7 +18,7 @@
     "test": "npm run test -w frontend",
     "test:sim": "npm run test:sim -w frontend",
     "test:ui": "npm run test:ui -w frontend",
-    "ci": "npm run ci -w frontend",
+    "ci": "npm run ci -w frontend && npm run ci -w infra",
     "prepare": "husky"
   },
   "devDependencies": {

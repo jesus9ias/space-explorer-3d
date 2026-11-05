@@ -4,6 +4,10 @@ coverage/
 .env
 .env.local
 
+# CDK output, which holds account values
+cdk.out/
+cdk.context.json
+
 # Playwright and playwright-bdd output
 playwright-report/
 test-results/

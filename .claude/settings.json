@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/.env.local)",
+      "Bash(*cat *.env)",
+      "Bash(*type *.env)",
+      "Bash(*cdk deploy*)",
+      "Bash(*cdk destroy*)",
+      "Bash(*cdk bootstrap*)",
+      "Bash(*npm run deploy*)",
+      "Bash(*npm run destroy*)",
+      "Bash(*npm run bootstrap*)",
+      "Bash(*aws s3 *)",
+      "Bash(*aws cloudfront *)",
+      "PowerShell(*Get-Content*.env)",
+      "PowerShell(*cat *.env)",
+      "PowerShell(*type *.env)",
+      "PowerShell(*cdk deploy*)",
+      "PowerShell(*cdk destroy*)",
+      "PowerShell(*cdk bootstrap*)",
+      "PowerShell(*npm run deploy*)",
+      "PowerShell(*npm run destroy*)",
+      "PowerShell(*npm run bootstrap*)",
+      "PowerShell(*aws s3 *)",
+      "PowerShell(*aws cloudfront *)"
+    ]
+  }
+}

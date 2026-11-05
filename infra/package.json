@@ -1,0 +1,37 @@
+{
+  "name": "@space-explorer-3d/infra",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "bootstrap": "node scripts/cdk.mjs bootstrap",
+    "synth": "node scripts/cdk.mjs synth",
+    "diff": "node scripts/cdk.mjs diff",
+    "deploy": "node scripts/cdk.mjs deploy",
+    "destroy": "node scripts/cdk.mjs destroy",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "ci": "npm run typecheck && npm run lint && npm run format:check && npm run test"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "2.275.0",
+    "constructs": "10.8.1",
+    "dotenv": "18.0.9"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.64.1",
+    "@types/node": "26.6.6",
+    "aws-cdk": "2.1148.0",
+    "eslint": "10.14.0",
+    "prettier": "3.9.10",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.1",
+    "vitest": "5.1.0",
+    "yaml": "2.9.1"
+  }
+}

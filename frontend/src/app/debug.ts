@@ -18,6 +18,10 @@ export interface DebugOptions {
   god: boolean;
   /** Show frame timings: ?perf */
   perf: boolean;
+  /** Draw at this pixel ratio: ?dpr=1 */
+  pixelRatio?: number;
+  /** Build the planet with this detail: ?detail=40 */
+  planetDetail?: number;
 }
 
 export const NO_DEBUG: DebugOptions = {
@@ -39,6 +43,8 @@ export function readDebugOptions(search: string): DebugOptions {
     phase: params.get('phase'),
     god: params.has('god'),
     perf: params.has('perf'),
+    ...(params.has('dpr') && { pixelRatio: Number(params.get('dpr')) }),
+    ...(params.has('detail') && { planetDetail: Number(params.get('detail')) }),
   };
 }
 

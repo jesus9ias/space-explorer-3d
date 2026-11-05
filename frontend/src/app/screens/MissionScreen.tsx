@@ -138,7 +138,10 @@ export default function MissionScreen({
       const renderer =
         debug.renderOff || !canvasRef.current
           ? null
-          : createMissionRenderer(canvasRef.current, level);
+          : createMissionRenderer(canvasRef.current, level, {
+              pixelRatio: debug.pixelRatio,
+              planetDetail: debug.planetDetail,
+            });
       if (renderer) controller.onEvents((events) => renderer.onEvents(events));
 
       // Reports each ending once, and again after a restart.

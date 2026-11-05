@@ -12,7 +12,6 @@ function overlay(mesh: THREE.Mesh): THREE.Mesh {
 export interface CrystalModel {
   group: THREE.Group;
   shapes: THREE.Mesh[];
-  light: THREE.PointLight;
 }
 
 /** Stage 4 replaces this with one shape per mineral kind (spec 7.10). */
@@ -34,11 +33,8 @@ export function createCrystalModel(color: number, emissive: number): CrystalMode
   smaller.scale.set(0.4, 0.8, 0.4);
   smaller.position.set(-0.5, -0.5, -0.2);
   smaller.rotation.z = 0.6;
-  // The light stays in the scene at zero, because adding one would recompile the materials.
-  const light = new THREE.PointLight(color, 0, 30, 1.2);
-  light.position.y = 1;
-  group.add(main, small, smaller, light);
-  return { group, shapes: [main, small, smaller], light };
+  group.add(main, small, smaller);
+  return { group, shapes: [main, small, smaller] };
 }
 
 export function createRadarRing(): THREE.Mesh {

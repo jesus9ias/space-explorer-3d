@@ -1,9 +1,11 @@
 import * as THREE from 'three';
+import { mineralByKind } from '../../content/minerals';
 import type { LevelConfig } from '../../content/types';
 import { isInWater } from '../../core/flight/flight';
 import type { ItemState, MineralState } from '../../core/mission/types';
 import { groundY, seaHeight } from '../../core/terrain/terrain';
 import { cameraBlend, chaseCameraHeight, CHASE_BACK, TOP_VIEW_UP } from '../calc/camera';
+import { nearestSites } from '../calc/nearest-sites';
 import type { Frame, View } from '../frame';
 import { createLanderModel } from '../models/lander';
 import { createMineralModel } from '../models/minerals';
@@ -21,6 +23,16 @@ const TURBINE_COLOR = 0x3399ff;
 const DEBRIS_SPEED = 9;
 const CENTER_OF_PARTS = new THREE.Vector3(0, 1, 0);
 const CRYSTAL_LIGHT = 30;
+const CRYSTAL_LIGHT_RANGE = 30;
+const CRYSTAL_LIGHT_HEIGHT = 1;
+/**
+ * Every point light costs every lit pixel, even far out of its range, so they are shared:
+ * only the crystals nearest the lander glow on the ground. The number never changes, because
+ * adding a light would recompile the materials.
+ */
+const CRYSTAL_LIGHTS = 2;
+const ITEM_COLOR = 0xffd24d;
+const ITEM_EMISSIVE = 0xcc8800;
 const BEACON_HEIGHT = 30;
 const RING_SECONDS = 1;
 const RING_RADIUS = 50;
@@ -166,39 +178,51 @@ export function createLanderView(level: LevelConfig, scene: THREE.Scene): View {
 interface SiteModel {
   crystal: ReturnType<typeof createCrystalModel>;
   beacon: THREE.Mesh;
+  lightColor: THREE.Color;
+}
+
+interface LitSite {
+  x: number;
+  y: number;
+  z: number;
+  color: THREE.Color;
 }
 
 /** Minerals and items, with their beacons. */
 export function createSitesView(level: LevelConfig, scene: THREE.Scene): View {
-  const place = (color: number, emissive: number): SiteModel => {
-    const crystal = createCrystalModel(color, emissive);
+  const place = (crystal: SiteModel['crystal'], color: THREE.ColorRepresentation): SiteModel => {
     const beacon = createBeacon();
     scene.add(crystal.group, beacon);
-    return { crystal, beacon };
+    return { crystal, beacon, lightColor: new THREE.Color(color) };
   };
-  const minerals = level.minerals.map((site): SiteModel => {
-    const crystal = createMineralModel(site.mineralKind);
-    const beacon = createBeacon();
-    scene.add(crystal.group, beacon);
-    return { crystal, beacon };
-  });
+  const minerals = level.minerals.map((site) =>
+    place(createMineralModel(site.mineralKind), mineralByKind(site.mineralKind).color),
+  );
   // Optional items share one clearly different look (spec 9.1).
-  const items = level.items.map(() => place(0xffd24d, 0xcc8800));
+  const items = level.items.map(() =>
+    place(createCrystalModel(ITEM_COLOR, ITEM_EMISSIVE), ITEM_COLOR),
+  );
+  const lights = Array.from({ length: CRYSTAL_LIGHTS }, () => {
+    const light = new THREE.PointLight(0xffffff, 0, CRYSTAL_LIGHT_RANGE, 1.2);
+    scene.add(light);
+    return light;
+  });
 
   function updateSite(
     model: SiteModel,
     site: MineralState | ItemState | undefined,
     { state, seconds, terrainFade }: Frame,
+    lit: LitSite[],
   ): void {
-    const { crystal, beacon } = model;
+    const { crystal, beacon, lightColor } = model;
     const showCrystal = site !== undefined && terrainFade > 0 && site.exposed && !site.collected;
     crystal.shapes.forEach((shape) => {
       shape.visible = showCrystal;
     });
-    crystal.light.intensity = showCrystal ? CRYSTAL_LIGHT : 0;
     if (site && showCrystal) {
       crystal.group.position.set(site.x, site.y, site.z);
       crystal.group.rotation.y += seconds;
+      lit.push({ x: site.x, y: site.y, z: site.z, color: lightColor });
     }
     beacon.visible = site !== undefined && site.beaconTime > 0 && !site.collected;
     if (site && beacon.visible) {
@@ -212,14 +236,25 @@ export function createSitesView(level: LevelConfig, scene: THREE.Scene): View {
 
   return {
     update(frame) {
-      minerals.forEach((model, i) => updateSite(model, frame.state.minerals[i], frame));
+      const lit: LitSite[] = [];
+      minerals.forEach((model, i) => updateSite(model, frame.state.minerals[i], frame, lit));
       items.forEach((model, i) => {
         const id = level.items[i]!.id;
         updateSite(
           model,
           frame.state.items.find((item) => item.id === id),
           frame,
+          lit,
         );
+      });
+      const nearest = nearestSites(lit, frame.lander.x, frame.lander.z, lights.length);
+      lights.forEach((light, i) => {
+        const site = nearest[i];
+        light.intensity = site ? CRYSTAL_LIGHT : 0;
+        if (site) {
+          light.position.set(site.x, site.y + CRYSTAL_LIGHT_HEIGHT, site.z);
+          light.color.copy(site.color);
+        }
       });
     },
   };

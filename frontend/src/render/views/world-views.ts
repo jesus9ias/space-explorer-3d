@@ -17,8 +17,12 @@ const ASTEROID_SHAPES = 6;
 const MAX_STEP_JUMP = 20;
 
 /** The planet: far away in orbit, then under the terrain patch (spec 9.3). */
-export function createPlanetView(level: LevelConfig, scene: THREE.Scene): View {
-  const { group, atmosphereMaterial } = createPlanetModel(level);
+export function createPlanetView(
+  level: LevelConfig,
+  scene: THREE.Scene,
+  planetDetail?: number,
+): View {
+  const { group, atmosphereMaterial } = createPlanetModel(level, planetDetail);
   scene.add(group);
   return {
     update({ state, lander, onPlanet, terrainFade }) {

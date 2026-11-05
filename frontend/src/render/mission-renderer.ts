@@ -29,16 +29,23 @@ export interface MissionRenderer {
   dispose(): void;
 }
 
+/** What the graphics quality setting of Stage 8 will scale (spec 10.1). */
+export interface RenderQuality {
+  pixelRatio?: number;
+  planetDetail?: number;
+}
+
 export function createMissionRenderer(
   canvas: HTMLCanvasElement,
   level: LevelConfig,
+  quality: RenderQuality = {},
 ): MissionRenderer {
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: true,
     logarithmicDepthBuffer: true,
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
+  renderer.setPixelRatio(quality.pixelRatio ?? Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 0.1, FAR_PLANE);
@@ -58,7 +65,7 @@ export function createMissionRenderer(
   scene.add(terrain.group);
   const views: View[] = [
     terrain,
-    createPlanetView(level, scene),
+    createPlanetView(level, scene, quality.planetDetail),
     createObstaclesView(level, scene),
     createMothershipView(scene),
     createLanderView(level, scene),

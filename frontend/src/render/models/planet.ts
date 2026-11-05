@@ -4,7 +4,7 @@ import type { LevelConfig } from '../../content/types';
 import { planetHeight, seaHeight } from '../../core/terrain/terrain';
 import { hexToLinear, rampColor } from '../calc/color-ramp';
 
-const PLANET_DETAIL = 100;
+export const PLANET_DETAIL = 100;
 const ATMOSPHERE_SCALE = 1.08;
 
 export interface PlanetModel {
@@ -12,9 +12,9 @@ export interface PlanetModel {
   atmosphereMaterial: THREE.ShaderMaterial;
 }
 
-function createSurface(level: LevelConfig): THREE.Mesh {
+function createSurface(level: LevelConfig, detail: number): THREE.Mesh {
   // Shared vertices, so that normals and colors blend across faces (spec 9.2).
-  const sphere = new THREE.IcosahedronGeometry(1, PLANET_DETAIL);
+  const sphere = new THREE.IcosahedronGeometry(1, detail);
   sphere.deleteAttribute('normal');
   sphere.deleteAttribute('uv');
   const geometry = mergeVertices(sphere, 1e-4);
@@ -82,9 +82,9 @@ function createAtmosphere(
 }
 
 /** The planet seen from afar, turned so that the landing point is at the top. */
-export function createPlanetModel(level: LevelConfig): PlanetModel {
+export function createPlanetModel(level: LevelConfig, detail = PLANET_DETAIL): PlanetModel {
   const group = new THREE.Group();
-  group.add(createSurface(level));
+  group.add(createSurface(level, detail));
 
   if (level.liquid !== 'none') {
     group.add(

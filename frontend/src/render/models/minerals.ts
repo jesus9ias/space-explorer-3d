@@ -122,9 +122,5 @@ export function createMineralModel(kind: MineralKind): CrystalModel {
     shapes.push(mesh);
     return mesh;
   });
-  // The light stays in the scene at zero, because adding one would recompile the materials.
-  const light = new THREE.PointLight(color, 0, 30, 1.2);
-  light.position.y = 1;
-  group.add(light);
-  return { group, shapes, light };
+  return { group, shapes };
 }

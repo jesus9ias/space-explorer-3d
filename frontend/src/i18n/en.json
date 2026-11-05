@@ -378,5 +378,19 @@
   "hint": {
     "item": "Something is still out there",
     "new-tool": "A new tool can reach something here"
+  },
+  "briefingTip": {
+    "verdania": "Low gravity and a gentle wind. Brake early, and stay out of the water: you have no turbines yet.",
+    "ferrum": "The lava destroys the lander on contact. Land only on solid rock, and never hop short of it.",
+    "glacius": "Your first world with every tool: find what is buried with the radar, dig with the laser and dive with the turbines.",
+    "aridus": "A strong wind pushes the lander sideways all the way down. Correct early, and keep fuel for it.",
+    "caldera": "Rough ground around the lava leaves little room for error. Aim each landing before you commit to it.",
+    "maris": "Half of the minerals lie on the sea floor. Watch the battery, and recharge it in the open air.",
+    "cavus": "No wind here, but something is buried. Use the radar before you spend the laser.",
+    "toxina": "Acid drains the battery twice as fast. Plan the dive, and get out before it runs dry.",
+    "crystalis": "Heavy gravity and all three kinds of site. Plan your route before the first hop.",
+    "procella": "The strongest wind of the campaign, under heavy gravity. Keep your hops short and your landings early.",
+    "ferrox": "Two dives and a dig on a tight fuel budget. Take the nearest minerals first.",
+    "terminus": "Everything at once, under the harshest gravity. Watch the mark on the fuel gauge: it is what the climb needs."
   }
 }

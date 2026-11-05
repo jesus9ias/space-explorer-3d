@@ -511,7 +511,7 @@ Later levels may set a wider `siteRange`, since a wider range costs more fuel.
 
 ### 6.2 The 12 planets
 
-Identity and physics come from the 2D game. Mineral counts are required minerals as surface / underwater / buried. Fuel, battery, laser, wind and orbit values are first-pass estimates, calibrated in Stage 5 (section 6.4).
+Identity and physics come from the 2D game. Mineral counts are required minerals as surface / underwater / buried. Fuel values were calibrated with the reference pilot in Stage 5 (section 6.4). Battery, laser, wind and orbit values are the first-pass estimates until human playtests say otherwise.
 
 | # | Name | Code | World | Dist. (ly) | Gravity | Minerals S/U/B | Tools | Liquid | Wind | Fuel | Batt. | Laser (s) | Orbit (s / asteroids / pirates) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -519,16 +519,16 @@ Identity and physics come from the 2D game. Mineral counts are required minerals
 | 2 | Ferrum | HX-88b | Volcanic 🌋 | 8.7 | 0.9 | 3/0/0 | None | Lava | 4 | 85 | 0 | 0 | 33 / 30 / 2 |
 | 3 | Glacius | QN-04f | Frozen ❄️ | 15.3 | 1.3 | 3/1/1 | Turbines, laser | Water | 6 | 130 | 100 | 6 | 35 / 32 / 2 |
 | 4 | Aridus | VX-27c | Desert 🏜️ | 21.0 | 1.0 | 3/0/0 | None | None | 9 | 90 | 0 | 0 | 38 / 36 / 3 |
-| 5 | Caldera | ZT-61k | Volcanic 🌋 | 27.4 | 1.1 | 3/0/0 | None | Lava | 5 | 95 | 0 | 0 | 40 / 40 / 3 |
-| 6 | Maris | NR-15h | Oceanic 🌊 | 33.8 | 0.8 | 2/2/0 | Turbines | Water | 4 | 90 | 150 | 0 | 42 / 42 / 4 |
-| 7 | Cavus | KY-33e | Barren 🌑 | 41.2 | 1.2 | 3/0/1 | Laser | None | 0 | 115 | 0 | 6 | 44 / 45 / 4 |
-| 8 | Toxina | PL-70g | Toxic ☣️ | 48.6 | 1.0 | 3/1/0 | Turbines | Acid | 5 | 100 | 100 | 0 | 46 / 48 / 5 |
-| 9 | Crystalis | SD-09j | Crystalline 💎 | 55.1 | 1.3 | 2/1/1 | Turbines, laser | Water | 6 | 120 | 100 | 6 | 48 / 50 / 5 |
-| 10 | Procella | TV-42c | Storm 🌩️ | 63.7 | 1.5 | 4/0/0 | None | None | 14 | 130 | 0 | 0 | 50 / 52 / 6 |
-| 11 | Ferrox | MB-56b | Metallic ⚙️ | 72.3 | 1.3 | 2/2/1 | Turbines, laser | Water | 6 | 130 | 130 | 6 | 52 / 55 / 7 |
+| 5 | Caldera | ZT-61k | Volcanic 🌋 | 27.4 | 1.1 | 3/0/0 | None | Lava | 5 | 85 | 0 | 0 | 40 / 40 / 3 |
+| 6 | Maris | NR-15h | Oceanic 🌊 | 33.8 | 0.8 | 2/2/0 | Turbines | Water | 4 | 80 | 150 | 0 | 42 / 42 / 4 |
+| 7 | Cavus | KY-33e | Barren 🌑 | 41.2 | 1.2 | 3/0/1 | Laser | None | 0 | 105 | 0 | 6 | 44 / 45 / 4 |
+| 8 | Toxina | PL-70g | Toxic ☣️ | 48.6 | 1.0 | 3/1/0 | Turbines | Acid | 5 | 90 | 100 | 0 | 46 / 48 / 5 |
+| 9 | Crystalis | SD-09j | Crystalline 💎 | 55.1 | 1.3 | 2/1/1 | Turbines, laser | Water | 6 | 135 | 100 | 6 | 48 / 50 / 5 |
+| 10 | Procella | TV-42c | Storm 🌩️ | 63.7 | 1.5 | 4/0/0 | None | None | 14 | 120 | 0 | 0 | 50 / 52 / 6 |
+| 11 | Ferrox | MB-56b | Metallic ⚙️ | 72.3 | 1.3 | 2/2/1 | Turbines, laser | Water | 6 | 100 | 130 | 6 | 52 / 55 / 7 |
 | 12 | Terminus | WQ-19m | Frozen ❄️ | 88.9 | 1.6 | 2/2/2 | Turbines, laser | Water | 9 | 165 | 140 | 9 | 55 / 60 / 8 |
 
-Fuel first-pass formula: `1.2 * (20 + 25g + n(5 + 5g))`, rounded to 5, with `g` the gravity and `n` the number of minerals. It reproduces the POC's measured use. Verdania is a deliberate exception: the formula gives 55, and it gets 60 as the tutorial planet. On a planet whose tools are unlocked but not listed, the mission gets `UNLOCKED_BATTERY` = 60 and `UNLOCKED_LASER` = 6 s.
+Fuel started from the formula `1.2 * (20 + 25g + n(5 + 5g))`, rounded to 5, with `g` the gravity and `n` the number of minerals, and was then set from the pilot's measured use. On a planet whose tools are unlocked but not listed, the mission gets `UNLOCKED_BATTERY` = 60 and `UNLOCKED_LASER` = 6 s.
 
 `massEarths`, `sky` (`skyColorTop` and `skyColorBottom`) and lore come from the 2D game's level files and i18n (section 16).
 
@@ -551,6 +551,27 @@ Each must hold for all 12 levels, in CI:
 - Every required mineral is reachable with the level's own tools.
 - Every item whose `requires` is empty is reachable with no modules.
 - Laser charge is at least 2 times the digging time for all buried minerals of the level.
+- Every item with a `requires` is reachable once its tools are unlocked.
+- `parTime` is at or above the pilot's time, and at most 1.5 times it. It is set to about 1.3 times.
+
+**Results of the Stage 5 calibration** (reference pilot, no modules, 20 orbit seeds):
+
+| # | Level | Fuel | Fuel left | Pilot time | Par | Fuel used with all items |
+|---|---|---|---|---|---|---|
+| 1 | Verdania | 60 | 42% | 106 s | 140 s | 48 |
+| 2 | Ferrum | 85 | 32% | 117 s | 150 s | 64 |
+| 3 | Glacius | 130 | 35% | 132 s | 175 s | 96 |
+| 4 | Aridus | 90 | 32% | 121 s | 155 s | 78 |
+| 5 | Caldera | 85 | 32% | 114 s | 150 s | 71 |
+| 6 | Maris | 80 | 27% | 135 s | 175 s | 61 |
+| 7 | Cavus | 105 | 29% | 136 s | 180 s | 87 |
+| 8 | Toxina | 90 | 27% | 139 s | 180 s | 80 |
+| 9 | Crystalis | 135 | 32% | 146 s | 190 s | 122 |
+| 10 | Procella | 120 | 22% | 141 s | 185 s | 102 |
+| 11 | Ferrox | 100 | 24% | 151 s | 195 s | 85 |
+| 12 | Terminus | 165 | 17% | 186 s | 240 s | 137 |
+
+The planet part of a mission does not depend on the orbit seed, so all 20 seeds give the same fuel and time. The fuel left falls from about 40% to 17% across the campaign, and every level leaves room for its optional items. In orbit, a pilot that does nothing dies on most runs from level 4 on, and a simple dodging pilot survives all 12 levels with at most 1 hit, so the orbit values stay as they were. The pilot uses little battery because it sinks instead of swimming, so battery values wait for human playtests.
 
 Calibration note from the POC: raising the escape altitude from 250 m to 700 m made Icy (gravity 1.8) unwinnable until the burn rate was lowered. Any change to gravity, escape altitude or burn rate must re-run this suite.
 
@@ -2351,6 +2372,7 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 | D-20 | `ui` is purely presentational, and containers in `app/screens` connect it (section 3.7) | Makes components testable alone and keeps the layer rules strict. |
 | D-21 | `@ui` scenarios run on a development build, except SET-05 | Production builds have no debug API, by section 10.4, and the scenarios need one to set up a mission. |
 | D-22 | The level selector's top bar also has the language switch, besides Settings | The language is the first thing a new player may need, before any menu. |
+| D-23 | Fuel, par times and the extra rules of section 6.4 come from the reference pilot, and human playtests may still change them | The pilot gives a repeatable measure, but it is not a person. The human playtest of Stage 5 is still pending. |
 
 ### Open decisions, with the default used in this spec
 

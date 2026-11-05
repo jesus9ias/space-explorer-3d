@@ -19,20 +19,29 @@ export type LevelDefinition = Omit<LevelConfig, 'landingDir' | 'minerals' | 'ite
 
 const DEFAULT_SITE_RANGE: [number, number] = [40, 110];
 
-/** A first value, calibrated in Stage 5 (spec 6.4). */
-const parTimeFor = (orbitSeconds: number, minerals: number) =>
-  orbitSeconds + 40 + minerals * 20 + 20;
+/** About 1.3 times the reference pilot's time, rounded (spec 6.4). */
+const PAR_TIMES: Record<string, number> = {
+  verdania: 140,
+  ferrum: 150,
+  glacius: 175,
+  aridus: 155,
+  caldera: 150,
+  maris: 175,
+  cavus: 180,
+  toxina: 180,
+  crystalis: 190,
+  procella: 185,
+  ferrox: 195,
+  terminus: 240,
+};
 
 type Row = Omit<LevelDefinition, 'siteRange' | 'parTime' | 'massEarths'> & { massEarths: number };
 
-const row = (level: Row): LevelDefinition => {
-  const minerals = level.counts.surface + level.counts.underwater + level.counts.buried;
-  return {
-    ...level,
-    siteRange: DEFAULT_SITE_RANGE,
-    parTime: parTimeFor(level.orbit.duration, minerals),
-  };
-};
+const row = (level: Row): LevelDefinition => ({
+  ...level,
+  siteRange: DEFAULT_SITE_RANGE,
+  parTime: PAR_TIMES[level.slug] ?? 0,
+});
 
 /** Identity and physics come from the 2D game, the rest from the table in spec 6.2. */
 export const LEVEL_DEFINITIONS: LevelDefinition[] = [
@@ -178,7 +187,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     palette: ['#ff3b12', '#ffb020', '#4a3028', '#6e3a24', '#2e1a16', '#c9b28a'],
     atmosphere: '#ffa040',
     sky: { top: '#2a0a08', bottom: '#6e160c' },
-    fuel: 95,
+    fuel: 85,
     battery: 0,
     laser: 0,
     tools: [],
@@ -208,7 +217,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     palette: ['#063a5e', '#1fb0b8', '#f0e2b0', '#5fae7a', '#6a7a6a', '#e8f0e0'],
     atmosphere: '#66ddee',
     sky: { top: '#06283d', bottom: '#1f6f8b' },
-    fuel: 90,
+    fuel: 80,
     battery: 150,
     laser: 0,
     tools: ['turbines'],
@@ -240,7 +249,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     palette: ['#2a2a30', '#3a3a42', '#5a5a62', '#74747a', '#8e8e94', '#b8b8bc'],
     atmosphere: '#8888aa',
     sky: { top: '#0a0a12', bottom: '#2a2a3a' },
-    fuel: 115,
+    fuel: 105,
     battery: 0,
     laser: 6,
     tools: ['laser'],
@@ -270,7 +279,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     palette: ['#3a5a10', '#a8d420', '#b0a860', '#6e7a30', '#4a4a2a', '#c8c890'],
     atmosphere: '#b8e040',
     sky: { top: '#16210a', bottom: '#4a6e1f' },
-    fuel: 100,
+    fuel: 90,
     battery: 100,
     laser: 0,
     tools: ['turbines'],
@@ -300,7 +309,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     palette: ['#2a0a5a', '#a040d0', '#d8b8f0', '#7a4ab0', '#c070e0', '#f4e0ff'],
     atmosphere: '#cc88ff',
     sky: { top: '#14082a', bottom: '#5a2a8b' },
-    fuel: 120,
+    fuel: 135,
     battery: 100,
     laser: 6,
     tools: ['turbines', 'laser'],
@@ -330,7 +339,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     palette: ['#2a3040', '#3a4458', '#6a7488', '#5a6478', '#454e60', '#a8b0c0'],
     atmosphere: '#8899cc',
     sky: { top: '#14181f', bottom: '#3a4250' },
-    fuel: 130,
+    fuel: 120,
     battery: 0,
     laser: 0,
     tools: [],
@@ -360,7 +369,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     palette: ['#3a4048', '#8a98a8', '#6a5a48', '#5a4a3a', '#3e3a36', '#c8a860'],
     atmosphere: '#c8a878',
     sky: { top: '#1a1410', bottom: '#4a3a2a' },
-    fuel: 130,
+    fuel: 100,
     battery: 130,
     laser: 6,
     tools: ['turbines', 'laser'],

@@ -1,13 +1,16 @@
-import type { LevelConfig } from '../src/content/types';
+import type { LevelConfig, ToolId } from '../src/content/types';
 import { CONSTANTS, type GameConstants } from '../src/core/constants';
 import { isInWater } from '../src/core/flight/flight';
 import { createMission, step } from '../src/core/mission/mission';
-import type { InputFrame, MineralState, MissionState } from '../src/core/mission/types';
+import type { InputFrame, ItemState, MineralState, MissionState } from '../src/core/mission/types';
 import { groundY } from '../src/core/terrain/terrain';
 import { applyLoadout } from '../src/meta/loadout';
 
 const DT = 1 / 60;
 const MAX_STEPS = 60 * 60 * 20;
+const STEER_DEADBAND = 1;
+const FINE_STEER_DISTANCE = 5;
+const FINE_STEER_DEADBAND = 0.25;
 
 const IDLE: InputFrame = {
   moveX: 0,
@@ -22,6 +25,9 @@ const IDLE: InputFrame = {
 export interface PilotOptions {
   orbitSeed: number;
   constants?: GameConstants;
+  /** Which optional items to go for. By default, none. */
+  items?: 'none' | 'free' | 'all';
+  unlockedTools?: ToolId[];
 }
 
 export interface PilotResult {
@@ -29,6 +35,7 @@ export interface PilotResult {
   log: string[];
   seconds: number;
   fuelLeftPercent: number;
+  lowestBatteryPercent: number;
 }
 
 function altitude(state: MissionState): number {
@@ -46,19 +53,22 @@ function steer(state: MissionState, dx: number, dz: number): Pick<InputFrame, 'm
   const speed = Math.min(distance * 0.8, 12);
   const errorX = (dx / distance) * speed - vx;
   const errorZ = (dz / distance) * speed - vz;
+  // Finer close to the site: with no wind to help, it would never settle on the last metre.
+  const deadband = distance < FINE_STEER_DISTANCE ? FINE_STEER_DEADBAND : STEER_DEADBAND;
   return {
-    moveX: errorX > 1 ? 1 : errorX < -1 ? -1 : 0,
-    moveY: errorZ > 1 ? -1 : errorZ < -1 ? 1 : 0,
+    moveX: errorX > deadband ? 1 : errorX < -deadband ? -1 : 0,
+    moveY: errorZ > deadband ? -1 : errorZ < -deadband ? 1 : 0,
   };
 }
 
-function fly(state: MissionState, target: MineralState): InputFrame {
+function fly(state: MissionState, target: MineralState | ItemState): InputFrame {
   const c = state.constants;
   const { lander } = state;
   const dx = target.x - lander.x;
   const dz = target.z - lander.z;
   const distance = Math.hypot(dx, dz);
-  const radarPressed = target.type === 'buried' && !target.detected && distance < 45;
+  const radarPressed =
+    'detected' in target && target.type === 'buried' && !target.detected && distance < 45;
 
   if (lander.parked) {
     const onSite = target.type === 'buried' && distance < 1.5 && !target.exposed;
@@ -75,19 +85,27 @@ function fly(state: MissionState, target: MineralState): InputFrame {
   return { ...IDLE, ...steer(state, dx, dz), thrust, radarPressed };
 }
 
-function decide(state: MissionState): InputFrame {
+/** Nearest to the landing point first, as a fixed route. */
+function nextTarget(
+  state: MissionState,
+  wantsItem: (item: ItemState) => boolean,
+): MineralState | ItemState | undefined {
+  return [...state.minerals, ...state.items.filter(wantsItem)]
+    .filter((site) => !site.collected)
+    .sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))[0];
+}
+
+function decide(state: MissionState, wantsItem: (item: ItemState) => boolean): InputFrame {
   switch (state.phase) {
     case 'DESCENT':
       return brake(state);
-    case 'SURFACE': {
-      const target = state.minerals
-        .filter((mineral) => !mineral.collected)
-        .sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))[0];
-      return target ? fly(state, target) : IDLE;
-    }
-    case 'ESCAPE':
+    case 'SURFACE':
+    case 'ESCAPE': {
+      const target = nextTarget(state, wantsItem);
+      if (target) return fly(state, target);
       // Full thrust all the way, deliberately not optimal (spec 6.4).
       return { ...IDLE, thrust: true, thrustPressed: state.lander.parked };
+    }
     default:
       return IDLE;
   }
@@ -96,17 +114,22 @@ function decide(state: MissionState): InputFrame {
 /** Plays a whole mission with no modules, through step() alone, with god mode in orbit. */
 export function playMission(level: LevelConfig, options: PilotOptions): PilotResult {
   const constants = options.constants ?? CONSTANTS;
-  let state = createMission(applyLoadout(level, [], [], constants), {
+  const wanted = options.items ?? 'none';
+  const wantsItem = (item: ItemState) =>
+    wanted === 'all' || (wanted === 'free' && item.requires.length === 0);
+  let state = createMission(applyLoadout(level, [], options.unlockedTools ?? [], constants), {
     orbitSeed: options.orbitSeed,
     collectedItems: [],
     orbitGod: true,
     constants,
   });
   const log: string[] = [];
+  let lowestBattery = state.battery;
 
   for (let i = 0; i < MAX_STEPS; i++) {
-    const result = step(state, decide(state), DT);
+    const result = step(state, decide(state, wantsItem), DT);
     state = result.state;
+    lowestBattery = Math.min(lowestBattery, state.battery);
     for (const event of result.events) {
       if (event.type === 'PhaseChanged' || event.type === 'MineralCollected') {
         const label = event.type === 'PhaseChanged' ? event.to : `${event.siteType} mineral`;
@@ -121,5 +144,7 @@ export function playMission(level: LevelConfig, options: PilotOptions): PilotRes
     log,
     seconds: state.time,
     fuelLeftPercent: (state.fuel / state.params.fuel) * 100,
+    lowestBatteryPercent:
+      state.params.battery > 0 ? (lowestBattery / state.params.battery) * 100 : 100,
   };
 }

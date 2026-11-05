@@ -89,6 +89,7 @@ export interface DossierView {
 
 export interface BriefingView {
   levelId: number;
+  slug?: string;
   name: string;
   minerals: Record<SiteType, number>;
   fuel: number;

@@ -330,6 +330,11 @@ body {
   margin: 0 0 16px;
 }
 
+.briefing__tip {
+  color: var(--color-muted);
+  font-style: italic;
+}
+
 .briefing h2 {
   margin: 16px 0 4px;
   font-size: 1.1rem;

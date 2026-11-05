@@ -378,5 +378,19 @@
   "hint": {
     "item": "Aún queda algo por encontrar",
     "new-tool": "Una herramienta nueva puede alcanzar algo aquí"
+  },
+  "briefingTip": {
+    "verdania": "Gravedad baja y viento suave. Frena con tiempo y no entres al agua: aún no tienes turbinas.",
+    "ferrum": "La lava destruye el módulo al contacto. Aterriza solo en roca firme y nunca te quedes corto en un salto.",
+    "glacius": "Tu primer mundo con todas las herramientas: busca lo enterrado con el radar, cava con el láser y bucea con las turbinas.",
+    "aridus": "Un viento fuerte empuja el módulo de costado durante todo el descenso. Corrige pronto y guarda combustible para ello.",
+    "caldera": "El terreno áspero junto a la lava deja poco margen de error. Apunta cada aterrizaje antes de comprometerte.",
+    "maris": "La mitad de los minerales está en el lecho marino. Vigila la batería y recárgala al aire libre.",
+    "cavus": "Aquí no hay viento, pero hay algo enterrado. Usa el radar antes de gastar el láser.",
+    "toxina": "El ácido consume la batería el doble de rápido. Planea la inmersión y sal antes de que se agote.",
+    "crystalis": "Gravedad alta y los tres tipos de sitio. Planea tu ruta antes del primer salto.",
+    "procella": "El viento más fuerte de la campaña, con gravedad alta. Da saltos cortos y aterriza con tiempo.",
+    "ferrox": "Dos inmersiones y una excavación con el combustible justo. Empieza por los minerales más cercanos.",
+    "terminus": "Todo a la vez, con la gravedad más dura. Vigila la marca del combustible: es lo que necesita el ascenso."
   }
 }

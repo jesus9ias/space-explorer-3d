@@ -116,6 +116,7 @@ export function RootScreen({
         <BriefingScreen
           view={{
             ...briefingView(level, save.tools, CONSTANTS),
+            slug: level.slug,
             ...resourcesWithLoadout(level, equipped, save.tools, CONSTANTS),
           }}
           loadout={loadoutView(save, level, equipped)}

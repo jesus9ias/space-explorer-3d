@@ -63,6 +63,7 @@ export function BriefingScreen({
     <main className="briefing">
       <p className="dialog__eyebrow">{t('briefing.eyebrow')}</p>
       <h1>{view.name}</h1>
+      {view.slug && <p className="briefing__tip">{t(`briefingTip.${view.slug}`)}</p>}
       <section>
         <h2>{t('briefing.minerals')}</h2>
         {SITE_TYPES.filter((type) => view.minerals[type] > 0).map((type) => (

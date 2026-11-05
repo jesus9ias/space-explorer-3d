@@ -532,6 +532,8 @@ Identity and physics come from the 2D game. Mineral counts are required minerals
 
 Fuel started from the formula `1.2 * (20 + 25g + n(5 + 5g))`, rounded to 5, with `g` the gravity and `n` the number of minerals, and was then set from the pilot's measured use. On a planet whose tools are unlocked but not listed, the mission gets `UNLOCKED_BATTERY` = 60 and `UNLOCKED_LASER` = 6 s.
 
+The emoji in the World column are data only. They stay in `WORLD_ICONS` and in the views, and the screens draw a planet orb from `worldType` instead (section 11.1, D-40).
+
 `massEarths`, `sky` (`skyColorTop` and `skyColorBottom`) and lore come from the 2D game's level files and i18n (section 16).
 
 `radius`, `amp`, `freq`, `seaLevel`, `seed`, `palette` and `atmosphere` are first proposed in Stage 3, within the POC's ranges (radius 800 to 1200, amp 35 to 60, freq 1.0 to 2.5, seaLevel -0.25 to 0.12), and checked visually by the owner. `parTime` is set in Stage 5.
@@ -588,12 +590,14 @@ Calibration note from the POC: raising the escape altitude from 250 m to 700 m m
 
 ### 7.2 Level selector
 
-Each card shows icon, designation, name, distance, gravity, stars, best score and best time, or a lock when locked. It also has:
+Each card shows a planet orb, designation, name, distance, gravity, stars, best score and best time, or a lock when locked. A card is in one of three states: completed, current (the first unlocked planet with no completion, highlighted), or locked (dashed, with a lock). When the whole campaign is complete, no card is current. It also has:
 
 - **Play** (only when unlocked), which opens the briefing.
-- **Info** (always, even when locked), which opens the dossier: icon, code, name, distance, mass, gravity, lore. Unlocked levels also show minerals found, items found as `n / total`, and best results.
+- **Info** (always, even when locked), which opens the dossier: orb, code, name, distance, mass, gravity, lore. Unlocked levels also show minerals found, items found as `n / total`, and best results.
 
 The numeric `id` is never displayed. A card shows a marker when the level still holds an unclaimed item, or a "new tool can reach something here" hint once a required tool has been unlocked. It does not reveal which item.
+
+Above the cards, a campaign summary shows planets completed and stars earned, for example "5 of 12 planets completed · 11 of 36 stars". Beside it, a route strip names the 12 planets in order, with those completed, the current one and the rest. The route is an `ol` with an `aria-label`, its current step has `aria-current="step"`, it shows names and never numbers, and it is replaced by a progress bar below 900 px. "Replay intro" sits at the end of the page. The look is in section 11.1.
 
 ### 7.3 Modules
 
@@ -656,7 +660,7 @@ The commit is one atomic write, so a save is never left half-applied.
 Available from the level selector, with two tabs:
 
 - **Minerals.** One entry per kind (section 7.10), with its 3D model, name, lore line, planet and total recovered. Unknown minerals show as silhouettes. Minerals have no use beyond being required to complete a level, and the count is only a record (D-06).
-- **Modules.** Every module, as a silhouette until found, with its effect, the planet where it was found and its equipped state.
+- **Modules.** Every module, as a silhouette until found, with its family's icon (a generic chip while unknown), its effect, the planet where it was found and its equipped state.
 
 ### 7.6 Briefing and loadout
 
@@ -712,26 +716,28 @@ Evaluated by a pure function on game events and saved state. Evaluated at commit
 
 How the conditions read: a collision on `dodger` includes one that a shield absorbed. A hop on `hopper` is any lift-off from the ground. "Only one place" on `one_shot` means the mission has one crater when the mineral is exposed, so digging on after that does not lose it, and neither does digging twice close enough for the craters to merge. `no_modules` reads the loadout saved on Launch.
 
-| ID | Name | Condition |
-|---|---|---|
-| `first_steps` | First Steps | Complete level 1 |
-| `feather` | Feather Touch | Land with impact under 2 m/s |
-| `no_scratch` | Not a Scratch | Complete a level with no HP lost |
-| `three_stars` | Top of the Class | Get 3 stars on any level |
-| `all_stars` | Star Chart | Get 3 stars on all 12 levels |
-| `fumes` | Running on Fumes | Complete a level with under 3% fuel |
-| `prospector_a` | Prospector | Expose a buried mineral |
-| `one_shot` | One Shot | Expose a buried mineral having dug in only one place in that mission |
-| `diver` | Deep Diver | Collect an underwater mineral |
-| `dodger` | Dodger | Finish orbit with no collision on level 6 or later |
-| `boost` | Pedal Down | Finish orbit holding boost for at least 80% of it |
-| `collector` | Collector | Own 6 modules |
-| `full_bay` | Full Bay | Own all 12 modules |
-| `returning` | Worth the Trip | Commit an item on a level already completed before |
-| `no_modules` | Bare Bones | Complete level 6 or later with an empty loadout |
-| `hopper` | Frog (hidden) | Make 20 hops in one mission and complete it |
-| `boom` | Rapid Disassembly (hidden) | Explode 10 times. Counted across failed runs. |
-| `last_world` | Before It's Too Late | Complete level 12 |
+Each achievement has a tier, shown on its shield (section 11.1). Tiers are decoration: they change no rule and no score.
+
+| ID | Name | Tier | Condition |
+|---|---|---|---|
+| `first_steps` | First Steps | Bronze | Complete level 1 |
+| `feather` | Feather Touch | Silver | Land with impact under 2 m/s |
+| `no_scratch` | Not a Scratch | Silver | Complete a level with no HP lost |
+| `three_stars` | Top of the Class | Silver | Get 3 stars on any level |
+| `all_stars` | Star Chart | Gold | Get 3 stars on all 12 levels |
+| `fumes` | Running on Fumes | Silver | Complete a level with under 3% fuel |
+| `prospector_a` | Prospector | Bronze | Expose a buried mineral |
+| `one_shot` | One Shot | Silver | Expose a buried mineral having dug in only one place in that mission |
+| `diver` | Deep Diver | Bronze | Collect an underwater mineral |
+| `dodger` | Dodger | Silver | Finish orbit with no collision on level 6 or later |
+| `boost` | Pedal Down | Bronze | Finish orbit holding boost for at least 80% of it |
+| `collector` | Collector | Silver | Own 6 modules |
+| `full_bay` | Full Bay | Gold | Own all 12 modules |
+| `returning` | Worth the Trip | Bronze | Commit an item on a level already completed before |
+| `no_modules` | Bare Bones | Gold | Complete level 6 or later with an empty loadout |
+| `hopper` | Frog (hidden) | Bronze | Make 20 hops in one mission and complete it |
+| `boom` | Rapid Disassembly (hidden) | Bronze | Explode 10 times. Counted across failed runs. |
+| `last_world` | Before It's Too Late | Gold | Complete level 12 |
 
 ### 7.10 Mineral catalog
 
@@ -973,7 +979,7 @@ One `localStorage` key, `se3d_save`, validated with zod and versioned:
 ### 10.3 Accessibility
 
 - Every menu is fully usable by keyboard, with visible focus.
-- Text contrast meets WCAG AA.
+- Text contrast meets WCAG AA (4.5:1). Controls and other meaningful graphics meet 3:1. The pairs are in section 11.1, and tests read them from the stylesheet.
 - Respect `prefers-reduced-motion`. Add a reduced-flash setting for explosions and damage.
 - HUD information is never conveyed by color alone.
 - Modals trap focus and close with `Esc` (D-30). On the result screen `Esc` goes back to the missions, and in the intro it skips. Closing a modal returns focus to what opened it.
@@ -1018,6 +1024,79 @@ The escape reserve mark comes from a small simulation of a full-thrust climb fro
 - **Complete:** score breakdown, stars, new records, items and minerals committed, achievements earned, tools unlocked. Buttons: Next planet (or Back to missions on the last), Replay.
 - **Failed:** cause in words, what was lost from cargo, a contextual tip. Buttons: Restart, Back to missions.
 - **Aborted (early escape):** counts of minerals collected and required, a note that cargo was lost. Same buttons.
+
+The primary button gets the focus: Next planet, or Back to missions on the last planet. On a failed or aborted mission it is Restart.
+
+### 11.1 Menu look
+
+This covers the level selector, briefing, dossier, settings, storage, leaderboard, achievements, pause, controls help, the result screens and the achievement toast. The mission HUD, touch controls, 3D view, screen effects (`.tint`, `.damage-flash`, `.entry-fade`) and intro scenes keep their look. The title screen, `Notices`, `NoWebGLMessage`, the closing story and the intro overlay only take the new tokens and fonts. The HUD and touch controls stay in `system-ui`.
+
+**Tokens.** They live in `ui/styles.css`, in the `:root` block for light and in the `.night, :root[data-theme='dark']` block for dark. Colors are written as lowercase hex, because the contrast tests read them that way.
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--color-bg` | `#f3f4fa` | `#080a16` | Page |
+| `--color-surface` | `#ffffff` | `#0f1327` | Cards, dialogs |
+| `--color-surface-2` | `#eceef8` | `#151a33` | Inputs, tiles, cards inside dialogs |
+| `--color-surface-3` | `#dfe3f4` | `#1d2345` | Bars, switch track, toast |
+| `--color-line` | `rgb(20 22 43 / 12%)` | `rgb(159 176 255 / 16%)` | Decorative dividers only |
+| `--color-border` | `#6a6f8f` | `#7078a8` | Controls, at least 3:1 |
+| `--color-text` | `#14162b` | `#eef0ff` | |
+| `--color-muted` | `#4a4f6e` | `#aeb4d6` | |
+| `--color-accent` | `#2f3fb5` | `#9fb0ff` | |
+| `--color-accent-text` | `#ffffff` | `#0b0d1c` | |
+| `--color-accent-soft` | `rgb(47 63 181 / 9%)` | `rgb(159 176 255 / 13%)` | Hover, selected, hint background |
+| `--color-star-fill` | `#f5b93a` | `#ffc857` | |
+| `--color-star-stroke` | `#8f6100` | `#ffc857` | The light fill alone is too faint, so its outline carries the 3:1 |
+| `--color-success` | `#0a7361` | `#5ee0c1` | |
+| `--color-danger` | `#b3261e` | `#ff9a9a` | |
+| `--color-scrim` | `rgb(20 22 43 / 52%)` | `rgb(4 5 12 / 74%)` | Behind menu dialogs |
+| `--shadow-dialog` | `0 24px 60px rgb(20 22 43 / 22%)` | `0 24px 60px rgb(0 0 0 / 55%)` | Menus only |
+| `--color-locked-1/2/3` | `#d5d9ea` `#a9afcb` `#6f7595` | `#5b6190` `#2c3157` `#12152b` | Locked planet orb |
+
+Shapes: radius 12 for controls, 14 to 20 for cards and tiles, 28 for dialogs. Spacing: 4, 8, 12, 16, 24, 32, 48. Touch targets are at least 44 px. These are visual values, so they stay in CSS and not in `core/constants.ts`.
+
+**Fonts (D-38).** Space Grotesk for headings, Inter for body text at 15/22, JetBrains Mono for designations and telemetry. They are self-hosted woff2 files in `ui/fonts/`, Latin subset, with `font-display: swap`. Vite hashes them, so D-34 caches them as immutable. `public/fonts/CREDITS.md` holds their source and the OFL text. No label may truncate its Spanish text.
+
+**In-game overlays (D-39).** Pause, result and controls help always use the dark tokens, through a `.night` class. They use flat scrims, with no `backdrop-filter` and no large shadow, because they lie over the mission canvas (section 10.1). So does the toast's shield. Menus with no canvas behind them may use shadows.
+
+**One DOM for all sizes.** No screen renders separate trees for desktop and mobile. CSS restyles the same elements, at two breakpoints:
+
+- **Compact, `max-width: 600px`.** The toolbar becomes a bar fixed at the bottom, 56 px plus `env(safe-area-inset-bottom)`, with Missions, Storage, Leaderboard, Achievements and Settings. Missions is a non-interactive marker with `aria-current="page"`, hidden on larger screens. The language switch stays at the top. Menu dialogs become bottom sheets, with top corners of 28 px, a maximum height of 94 dvh, internal scroll with `overscroll-behavior: contain`, and their single Close button sticky at the bottom. The briefing stays a page, in one column, with Launch sticky at the bottom.
+- **Landscape game, `(max-height: 500px) and (orientation: landscape)`.** Pause shows its buttons in a 2 by 2 grid. Result and failed use two columns.
+
+`100dvh` is used, never `100vh`. The page does not scroll behind an open dialog, through `body:has([aria-modal='true'])` in CSS, because `ui` may not touch the document (section 3.7).
+
+**Components, all presentational.**
+
+- `PlanetOrb`: an SVG planet from `worldType` (optional, with a neutral fallback) and a size of 52, 84, 96 or 120. `locked` uses the locked tokens and draws a lock. Worlds of the same type look the same.
+- `AchievementShield`: an `id`, a state and a size. Its tier comes from `content/achievements` (D-42). Its gradient ids come from `useId()`, with everything but letters and digits removed.
+- `Stars`: draws SVG stars, with a filled star as fill and stroke, and an empty star as an outline. It keeps `role="img"`, its `aria-label`, and the `★★☆` text visually hidden (D-41). On the result of a complete mission they pop once, 180 ms apart.
+- `Icon`: the stroke icon set, on a 24 px grid. Icons are `aria-hidden` and never add to a button's text.
+
+**Achievement shields.**
+
+| State | When | Look |
+|---|---|---|
+| `earned` | It has a date | Metal rim in the tier's color, dark enamel face in both themes, glyph in the tier's light tone, chevrons |
+| `locked` | Not earned, not concealed | Dashed outline, surface fill, muted glyph, small lock |
+| `hidden` | Concealed | The same as locked, with `?` in place of the glyph |
+
+Bronze has 1 chevron, silver 2 and gold 3, so a tier is never shown by color alone (section 10.3). Each `li` keeps its `aria-label` and the shield is `aria-hidden`. The state also reads as text: the earned date, or "Locked". The screen shows a progress bar and a count per tier. The grid has 6 columns on desktop and 2 on compact, and the earned date never wraps.
+
+The toast shows a 40 px shield, its label and the name, at the top right, or full width less 16 px margins on compact. Its duration, stacking and `pointer-events: none` do not change, and it never takes the focus. The gain row of the result shows a 34 px shield.
+
+**Screens.**
+
+- **Settings:** language and theme apply at once. Sliders show a number beside their label, outside it, so the slider's name stays "Music". The reduced flash switch is a real checkbox. The reset row explains itself, and its confirmation replaces it, with `role="alert"`, "Yes, erase everything" in danger color, and Cancel keeping the focus.
+- **Briefing:** modules use `aria-pressed`, and `disabled` with the look to match. The slot pips are `aria-hidden`, and the `Slots: n / m` text stays. With no modules owned, the existing explanation replaces the grid and the pips.
+- **Storage:** minerals keep their rendered previews and silhouettes. "From" and "Recovered" stay separate lines.
+- **Result:** aborted uses the failed layout. Next planet or Back to missions is the primary button.
+- **Motion:** dialogs fade and rise 8 px in 150 ms, and sheets slide up in 220 ms. All of it, and the stars' pop, is off under `prefers-reduced-motion`. The reduced flash setting is separate.
+
+**Labels and values (D-41).** On level cards and in the briefing, `Best score: 2480` and `Fuel: 80` stay as one line of text in one style. In the result, the leaderboard and the dossier, the label and the value are separate elements, so that the value can be larger or aligned.
+
+**What keeps the tests valid.** There is exactly one Close button per dialog, and no header X. Roles and accessible names do not change. `.level-card[data-locked='true']` keeps an `opacity` that leaves its muted text at AA. New view fields and screen props are optional.
 
 ## 12. Gherkin scenarios
 
@@ -2241,6 +2320,7 @@ Scenarios cover behavior end to end. Unit tests cover the pure functions directl
 | T-ARCH | Build | ESLint import rules. `core` and `meta` build with no DOM types. |
 | T-VM | `app/viewmodels` | Every viewmodel, from state to what the screen shows. |
 | T-UI | `ui` | Each component with React Testing Library: what it shows for its props, and which callback each control calls. |
+| T-LOOK | `ui/styles.css` | Every text and control pair of section 11.1 in both themes, `.night` equal to dark, fonts present and credited, no `100vh`, no `backdrop-filter`. |
 | T-RENDER | `render` pure functions | Camera blend, fog curve, phase blending, color ramp. |
 | T-TEST | `features/support` | Active scenario filter. Every active ID exists in a `.feature` file. |
 
@@ -2364,6 +2444,19 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 
 **Done when:** INP-05 and SET-05 pass, and the audit findings are closed.
 
+### Stage 9.5: Menu redesign
+
+**Goal:** the look of section 11.1. No rule of the game changes (D-37).
+
+- Tokens, fonts and the `.night` scope.
+- `Stars`, `PlanetOrb`, `AchievementShield`, `Icon`.
+- Level selector, with the campaign summary and route.
+- Achievement tiers, screen, toast and result row.
+- Settings, storage, leaderboard, dossier and briefing.
+- Pause, result, controls help, and the landscape rules.
+
+**Done when:** T-LOOK and the new T-UI and T-VM tests pass, `npm run ci` passes, and both themes, both languages and a 390 by 844 viewport have been looked at. The owner's visual approval closes it, before the merge into `main`.
+
 ### Stage 10: Release
 
 **Goal:** public version 1.0. This is the stage where `infra` gets built.
@@ -2414,6 +2507,12 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 | D-28 | The game's music and sound effects are original, generated by `tools/make-audio.ts` and committed as WAV files | No outside license to track, no download, and loops that close without a gap. Each file keeps its name, so a licensed recording can replace it later with an entry in `CREDITS.md`. Nobody has judged by ear how they sound yet. |
 | D-30 | Focus trapping lives in one function in `app`, not in each dialog | `ui` components may only hold local UI state (section 3.7), and there are nine dialogs. They all keep `role="dialog"` and `aria-modal`, which is what the function reads. |
 | D-31 | Touch also gets pause and boost buttons, beyond the list in section 5.7 | A touch player has no `Esc` or `Shift`, so orbit's boost and the pause menu would be out of reach. |
+| D-37 | The menu redesign is Stage 9.5, before the release, with no other stage renumbered | Owner's decision on 2026-11-05. Stage numbers appear in the scenario manifest and in earlier decisions. |
+| D-38 | The three fonts are self-hosted from `ui/fonts/`, not `public/`, about 92 KB in all | Owner's decision on 2026-11-05. The CSP allows only `font-src 'self'`. Hashed files can be cached as immutable (D-34), and fonts do not count toward the JS budget. |
+| D-39 | Pause, result and controls help are always dark | Owner's decision on 2026-11-05. They lie over the mission, as they did before with fixed colors. The `.night` class gives them the dark tokens, instead of those fixed colors. |
+| D-40 | Orbs replace the emoji on screen, and `icon` stays in the views | Owner's decision on 2026-11-05. Tests read `icon`, and removing it would gain nothing. |
+| D-41 | Labels and values are separate only in the result, leaderboard and dossier. On level cards and in the briefing they are one line. `Stars` keeps its text hidden | Owner's decision on 2026-11-05, who approved changing the tests of those three screens. A lone number on a level card would fail the scenario that no numeric id is visible. |
+| D-42 | `ui` reads an achievement's tier and a module's family from `content`, and the score viewmodel only adds the counts per tier | `ui` may import `content` (section 3.3), and it is data, not a calculation. It leaves `ToastView` and the summary as they are. |
 | D-29 | The automatic default of the quality setting only picks Low or Medium, and only on a first load with no save. It does not run under `--mode e2e` | High raises the pixel ratio above 1, which is what broke the 1% lows in section 10.1, so it stays the player's choice. Scenarios need a stable setting. |
 
 ### Open decisions, with the default used in this spec

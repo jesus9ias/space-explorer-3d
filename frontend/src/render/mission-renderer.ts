@@ -18,7 +18,8 @@ import {
   createSkyView,
 } from './views/world-views';
 
-const MAX_PIXEL_RATIO = 2;
+// Frame rate follows the pixel count, so this stays at 1 until Stage 8 adds a quality setting (D-24).
+const MAX_PIXEL_RATIO = 1;
 const FAR_PLANE = 30000;
 const FIELD_OF_VIEW = 60;
 const MAX_LANDER_JUMP = 50;

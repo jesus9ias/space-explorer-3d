@@ -910,14 +910,17 @@ Provide a graphics quality setting (Low, Medium, High) that scales `PLANET_DETAI
 
 Budgets must be measured in a visible window. Hidden or background tabs throttle `requestAnimationFrame` and give meaningless numbers.
 
-**Measured by the owner, 2026-11-05, with `?perf` on a development build.** The readout covers the last 600 frames, and its load time leaves out downloading the mission code. Resolution was not recorded.
+**Measured by the owner, 2026-11-05, with `?perf` on a development build,** at 1920 x 1080 on an NVIDIA GeForce RTX. This is not the target device, which has integrated graphics. The readout covers the last 600 frames, and its load time leaves out downloading the mission code.
 
-| Level | Phase | fps | 1% lows | Worst frame | `step()` | Load | Within budget |
-|---|---|---|---|---|---|---|---|
-| Ferrum | Not recorded | 99 | 47 | 22 ms | 0.039 ms | 431 ms | Yes |
-| Terminus | Descent | 37 | 29 | 35 ms | 0.070 ms | 523 ms | **No: fps and 1% lows** |
+| Level | Phase | Settings | fps | 1% lows | Worst frame | `step()` | Load | Within budget |
+|---|---|---|---|---|---|---|---|---|
+| Ferrum | Not recorded | Before shared lights | 99 | 47 | 22 ms | 0.039 ms | 431 ms | Yes |
+| Terminus | Descent | Before shared lights | 37 | 29 | 35 ms | 0.070 ms | 523 ms | **No** |
+| Terminus | Descent | Shared lights | 88 | 32 | 35 ms | 0.063 ms | 396 ms | **No: 1% lows** |
+| Terminus | Descent | Shared lights, pixel ratio 1 | 138 | 57 | 28 ms | 0.052 ms | 389 ms | Yes |
+| Terminus | Descent | Shared lights, planet detail 40 | 102 | 47 | 21 ms | 0.053 ms | 141 ms | Yes |
 
-The Terminus result is an open problem. The high part of the descent is the most expensive moment, when the planet fills the screen. Crystal lights are now shared as a first step, which has not been measured on a real graphics card. `?dpr=` and `?detail=` in development builds show which part weighs most.
+The high part of the descent is the most expensive moment, when the planet fills the screen, and its cost follows the number of pixels. So the pixel ratio is capped at 1 until the quality setting of Stage 8 lets a player raise it (D-24). Orbit and surface on Terminus, and any integrated graphics card, are still to be measured.
 
 ### 10.2 Persistence
 
@@ -2382,6 +2385,7 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 | D-21 | `@ui` scenarios run on a development build, except SET-05 | Production builds have no debug API, by section 10.4, and the scenarios need one to set up a mission. |
 | D-22 | The level selector's top bar also has the language switch, besides Settings | The language is the first thing a new player may need, before any menu. |
 | D-23 | Fuel, par times and the extra rules of section 6.4 come from the reference pilot, and human playtests may still change them | The pilot gives a repeatable measure, but it is not a person. The human playtest of Stage 5 is still pending. |
+| D-24 | The pixel ratio is capped at 1 until the quality setting of Stage 8 | Frame rate on Terminus followed the pixel count, and this alone brought the 1% lows within budget. High-density screens look softer for now. |
 
 ### Open decisions, with the default used in this spec
 

@@ -1,8 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import type { ResultView } from './view-types';
+import { ScoreSummary } from './ScoreSummary';
+import type { CompleteSummaryView, ResultView } from './view-types';
 
 interface ResultScreenProps {
   view: ResultView;
+  /** What the commit of a completed mission recorded. */
+  summary?: CompleteSummaryView | null | undefined;
   onRestart(): void;
   onExit(): void;
   /** Offered only after a completed mission, when there is a next planet. */
@@ -41,13 +44,17 @@ function Details({ view }: { view: ResultView }) {
   }
 }
 
-export function ResultScreen({ view, onRestart, onExit, onNext }: ResultScreenProps) {
+export function ResultScreen({ view, summary, onRestart, onExit, onNext }: ResultScreenProps) {
   const { t } = useTranslation();
   const showNext = view.kind === 'complete' && onNext !== undefined;
   return (
     <div className="modal" role="dialog" aria-modal="true" aria-labelledby="result-title">
       <h2 id="result-title">{t(`result.${view.kind}`)}</h2>
-      <Details view={view} />
+      {view.kind === 'complete' && summary ? (
+        <ScoreSummary summary={summary} />
+      ) : (
+        <Details view={view} />
+      )}
       <div className="modal-actions">
         {showNext && (
           <button type="button" autoFocus onClick={onNext}>

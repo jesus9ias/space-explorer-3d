@@ -54,7 +54,11 @@ const SECTIONS = {
   topRuns: z.array(
     z.object({
       score: z.number().nonnegative(),
-      levelId: z.number().int().positive(),
+      levelId: z
+        .number()
+        .int()
+        .positive()
+        .refine((id) => levelIds.has(String(id))),
       time: z.number().nonnegative(),
       date: z.string(),
       player: z.string().min(1).max(16),

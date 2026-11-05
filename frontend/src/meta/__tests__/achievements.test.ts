@@ -45,9 +45,13 @@ function earned({
   save?: Save;
   levelId?: number;
   items?: { id: string; moduleId: (typeof MODULES)[number]['id'] }[];
-  completed?: CompletedRun | undefined;
+  /** null is a commit with no run. undefined would take the default above. */
+  completed?: CompletedRun | null;
 } = {}): string[] {
-  const after = commitMission(save, levelId, 'COMPLETE', items, { run: completed, date: 'today' });
+  const after = commitMission(save, levelId, 'COMPLETE', items, {
+    run: completed ?? undefined,
+    date: 'today',
+  });
   return Object.keys(after.achievements);
 }
 
@@ -72,7 +76,7 @@ describe('T-ACH: tracking a run', () => {
   });
 
   it('notes an exposed mineral, and whether one crater was enough', () => {
-    const crater = { x: 0, z: 0, radius: 1, depth: 1 };
+    const crater = { x: 0, z: 0, r: 1, depth: 1 };
     const exposed: GameEvent = { type: 'MineralExposed', id: 'm' };
     const single = track([exposed], { craters: [crater] });
     expect(single).toMatchObject({ mineralExposed: true, oneShot: true });
@@ -81,7 +85,7 @@ describe('T-ACH: tracking a run', () => {
   });
 
   it('keeps one_shot when digging goes on after the exposure', () => {
-    const crater = { x: 0, z: 0, radius: 1, depth: 1 };
+    const crater = { x: 0, z: 0, r: 1, depth: 1 };
     const first = track([{ type: 'MineralExposed', id: 'm' }], { craters: [crater] });
     expect(track([], { craters: [crater, crater] }, first).oneShot).toBe(true);
   });
@@ -258,11 +262,11 @@ describe('T-ACH: every achievement', () => {
   });
 
   it('never grants a condition of the run to a commit with no run', () => {
-    expect(earned({ levelId: 6, completed: undefined })).toEqual([]);
+    expect(earned({ levelId: 6, completed: null })).toEqual([]);
   });
 
   it('still grants what the save alone shows to a commit with no run', () => {
-    expect(earned({ levelId: 1, completed: undefined })).toEqual(['first_steps']);
+    expect(earned({ levelId: 1, completed: null })).toEqual(['first_steps']);
   });
 });
 

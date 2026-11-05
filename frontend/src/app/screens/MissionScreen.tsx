@@ -3,12 +3,14 @@ import { useTranslation } from 'react-i18next';
 import { CONSTANTS } from '../../core/constants';
 import { itemsInCargo } from '../../core/mission/escape';
 import { applyLoadout } from '../../meta/loadout';
+import { runResultOf } from '../../meta/score';
 import { createMissionRenderer } from '../../render/mission-renderer';
 import { ControlsHelp } from '../../ui/ControlsHelp';
 import { MissionHud } from '../../ui/MissionHud';
 import { PauseMenu } from '../../ui/PauseMenu';
 import { ResultScreen } from '../../ui/ResultScreen';
 import { ScreenEffects } from '../../ui/ScreenEffects';
+import type { CompleteSummaryView } from '../../ui/view-types';
 import {
   createDebugProbe,
   installDebugApi,
@@ -51,11 +53,13 @@ function PerfReadout() {
 
 function MissionOverlay({
   session,
+  summary,
   onExit,
   onReplay,
   onNextPlanet,
 }: {
   session: Session;
+  summary: CompleteSummaryView | null | undefined;
   onExit(): void;
   onReplay(): void;
   onNextPlanet?: () => void;
@@ -86,6 +90,7 @@ function MissionOverlay({
       {result && (
         <ResultScreen
           view={result}
+          summary={summary}
           onRestart={result.kind === 'complete' ? onReplay : controller.restart}
           onExit={onExit}
           onNext={onNextPlanet}
@@ -100,7 +105,9 @@ export default function MissionScreen({
   unlockedTools,
   loadout,
   collectedItems,
+  summary,
   onEnded,
+  onExploded,
   onExit,
   onReplay,
   onNextPlanet,
@@ -110,9 +117,11 @@ export default function MissionScreen({
   const [session, setSession] = useState<Session | null>(null);
   const debug = import.meta.env.DEV ? readDebugOptions(window.location.search) : NO_DEBUG;
   const latestOnEnded = useRef(onEnded);
+  const latestOnExploded = useRef(onExploded);
   useEffect(() => {
     latestOnEnded.current = onEnded;
-  }, [onEnded]);
+    latestOnExploded.current = onExploded;
+  }, [onEnded, onExploded]);
 
   useEffect(() => {
     let cleanup = () => undefined as void;
@@ -143,13 +152,22 @@ export default function MissionScreen({
               planetDetail: debug.planetDetail,
             });
       if (renderer) controller.onEvents((events) => renderer.onEvents(events));
+      controller.onEvents((events) => {
+        if (events.some((event) => event.type === 'Exploded')) latestOnExploded.current?.();
+      });
 
       // Reports each ending once, and again after a restart.
       let reported = false;
       const unsubscribeEnding = controller.subscribe(() => {
         const { phase } = controller.state;
         if (phase === 'COMPLETE' || phase === 'FAILED' || phase === 'ABORTED') {
-          if (!reported) latestOnEnded.current(phase, itemsInCargo(controller.state));
+          if (!reported) {
+            const run =
+              phase === 'COMPLETE'
+                ? { result: runResultOf(controller.state), stats: controller.runStats }
+                : undefined;
+            latestOnEnded.current(phase, itemsInCargo(controller.state), run);
+          }
           reported = true;
         } else {
           reported = false;
@@ -208,6 +226,7 @@ export default function MissionScreen({
       {session ? (
         <MissionOverlay
           session={session}
+          summary={summary}
           onExit={onExit}
           onReplay={onReplay}
           onNextPlanet={onNextPlanet}

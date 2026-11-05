@@ -639,3 +639,141 @@ body {
   outline: 3px solid var(--color-accent);
   outline-offset: 2px;
 }
+
+/* Score, leaderboard and achievements */
+.modal {
+  overflow-y: auto;
+  justify-content: safe center;
+}
+
+.score-summary {
+  width: 100%;
+  max-width: 28rem;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.score-summary .stars {
+  font-size: 1.75rem;
+  text-align: center;
+}
+
+.score-rows,
+.score-gains {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.score-rows li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 2px 0;
+}
+
+.score-total {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.score-summary .score-total {
+  padding-top: 6px;
+  border-top: 1px solid #aeb3d6;
+  text-align: right;
+}
+
+.score-records {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.score-records:empty {
+  display: none;
+}
+
+.score-records span {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.score-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.score-table th,
+.score-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.score-table .stars {
+  margin: 0;
+}
+
+.text-input {
+  width: 100%;
+  max-width: 20rem;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.text-input:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.achievement[data-earned='true'] {
+  border-color: var(--color-accent);
+}
+
+.achievement[data-earned='false'] h3 {
+  color: var(--color-muted);
+}
+
+.toasts {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: calc(100vw - 32px);
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+}
+
+.toast__label {
+  font-size: 0.8rem;
+}
+
+/* The accent color is too dark to read over the mission's dark result screen. */
+.modal .stars {
+  color: #ffd54a;
+}

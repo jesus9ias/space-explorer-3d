@@ -1,4 +1,4 @@
-import type { MineralKind, ModuleId, SiteType } from '../content/types';
+import type { MineralKind, ModuleId, SiteType, ToolId } from '../content/types';
 
 /** What the screens show. Viewmodels in app/viewmodels compute these (spec 3.7). */
 
@@ -128,3 +128,40 @@ export type ResultView =
     }
   | { kind: 'failed'; cause: string; mineralsLost: number; itemsLost: number }
   | { kind: 'aborted'; collected: number; required: number; itemsLost: number };
+
+export type ScoreRowKey = 'base' | 'minerals' | 'items' | 'fuel' | 'hp' | 'time';
+
+export interface CompleteSummaryView {
+  rows: { key: ScoreRowKey; value: number; points: number }[];
+  total: number;
+  stars: number;
+  records: { score: boolean; time: boolean; stars: boolean; topRank: number | null };
+  minerals: { kind: MineralKind; amount: number }[];
+  modules: ModuleId[];
+  achievements: string[];
+  tools: ToolId[];
+}
+
+export interface LeaderboardView {
+  levels: { slug: string; planet: string; bestScore: number; bestTime: number; stars: number }[];
+  topRuns: {
+    rank: number;
+    score: number;
+    planet: string;
+    time: number;
+    date: string;
+    player: string;
+  }[];
+  campaignTotal: number;
+}
+
+export interface AchievementsView {
+  earned: number;
+  total: number;
+  items: { id: string; concealed: boolean; date: string | null }[];
+}
+
+export interface ToastView {
+  key: number;
+  id: string;
+}

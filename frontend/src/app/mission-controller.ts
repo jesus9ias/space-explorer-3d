@@ -3,6 +3,7 @@ import type { GameEvent } from '../core/mission/events';
 import { createMission, step as stepMission } from '../core/mission/mission';
 import type { MissionParams } from '../core/mission/params';
 import type { InputFrame, MissionState } from '../core/mission/types';
+import { EMPTY_RUN_STATS, trackRun, type RunStats } from '../meta/achievements';
 import type { PromptView } from '../ui/view-types';
 import type { KeyAction } from './input';
 import { messageForEvent } from './viewmodels/hud';
@@ -25,6 +26,8 @@ export interface MissionController {
   readonly damageCount: number;
   readonly laserHeld: boolean;
   readonly isOver: boolean;
+  /** What this run has done so far, for the achievements. */
+  readonly runStats: RunStats;
   step(frame: InputFrame, seconds: number): void;
   pause(): void;
   resume(): void;
@@ -57,6 +60,7 @@ export function createMissionController(options: MissionControllerOptions): Miss
   let message: (PromptView & { until: number }) | null = null;
   let damageCount = 0;
   let laserHeld = false;
+  let runStats = EMPTY_RUN_STATS;
   const eventListeners: ((events: GameEvent[]) => void)[] = [];
   const subscribers = new Set<() => void>();
   const notify = () => subscribers.forEach((subscriber) => subscriber());
@@ -87,6 +91,9 @@ export function createMissionController(options: MissionControllerOptions): Miss
     get isOver() {
       return isFinished(state);
     },
+    get runStats() {
+      return runStats;
+    },
     step(frame, seconds) {
       if (paused) return;
       const phaseBefore = state.phase;
@@ -94,6 +101,7 @@ export function createMissionController(options: MissionControllerOptions): Miss
       previous = state;
       state = result.state;
       laserHeld = frame.laser;
+      runStats = trackRun(runStats, state, result.events, seconds);
       for (const event of result.events) {
         if (event.type === 'Damaged') damageCount++;
         const timed = messageForEvent(event);
@@ -124,6 +132,7 @@ export function createMissionController(options: MissionControllerOptions): Miss
       helpOpen = false;
       message = null;
       laserHeld = false;
+      runStats = EMPTY_RUN_STATS;
       notify();
     },
     closeHelp() {

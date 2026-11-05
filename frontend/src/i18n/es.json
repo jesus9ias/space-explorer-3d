@@ -207,7 +207,9 @@
     "bestScore": "Mejor puntuación: {{value}}",
     "bestTime": "Mejor tiempo: {{value}} s",
     "stars": "{{count}} de 3 estrellas",
-    "storage": "Almacén"
+    "storage": "Almacén",
+    "leaderboard": "Clasificación",
+    "achievements": "Logros"
   },
   "dossier": {
     "eyebrow": "Expediente del planeta",
@@ -242,11 +244,102 @@
     "theme": "Tema",
     "light": "Claro",
     "dark": "Oscuro",
+    "playerName": "Nombre del jugador",
     "reset": "Borrar progreso",
     "resetConfirm": "Esto borra todo tu progreso y no se puede deshacer. ¿Seguro?",
     "resetYes": "Sí, borrar todo",
     "resetNo": "Cancelar",
     "close": "Cerrar"
+  },
+  "score": {
+    "title": "Puntuación",
+    "base": "Misión completada",
+    "minerals": "Minerales ({{value}})",
+    "items": "Módulos en la carga ({{value}})",
+    "fuel": "Combustible restante ({{value}}%)",
+    "hp": "PV restantes ({{value}})",
+    "time": "Bajo el tiempo par ({{value}} s)",
+    "points": "+{{points}}",
+    "total": "Total: {{value}}",
+    "newScore": "Nueva mejor puntuación",
+    "newTime": "Nuevo mejor tiempo",
+    "newStars": "Nuevo récord de estrellas",
+    "topRun": "Mejor partida n.º {{rank}}",
+    "recovered": "Recuperado: {{name}} ×{{amount}}",
+    "newModule": "Módulo nuevo: {{name}}",
+    "achievement": "Logro: {{name}}",
+    "newTool": "Herramienta nueva: {{name}}"
+  },
+  "leaderboard": {
+    "title": "Clasificación",
+    "empty": "Completa una misión para entrar en la clasificación.",
+    "total": "Total de la campaña: {{value}}",
+    "byLevel": "Mejores por planeta",
+    "topRuns": "Mejores partidas",
+    "rank": "Puesto",
+    "planet": "Planeta",
+    "score": "Puntuación",
+    "time": "Tiempo",
+    "stars": "Estrellas",
+    "date": "Fecha",
+    "player": "Jugador",
+    "seconds": "{{value}} s",
+    "close": "Cerrar"
+  },
+  "achievements": {
+    "title": "Logros",
+    "progress": "{{earned}} de {{total}} conseguidos",
+    "hidden": "???",
+    "earnedOn": "Conseguido el {{date}}",
+    "unlocked": "Logro desbloqueado",
+    "close": "Cerrar"
+  },
+  "achievement": {
+    "first_steps": { "name": "Primeros pasos", "description": "Completa el primer planeta" },
+    "feather": {
+      "name": "Toque de pluma",
+      "description": "Aterriza con un impacto menor de 2 m/s"
+    },
+    "no_scratch": { "name": "Sin un rasguño", "description": "Completa un planeta sin perder PV" },
+    "three_stars": {
+      "name": "El mejor de la clase",
+      "description": "Consigue 3 estrellas en un planeta"
+    },
+    "all_stars": {
+      "name": "Mapa estelar",
+      "description": "Consigue 3 estrellas en los 12 planetas"
+    },
+    "fumes": {
+      "name": "Con lo justo",
+      "description": "Completa un planeta con menos del 3% de combustible"
+    },
+    "prospector_a": { "name": "Prospector", "description": "Expón un mineral enterrado" },
+    "one_shot": {
+      "name": "A la primera",
+      "description": "Expón un mineral enterrado habiendo excavado en un solo lugar en esa misión"
+    },
+    "diver": { "name": "Buceador", "description": "Recoge un mineral bajo el agua" },
+    "dodger": {
+      "name": "Esquivador",
+      "description": "Termina la órbita sin colisiones en el sexto planeta o posterior"
+    },
+    "boost": {
+      "name": "A fondo",
+      "description": "Termina la órbita con el impulso activo al menos el 80% del tiempo"
+    },
+    "collector": { "name": "Coleccionista", "description": "Ten 6 módulos" },
+    "full_bay": { "name": "Bodega llena", "description": "Ten los 12 módulos" },
+    "returning": {
+      "name": "Valió la pena volver",
+      "description": "Trae un módulo de un planeta que ya habías completado"
+    },
+    "no_modules": {
+      "name": "Lo esencial",
+      "description": "Completa el sexto planeta o posterior sin módulos equipados"
+    },
+    "hopper": { "name": "Rana", "description": "Da 20 saltos en una misión y complétala" },
+    "boom": { "name": "Desmontaje rápido", "description": "Explota 10 veces" },
+    "last_world": { "name": "Antes de que sea tarde", "description": "Completa el último planeta" }
   },
   "congratulations": {
     "title": "¡Felicidades!",

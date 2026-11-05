@@ -5,6 +5,8 @@ export type Route =
   | { screen: 'dossier'; levelId: number }
   | { screen: 'settings' }
   | { screen: 'storage' }
+  | { screen: 'leaderboard' }
+  | { screen: 'achievements' }
   | { screen: 'briefing'; levelId: number }
   | { screen: 'mission'; levelId: number }
   | { screen: 'congratulations' };
@@ -13,6 +15,8 @@ export type RouteAction =
   | { type: 'openDossier'; levelId: number }
   | { type: 'openSettings' }
   | { type: 'openStorage' }
+  | { type: 'openLeaderboard' }
+  | { type: 'openAchievements' }
   | { type: 'openBriefing'; levelId: number }
   | { type: 'launch' }
   | { type: 'back' }
@@ -31,6 +35,10 @@ export function route(current: Route, action: RouteAction): Route {
       return { screen: 'settings' };
     case 'openStorage':
       return { screen: 'storage' };
+    case 'openLeaderboard':
+      return { screen: 'leaderboard' };
+    case 'openAchievements':
+      return { screen: 'achievements' };
     case 'openBriefing':
       return { screen: 'briefing', levelId: action.levelId };
     case 'launch':

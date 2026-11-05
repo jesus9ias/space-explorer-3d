@@ -207,7 +207,9 @@
     "bestScore": "Best score: {{value}}",
     "bestTime": "Best time: {{value}} s",
     "stars": "{{count}} of 3 stars",
-    "storage": "Storage"
+    "storage": "Storage",
+    "leaderboard": "Leaderboard",
+    "achievements": "Achievements"
   },
   "dossier": {
     "eyebrow": "Planet dossier",
@@ -242,11 +244,90 @@
     "theme": "Theme",
     "light": "Light",
     "dark": "Dark",
+    "playerName": "Player name",
     "reset": "Reset progress",
     "resetConfirm": "This erases all your progress and can't be undone. Are you sure?",
     "resetYes": "Yes, erase everything",
     "resetNo": "Cancel",
     "close": "Close"
+  },
+  "score": {
+    "title": "Score",
+    "base": "Mission completed",
+    "minerals": "Minerals ({{value}})",
+    "items": "Modules in cargo ({{value}})",
+    "fuel": "Fuel left ({{value}}%)",
+    "hp": "HP left ({{value}})",
+    "time": "Under par ({{value}} s)",
+    "points": "+{{points}}",
+    "total": "Total: {{value}}",
+    "newScore": "New best score",
+    "newTime": "New best time",
+    "newStars": "New best stars",
+    "topRun": "Top run #{{rank}}",
+    "recovered": "Recovered: {{name}} ×{{amount}}",
+    "newModule": "New module: {{name}}",
+    "achievement": "Achievement: {{name}}",
+    "newTool": "New tool: {{name}}"
+  },
+  "leaderboard": {
+    "title": "Leaderboard",
+    "empty": "Complete a mission to get on the board.",
+    "total": "Campaign total: {{value}}",
+    "byLevel": "Best by planet",
+    "topRuns": "Top runs",
+    "rank": "Rank",
+    "planet": "Planet",
+    "score": "Score",
+    "time": "Time",
+    "stars": "Stars",
+    "date": "Date",
+    "player": "Player",
+    "seconds": "{{value}} s",
+    "close": "Close"
+  },
+  "achievements": {
+    "title": "Achievements",
+    "progress": "{{earned}} of {{total}} earned",
+    "hidden": "???",
+    "earnedOn": "Earned {{date}}",
+    "unlocked": "Achievement unlocked",
+    "close": "Close"
+  },
+  "achievement": {
+    "first_steps": { "name": "First Steps", "description": "Complete the first planet" },
+    "feather": { "name": "Feather Touch", "description": "Land with an impact under 2 m/s" },
+    "no_scratch": { "name": "Not a Scratch", "description": "Complete a planet with no HP lost" },
+    "three_stars": { "name": "Top of the Class", "description": "Get 3 stars on any planet" },
+    "all_stars": { "name": "Star Chart", "description": "Get 3 stars on all 12 planets" },
+    "fumes": { "name": "Running on Fumes", "description": "Complete a planet with under 3% fuel" },
+    "prospector_a": { "name": "Prospector", "description": "Expose a buried mineral" },
+    "one_shot": {
+      "name": "One Shot",
+      "description": "Expose a buried mineral having dug in only one place in that mission"
+    },
+    "diver": { "name": "Deep Diver", "description": "Collect an underwater mineral" },
+    "dodger": {
+      "name": "Dodger",
+      "description": "Finish orbit with no collision on the sixth planet or later"
+    },
+    "boost": {
+      "name": "Pedal Down",
+      "description": "Finish orbit holding boost for at least 80% of it"
+    },
+    "collector": { "name": "Collector", "description": "Own 6 modules" },
+    "full_bay": { "name": "Full Bay", "description": "Own all 12 modules" },
+    "returning": {
+      "name": "Worth the Trip",
+      "description": "Bring back a module from a planet you had already completed"
+    },
+    "no_modules": {
+      "name": "Bare Bones",
+      "description": "Complete the sixth planet or later with an empty loadout"
+    },
+    "hopper": { "name": "Frog", "description": "Make 20 hops in one mission and complete it" },
+    "boom": { "name": "Rapid Disassembly", "description": "Explode 10 times" },
+    "last_world": { "name": "Before It's Too Late", "description": "Complete the last planet" }
   },
   "congratulations": {
     "title": "Congratulations!",

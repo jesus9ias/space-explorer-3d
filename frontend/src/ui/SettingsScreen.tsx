@@ -1,6 +1,7 @@
 import { useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LANGUAGES, type Language } from '../content/language';
+import { PLAYER_NAME_MAX } from '../content/scoring';
 
 const THEMES = ['light', 'dark'] as const;
 type Theme = (typeof THEMES)[number];
@@ -8,6 +9,8 @@ type Theme = (typeof THEMES)[number];
 interface SettingsScreenProps {
   language: Language;
   theme: Theme;
+  playerName?: string;
+  onPlayerNameChange?: (name: string) => void;
   onLanguageChange(language: Language): void;
   onThemeChange(theme: Theme): void;
   onReset(): void;
@@ -17,6 +20,8 @@ interface SettingsScreenProps {
 export function SettingsScreen({
   language,
   theme,
+  playerName,
+  onPlayerNameChange,
   onLanguageChange,
   onThemeChange,
   onReset,
@@ -24,6 +29,8 @@ export function SettingsScreen({
 }: SettingsScreenProps) {
   const { t } = useTranslation();
   const [confirming, setConfirming] = useState(false);
+  // What is being typed, which may not be a valid name yet.
+  const [nameDraft, setNameDraft] = useState(playerName ?? '');
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Escape') onClose();
   };
@@ -66,6 +73,26 @@ export function SettingsScreen({
             </button>
           ))}
         </div>
+
+        {playerName !== undefined && (
+          <>
+            <h3>
+              <label htmlFor="settings-player-name">{t('settings.playerName')}</label>
+            </h3>
+            <input
+              id="settings-player-name"
+              className="text-input"
+              type="text"
+              maxLength={PLAYER_NAME_MAX}
+              value={nameDraft}
+              onChange={(event) => {
+                setNameDraft(event.target.value);
+                onPlayerNameChange?.(event.target.value);
+              }}
+              onBlur={() => setNameDraft(playerName)}
+            />
+          </>
+        )}
 
         <h3>{t('settings.reset')}</h3>
         {confirming ? (

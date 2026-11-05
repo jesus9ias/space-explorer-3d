@@ -17,7 +17,8 @@
     "test:ui": "vite build && bddgen && playwright test",
     "ci": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run test:sim && npm run test:ui",
     "test:coverage": "vitest run --coverage --coverage.include=src/core/** --coverage.include=src/meta/** --coverage.reporter=text",
-    "bake": "tsx tools/bake-levels.ts"
+    "bake": "tsx tools/bake-levels.ts",
+    "audio": "tsx tools/make-audio.ts"
   },
   "dependencies": {
     "i18next": "26.7.1",

@@ -614,6 +614,24 @@ body {
   margin: 0;
 }
 
+.volume-slider {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.volume-slider input {
+  flex: 1;
+  max-width: 220px;
+}
+
+.volume-slider input:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
 .language-switch {
   display: flex;
   gap: 8px;

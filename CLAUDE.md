@@ -25,5 +25,6 @@ Run these from the repository root:
 | `npm run test:sim` | Active `@sim` scenarios |
 | `npm run test:ui` | Build, then active `@ui` scenarios |
 | `npm run bake -w frontend` | Search each level's terrain for its sites, and rewrite `src/content/levels/baked-sites.ts` |
+| `npm run audio -w frontend` | Rewrite the generated music, sound effects and `public/audio/CREDITS.md` |
 
 Measure performance only in a visible window. Hidden tabs throttle `requestAnimationFrame` and give meaningless numbers.

@@ -15,7 +15,7 @@ import type { PatchRequest } from '../patch-worker';
 import type { View } from '../frame';
 
 const PATCH_SIZE = 400;
-const PATCH_RESOLUTION = 180;
+const DEFAULT_PATCH_RESOLUTION = 180;
 const RECENTER_MARGIN = 90;
 const SHOW_BELOW_ALTITUDE = 320;
 const FADE_SECONDS = 2;
@@ -35,10 +35,13 @@ export interface TerrainView extends View {
   dispose(): void;
 }
 
-export function createTerrainView(level: LevelConfig): TerrainView {
+export function createTerrainView(
+  level: LevelConfig,
+  patchResolution = DEFAULT_PATCH_RESOLUTION,
+): TerrainView {
   const palette = level.palette.map(hexToLinear);
   const group = new THREE.Group();
-  const vertexCount = (PATCH_RESOLUTION + 1) ** 2;
+  const vertexCount = (patchResolution + 1) ** 2;
 
   const arrays: PatchArrays = {
     positions: new Float32Array(vertexCount * 3),
@@ -52,7 +55,7 @@ export function createTerrainView(level: LevelConfig): TerrainView {
   geometry.setAttribute('position', positionAttribute);
   geometry.setAttribute('normal', normalAttribute);
   geometry.setAttribute('color', colorAttribute);
-  geometry.setIndex(new THREE.PlaneGeometry(1, 1, PATCH_RESOLUTION, PATCH_RESOLUTION).index);
+  geometry.setIndex(new THREE.PlaneGeometry(1, 1, patchResolution, patchResolution).index);
 
   const terrainMaterial = new THREE.MeshStandardMaterial({
     vertexColors: true,
@@ -137,7 +140,7 @@ export function createTerrainView(level: LevelConfig): TerrainView {
         centerX,
         centerZ,
         PATCH_SIZE,
-        PATCH_RESOLUTION,
+        patchResolution,
         palette,
         crater.x,
         crater.z,
@@ -168,7 +171,7 @@ export function createTerrainView(level: LevelConfig): TerrainView {
       centerX: x,
       centerZ: z,
       size: PATCH_SIZE,
-      resolution: PATCH_RESOLUTION,
+      resolution: patchResolution,
     };
     worker.postMessage(message);
   }
@@ -203,7 +206,7 @@ export function createTerrainView(level: LevelConfig): TerrainView {
             Math.round(lander.x),
             Math.round(lander.z),
             PATCH_SIZE,
-            PATCH_RESOLUTION,
+            patchResolution,
             palette,
           );
           applyPatch(patch, Math.round(lander.x), Math.round(lander.z), []);

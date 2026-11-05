@@ -25,8 +25,14 @@ const percent = (value: number, maximum: number) =>
 const oneDecimal = (value: number) => Math.round(value * 10) / 10;
 const angleOf = (x: number, z: number) => Math.round((Math.atan2(z, x) * 180) / Math.PI);
 
-const isOnPlanet = (state: MissionState) =>
+export const isOnPlanet = (state: MissionState) =>
   ['ENTRY', 'DESCENT', 'SURFACE', 'ESCAPE'].includes(state.phase);
+
+/** Under the liquid: the screen is tinted, and the sound is muffled (spec 9.4). */
+export const isTinted = (state: MissionState) =>
+  isOnPlanet(state) &&
+  state.params.level.liquid !== 'none' &&
+  state.lander.y + TINT_OFFSET < seaHeight(state.params.level);
 
 function compassView(state: MissionState): CompassView {
   const reading = compass(state);
@@ -111,7 +117,7 @@ function promptFor(state: MissionState, extras: HudExtras): PromptView | null {
 
 export function hudView(state: MissionState, extras: HudExtras): HudView {
   const onPlanet = isOnPlanet(state);
-  const { orbit, lander, params } = state;
+  const { orbit, params } = state;
   return {
     phase: state.phase,
     planetName: params.level.name,
@@ -124,10 +130,7 @@ export function hudView(state: MissionState, extras: HudExtras): HudView {
         : null,
     planet: onPlanet ? planetView(state) : null,
     prompt: promptFor(state, extras),
-    underwater:
-      onPlanet &&
-      params.level.liquid !== 'none' &&
-      lander.y + TINT_OFFSET < seaHeight(params.level),
+    underwater: isTinted(state),
     entryFading: state.phase === 'ENTRY',
     damageCount: extras.damageCount,
   };

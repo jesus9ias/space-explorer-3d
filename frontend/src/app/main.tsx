@@ -4,10 +4,14 @@ import { I18nextProvider } from 'react-i18next';
 import { createNewSave } from '../meta/save';
 import '../ui/styles.css';
 import '../ui/intro.css';
+import { createAudioDirector } from './audio/audio-director';
+import { connectAudioToPage } from './audio/connect-page';
+import { createWebAudioEngine } from './audio/web-audio-engine';
 import { readDebugOptions } from './debug';
 import { createI18n } from './i18n';
 import { defaultLanguage } from './language';
-import { browserStore, createSaveStorage } from './persistence/save-storage';
+import { browserStore, createSaveStorage, readsNoSave } from './persistence/save-storage';
+import { measureDrawing, qualityFromBenchmark } from './quality';
 import { createSaveStore } from './save-store';
 import { RootScreen } from './screens/RootScreen';
 import { hasWebGL2 } from './webgl';
@@ -16,9 +20,11 @@ const container = document.getElementById('root');
 if (!container) throw new Error('Missing #root element');
 
 const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+const keyValues = browserStore();
+const firstVisit = readsNoSave(keyValues);
 const store = createSaveStore(
   createSaveStorage(
-    browserStore(),
+    keyValues,
     createNewSave({
       language: defaultLanguage(navigator.language),
       theme: prefersDark ? 'dark' : 'light',
@@ -34,6 +40,20 @@ if (import.meta.env.DEV) {
 
 const autoIntro = import.meta.env.MODE !== 'e2e' || window.__e2eAutoIntro === true;
 
+const audio = createAudioDirector(createWebAudioEngine);
+connectAudioToPage(audio, window);
+if (import.meta.env.DEV) window.dbgAudio = { snapshot: audio.snapshot };
+
+// Only a first visit measures the machine, after the first screen has painted (D-29).
+if (firstVisit && import.meta.env.MODE !== 'e2e') {
+  setTimeout(() => {
+    const quality = qualityFromBenchmark(measureDrawing());
+    if (quality) {
+      store.update((save) => ({ ...save, settings: { ...save.settings, quality } }));
+    }
+  }, 0);
+}
+
 createRoot(container).render(
   <StrictMode>
     <I18nextProvider i18n={createI18n(store.getSnapshot().settings.language)}>
@@ -42,6 +62,7 @@ createRoot(container).render(
         store={store}
         startLevelId={startLevelId}
         autoIntro={autoIntro}
+        audio={audio}
       />
     </I18nextProvider>
   </StrictMode>,

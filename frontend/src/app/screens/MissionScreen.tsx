@@ -23,6 +23,9 @@ import { createFixedStepLoop, runOnAnimationFrames } from '../game-loop';
 import { createHudStore, type HudStore } from '../hud-store';
 import { createKeyboard } from '../input';
 import { createMissionController, type MissionController } from '../mission-controller';
+import { renderQualityFor } from '../quality';
+import { createMissionAudio } from '../audio/mission-audio';
+import type { GameEvent } from '../../core/mission/events';
 import type { MissionProps } from './RootScreen';
 
 const STEP_SECONDS = 1 / 60;
@@ -106,6 +109,8 @@ export default function MissionScreen({
   loadout,
   collectedItems,
   summary,
+  audio,
+  quality = 'medium',
   onEnded,
   onExploded,
   onExit,
@@ -148,10 +153,22 @@ export default function MissionScreen({
         debug.renderOff || !canvasRef.current
           ? null
           : createMissionRenderer(canvasRef.current, level, {
-              pixelRatio: debug.pixelRatio,
-              planetDetail: debug.planetDetail,
+              ...renderQualityFor(quality, window.devicePixelRatio),
+              // The debug parameters measure one value at a time (spec 10.1).
+              ...(debug.pixelRatio !== undefined && { pixelRatio: debug.pixelRatio }),
+              ...(debug.planetDetail !== undefined && { planetDetail: debug.planetDetail }),
             });
       if (renderer) controller.onEvents((events) => renderer.onEvents(events));
+
+      const missionAudio = audio ? createMissionAudio(audio, level.music) : null;
+      missionAudio?.start();
+      let stepEvents: GameEvent[] = [];
+      controller.onEvents((events) => {
+        stepEvents = events;
+      });
+      const unsubscribeAudio = controller.subscribe(() => {
+        missionAudio?.setPaused(controller.paused);
+      });
       controller.onEvents((events) => {
         if (events.some((event) => event.type === 'Exploded')) latestOnExploded.current?.();
       });
@@ -183,6 +200,10 @@ export default function MissionScreen({
           const before = import.meta.env.DEV ? performance.now() : 0;
           controller.step(keyboard.frame(), seconds);
           keyboard.consumePresses();
+          if (!controller.paused) {
+            missionAudio?.update(controller.state, stepEvents);
+            stepEvents = [];
+          }
           if (import.meta.env.DEV) recordSample(probe.stepMs, performance.now() - before);
         },
         draw: (alpha) => {
@@ -206,6 +227,8 @@ export default function MissionScreen({
       cleanup = () => {
         stopFrames();
         unsubscribeEnding();
+        unsubscribeAudio();
+        missionAudio?.stop();
         keyboard.dispose();
         renderer?.dispose();
         removeDebug();

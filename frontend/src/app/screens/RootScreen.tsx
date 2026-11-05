@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Language } from '../../content/language';
+import type { QualityLevel } from '../../content/quality';
 import { LAST_LEVEL_ID, levelById, nextLevel } from '../../content/levels';
 import type { LevelConfig, ModuleId, ToolId } from '../../content/types';
 import { CONSTANTS } from '../../core/constants';
@@ -37,6 +38,7 @@ import { Notices } from '../../ui/Notices';
 import { PlanetDossier } from '../../ui/PlanetDossier';
 import { SettingsScreen } from '../../ui/SettingsScreen';
 import type { CompleteSummaryView } from '../../ui/view-types';
+import type { AudioDirector } from '../audio/audio-director';
 import { defaultLanguage } from '../language';
 import { localDate } from '../local-date';
 import { createSaveStorage } from '../persistence/save-storage';
@@ -56,6 +58,8 @@ export interface MissionProps {
   collectedItems: readonly string[];
   /** What the commit of the mission recorded, once it has ended in COMPLETE. */
   summary?: CompleteSummaryView | null;
+  audio?: AudioDirector | undefined;
+  quality?: QualityLevel;
   onEnded(ending: MissionEnding, items?: readonly CommittedItem[], run?: CompletedRun): void;
   onExploded?: () => void;
   onExit(): void;
@@ -76,6 +80,8 @@ interface RootScreenProps {
   startLevelId?: number | undefined;
   /** Whether a first visit opens the story by itself (D-27). */
   autoIntro?: boolean;
+  /** With none, the game runs silent. */
+  audio?: AudioDirector | undefined;
 }
 
 export function RootScreen({
@@ -84,6 +90,7 @@ export function RootScreen({
   Mission = LazyMissionScreen,
   startLevelId,
   autoIntro = false,
+  audio,
 }: RootScreenProps) {
   const { i18n, t } = useTranslation();
   const language = defaultLanguage(i18n.language);
@@ -115,6 +122,16 @@ export function RootScreen({
     document.documentElement.dataset.theme = save.settings.theme;
   }, [save.settings.theme]);
 
+  useEffect(() => {
+    audio?.setVolumes(save.settings.musicVolume, save.settings.sfxVolume);
+  }, [audio, save.settings.musicVolume, save.settings.sfxVolume]);
+
+  // A mission plays its own track, and the intro keeps its own (spec 9.4).
+  const inMission = current.screen === 'mission';
+  useEffect(() => {
+    if (!inMission) audio?.playTrack(introOpen ? null : 'menu');
+  }, [audio, inMission, introOpen]);
+
   if (!webgl2) return <NoWebGLMessage />;
 
   const changeLanguage = (next: Language) => {
@@ -127,7 +144,13 @@ export function RootScreen({
   const changeTheme = (theme: Theme) => {
     store.update((previous) => ({ ...previous, settings: { ...previous.settings, theme } }));
   };
-  const back = () => dispatch({ type: 'back' });
+  const changeSettings = (change: Partial<Save['settings']>) => {
+    store.update((previous) => ({ ...previous, settings: { ...previous.settings, ...change } }));
+  };
+  const back = () => {
+    audio?.uiBack();
+    dispatch({ type: 'back' });
+  };
   const notices = (
     <Notices storageAvailable={store.storageAvailable()} saveWarnings={store.warnings} />
   );
@@ -137,7 +160,9 @@ export function RootScreen({
     const before = store.getSnapshot();
     store.update(change);
     const after = store.getSnapshot();
-    announce(newAchievements(before, after));
+    const earned = newAchievements(before, after);
+    announce(earned);
+    if (earned.length > 0) audio?.playCue({ id: 'achievement', rate: 1 });
     return { before, after };
   };
 
@@ -197,6 +222,8 @@ export function RootScreen({
             loadout={save.loadout}
             collectedItems={save.storage.itemsCollected}
             summary={summary}
+            audio={audio}
+            quality={save.settings.quality}
             onEnded={onEnded}
             onExploded={() => saveAndAnnounce((previous) => recordExplosion(previous, localDate()))}
             onExit={() => {
@@ -237,7 +264,11 @@ export function RootScreen({
         onLanguageChange={changeLanguage}
       />
       {introOpen && (
-        <IntroContainer onBegin={() => store.update(markIntroSeen)} onClose={closeIntro} />
+        <IntroContainer
+          silent={save.settings.musicVolume === 0}
+          onBegin={() => store.update(markIntroSeen)}
+          onClose={closeIntro}
+        />
       )}
       {current.screen === 'dossier' && (
         <PlanetDossier view={dossierView(save, current.levelId)} onClose={back} />
@@ -254,6 +285,12 @@ export function RootScreen({
           language={language}
           theme={save.settings.theme}
           playerName={save.settings.playerName}
+          musicVolume={save.settings.musicVolume}
+          sfxVolume={save.settings.sfxVolume}
+          quality={save.settings.quality}
+          onMusicVolumeChange={(musicVolume) => changeSettings({ musicVolume })}
+          onSfxVolumeChange={(sfxVolume) => changeSettings({ sfxVolume })}
+          onQualityChange={(quality) => changeSettings({ quality })}
           onPlayerNameChange={(name) => store.update((previous) => setPlayerName(previous, name))}
           onLanguageChange={changeLanguage}
           onThemeChange={changeTheme}

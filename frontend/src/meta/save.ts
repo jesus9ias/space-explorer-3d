@@ -1,10 +1,11 @@
 import type { Language } from '../content/language';
+import type { QualityLevel } from '../content/quality';
 import type { ModuleId, ToolId } from '../content/types';
 
 export const SAVE_VERSION = 1;
 
 export type Theme = 'light' | 'dark';
-export type Quality = 'low' | 'medium' | 'high';
+export type Quality = QualityLevel;
 
 export interface Settings {
   language: Language;

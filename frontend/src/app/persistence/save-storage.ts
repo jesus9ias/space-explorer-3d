@@ -39,6 +39,15 @@ export function createSaveStorage(store: KeyValueStore | null, defaults: Save): 
   };
 }
 
+/** True when this browser has never saved the game. Unavailable storage says nothing, so false. */
+export function readsNoSave(store: KeyValueStore | null): boolean {
+  try {
+    return store !== null && store.getItem(SAVE_KEY) === null;
+  } catch {
+    return false;
+  }
+}
+
 /** Even reading window.localStorage can throw when the browser blocks it. */
 export function browserStore(): KeyValueStore | null {
   try {

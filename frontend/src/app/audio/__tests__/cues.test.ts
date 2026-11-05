@@ -53,11 +53,10 @@ describe('T-AUD: cuesFor', () => {
     expect(sting({ type: 'LiftedOff' })).toBeNull();
   });
 
-  it('plays the boost loop instead of the engines while boosting in orbit', () => {
-    const orbit = withState(newMission(), { phase: 'ORBIT', boosting: true, moveHeld: true });
+  it('plays the boost loop while boosting in orbit', () => {
+    const orbit = withState(newMission(), { phase: 'ORBIT', boosting: true });
     expect(Object.keys(cuesFor([], orbit).loops)).toEqual(['boost']);
-    const steering = withState(orbit, { boosting: false });
-    expect(Object.keys(cuesFor([], steering).loops)).toEqual(['thrusters']);
+    expect(cuesFor([], withState(orbit, { boosting: false })).loops).toEqual({});
   });
 
   it('makes the wind louder with its strength, and silent underwater', () => {

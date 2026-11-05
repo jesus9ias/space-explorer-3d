@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { LevelConfig } from '../../content/types';
+import { WORLD_LOOKS } from '../../content/worlds';
 import { atmosphereAt, skyColorAt } from '../calc/atmosphere';
 import { hexToLinear } from '../calc/color-ramp';
 import { interpolatePosition } from '../calc/interpolate';
@@ -70,8 +71,11 @@ export function createSkyView(level: LevelConfig, scene: THREE.Scene, camera: TH
   stars.frustumCulled = false;
   scene.add(stars);
 
-  scene.add(new THREE.HemisphereLight(0xbbccff, 0x332211, 0.7));
-  const sun = new THREE.DirectionalLight(0xffffff, 2.5);
+  const look = WORLD_LOOKS[level.worldType];
+  scene.add(
+    new THREE.HemisphereLight(look.ambient.sky, look.ambient.ground, look.ambient.intensity),
+  );
+  const sun = new THREE.DirectionalLight(look.sun.color, look.sun.intensity);
   sun.position.set(100, 80, 60);
   scene.add(sun);
 

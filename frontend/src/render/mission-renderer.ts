@@ -4,6 +4,7 @@ import type { GameEvent } from '../core/mission/events';
 import type { MissionState } from '../core/mission/types';
 import { interpolatePosition } from './calc/interpolate';
 import type { Frame, View } from './frame';
+import { createAmbienceView } from './views/ambience-view';
 import {
   createCameraView,
   createEffectsView,
@@ -18,7 +19,7 @@ import {
   createSkyView,
 } from './views/world-views';
 
-// Frame rate follows the pixel count, so this stays at 1 until Stage 8 adds a quality setting (D-24).
+// Frame rate follows the pixel count, so only the High setting goes above this (D-24, D-29).
 const MAX_PIXEL_RATIO = 1;
 const FAR_PLANE = 30000;
 const FIELD_OF_VIEW = 60;
@@ -30,10 +31,12 @@ export interface MissionRenderer {
   dispose(): void;
 }
 
-/** What the graphics quality setting of Stage 8 will scale (spec 10.1). */
+/** What the graphics quality setting scales (spec 10.1). */
 export interface RenderQuality {
   pixelRatio?: number;
   planetDetail?: number;
+  patchResolution?: number;
+  particleDensity?: number;
 }
 
 export function createMissionRenderer(
@@ -62,7 +65,7 @@ export function createMissionRenderer(
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Render order: sphere and ocean, terrain, water, then overlays (spec 9.3).
-  const terrain = createTerrainView(level);
+  const terrain = createTerrainView(level, quality.patchResolution);
   scene.add(terrain.group);
   const views: View[] = [
     terrain,
@@ -72,6 +75,7 @@ export function createMissionRenderer(
     createLanderView(level, scene),
     createSitesView(level, scene),
     createEffectsView(level, scene),
+    createAmbienceView(level, scene, reducedMotion, quality.particleDensity),
     createCameraView(level, camera, reducedMotion),
     createSkyView(level, scene, camera),
   ];

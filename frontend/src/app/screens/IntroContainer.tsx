@@ -13,10 +13,12 @@ interface IntroContainerProps {
   onBegin(): void;
   /** The exit has finished. Must keep its identity while the intro is open. */
   onClose(): void;
+  /** The player has turned the music off in Settings. */
+  silent?: boolean;
 }
 
 /** Runs the clock and the music of the story. It is mounted only while the intro is open. */
-export function IntroContainer({ onBegin, onClose }: IntroContainerProps) {
+export function IntroContainer({ onBegin, onClose, silent = false }: IntroContainerProps) {
   const [view, dispatch] = useReducer(introReducer, INITIAL_INTRO);
   const [audio] = useState(() => createIntroAudio(() => new Audio(INTRO_AUDIO_SRC)));
   const { started, paragraph, exiting } = view;
@@ -41,13 +43,13 @@ export function IntroContainer({ onBegin, onClose }: IntroContainerProps) {
       view={view}
       onBegin={() => {
         onBegin();
-        audio.setMuted(view.muted);
+        audio.setMuted(view.muted || silent);
         audio.play();
         dispatch({ type: 'begin' });
       }}
       onSkip={() => dispatch({ type: 'skip' })}
       onToggleMute={() => {
-        audio.setMuted(!view.muted);
+        audio.setMuted(!view.muted || silent);
         dispatch({ type: 'toggleMute' });
       }}
     />

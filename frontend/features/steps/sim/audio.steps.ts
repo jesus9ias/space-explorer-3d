@@ -6,7 +6,6 @@ import { LEVELS } from '../../../src/content/levels';
 import type { GameEvent } from '../../../src/core/mission/events';
 import { createNewSave } from '../../../src/meta/save';
 import {
-  DT,
   inAir,
   inLake,
   input,
@@ -22,7 +21,6 @@ import type { SimWorld } from './world';
 
 interface AudioWorld extends SimWorld {
   frame?: AudioFrame;
-  warnings?: number;
 }
 
 const EVENTS: Record<string, GameEvent> = {
@@ -121,21 +119,16 @@ Given('fuel is low', function (this: AudioWorld) {
   this.begin(withState(inAir(mission, 300), { fuel: mission.params.fuel * 0.05 }));
 });
 
-When('{int} seconds pass', function (this: AudioWorld, seconds: number) {
-  let memory = NEW_CUE_MEMORY;
-  let state = this.state;
-  this.warnings = 0;
-  for (let i = 0; i < Math.round(seconds / DT); i++) {
-    const result = stepOnce(state);
-    state = result.state;
-    const frame = cuesFor(result.events, state, memory);
-    memory = frame.memory;
-    this.warnings += frame.cues.filter((cue) => cue.id === 'warning').length;
-  }
-});
-
 Then('the warning cue is requested at most once', function (this: AudioWorld) {
-  assert.equal(this.warnings, 1);
+  // The shared "seconds pass" step keeps every state, so the audio replays them one by one.
+  let memory = NEW_CUE_MEMORY;
+  let warnings = 0;
+  for (const state of this.history) {
+    const frame = cuesFor([], state, memory);
+    memory = frame.memory;
+    warnings += frame.cues.filter((cue) => cue.id === 'warning').length;
+  }
+  assert.equal(warnings, 1);
 });
 
 Then('every level names a track that exists in the catalog', function () {

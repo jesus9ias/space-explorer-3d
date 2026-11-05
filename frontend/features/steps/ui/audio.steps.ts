@@ -137,7 +137,8 @@ Then('the settings are the same after a reload', async ({ page }) => {
 });
 
 Given('the audio files cannot be loaded', async ({ page }) => {
-  await page.route('**/audio/**', (route) => route.abort());
+  // Only the files: in a development build, the audio code also has audio in its path.
+  await page.route(/\/audio\/(music|sfx)\//, (route) => route.abort());
 });
 
 const pageErrors = new WeakMap<Page, Error[]>();

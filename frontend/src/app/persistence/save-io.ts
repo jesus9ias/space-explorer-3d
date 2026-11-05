@@ -1,3 +1,4 @@
+import '../../content/zod-setup';
 import { z } from 'zod';
 import { LANGUAGES } from '../../content/language';
 import { LEVELS } from '../../content/levels';

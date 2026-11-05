@@ -92,7 +92,7 @@ describe('the build under the CSP', () => {
     'plays the intro with nothing blocked',
     async () => {
       await page.goto(url);
-      await page.getByRole('button', { name: 'Skip' }).waitFor({ timeout: 30_000 });
+      await page.getByRole('button', { name: 'Saltar' }).waitFor({ timeout: 30_000 });
       await page.waitForTimeout(2000);
       expect(await violations()).toEqual([]);
       expect(errors).toEqual([]);
@@ -103,15 +103,20 @@ describe('the build under the CSP', () => {
   it(
     'draws a mission, with its sound and its worker, with nothing blocked',
     async () => {
+      let sounds = 0;
+      page.on('response', (response) => {
+        if (response.ok() && /\/audio\/.+\.wav$/.test(response.url())) sounds += 1;
+      });
       await page.goto(url);
-      await page.getByRole('button', { name: 'Skip' }).click();
-      await page.getByRole('button', { name: 'Play', exact: true }).first().click();
-      await page.getByRole('button', { name: 'Launch' }).click();
+      await page.getByRole('button', { name: 'Saltar' }).click();
+      await page.getByRole('button', { name: 'Jugar', exact: true }).first().click();
+      await page.getByRole('button', { name: 'Despegar' }).click();
       await page.locator('canvas').waitFor({ timeout: 60_000 });
       await page.waitForTimeout(3000);
       expect(await violations()).toEqual([]);
       expect(errors).toEqual([]);
       expect(workers).toBeGreaterThan(0);
+      expect(sounds).toBeGreaterThan(0);
     },
     TIMEOUT,
   );

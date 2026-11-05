@@ -1,0 +1,55 @@
+# Publishes the frontend on every new commit on main (spec D-33).
+# The infrastructure never deploys from here, only from a local machine (spec D-15).
+name: Deploy frontend
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Commits that arrive together publish one at a time, in order.
+concurrency:
+  group: deploy-frontend
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install the test browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Run CI
+        run: npm run ci
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      # The new page needs these, so they go first. Their names change with their content.
+      - name: Upload hashed files
+        run: aws s3 sync frontend/dist/assets "s3://${{ secrets.BUCKET_NAME }}/assets" --cache-control "public,max-age=31536000,immutable"
+
+      - name: Upload the page, music and sounds
+        run: aws s3 sync frontend/dist "s3://${{ secrets.BUCKET_NAME }}" --exclude "assets/*" --cache-control "no-cache" --delete
+
+      - name: Invalidate the CDN
+        run: aws cloudfront create-invalidation --distribution-id "${{ secrets.DISTRIBUTION_ID }}" --paths "/*"
+
+      # Last, because a player who still has the old page open may ask for an old file.
+      - name: Remove old hashed files
+        run: aws s3 sync frontend/dist/assets "s3://${{ secrets.BUCKET_NAME }}/assets" --cache-control "public,max-age=31536000,immutable" --delete

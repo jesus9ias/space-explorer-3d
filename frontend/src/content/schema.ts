@@ -1,3 +1,4 @@
+import './zod-setup';
 import { z } from 'zod';
 
 const hex = z.string().regex(/^#[0-9a-f]{6}$/i);

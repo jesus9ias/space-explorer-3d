@@ -46,7 +46,7 @@ Around the missions sits a meta-game: 12 unlockable planets, a storage bay of mi
 - All POC gameplay at parity, generalized to several minerals per level.
 - Storage, modules, loadout and cargo rules.
 - Score, stars, local leaderboard and achievements.
-- Animated story intro with music, ported from the 2D game.
+- 3D story intro and ending with music, built from the game's own models (section 8).
 - English and Spanish, light and dark menu themes.
 - Keyboard and touch controls. Music per level and sound effects for every key event.
 - Versioned local saves with validation.
@@ -118,7 +118,7 @@ src/
     screens/   Containers: connect state, persistence and audio to ui.
     viewmodels/ Pure functions from state to what each screen shows.
   i18n/        en.json, es.json
-  intro/       Story intro: SVG scenes and scene timeline.
+  intro/       Story overlays and their SVG scenes. The 3D cinematics live in render/cinematics/.
 features/      Gherkin .feature files, copied from section 12.
   steps/sim/   Step definitions for @sim.
   steps/ui/    Step definitions for @ui.
@@ -605,7 +605,7 @@ Calibration note from the POC: raising the escape altitude from 250 m to 700 m m
 - Level 1 is always unlocked. Level N+1 unlocks when level N is completed for the first time.
 - Completed levels can be replayed at any time.
 - Completing a level with tools in `level.tools` unlocks those tools everywhere.
-- Completing level 12 for the first time shows a congratulations screen and the final story beat.
+- Completing level 12 for the first time shows a congratulations screen, and its button leads into the ending (section 8.1).
 
 ### 7.2 Level selector
 
@@ -616,7 +616,7 @@ Each card shows a planet orb, designation, name, distance, gravity, stars, best 
 
 The numeric `id` is never displayed. A card shows a marker when the level still holds an unclaimed item, or a "new tool can reach something here" hint once a required tool has been unlocked. It does not reveal which item.
 
-Above the cards, a campaign summary shows planets completed and stars earned, for example "5 of 12 planets completed · 11 of 36 stars". Beside it, a route strip names the 12 planets in order, with those completed, the current one and the rest. The route is an `ol` with an `aria-label`, its current step has `aria-current="step"`, it shows names and never numbers, and it is replaced by a progress bar below 900 px. "Replay intro" sits at the end of the page. The look is in section 11.1.
+Above the cards, a campaign summary shows planets completed and stars earned, for example "5 of 12 planets completed · 11 of 36 stars". Beside it, a route strip names the 12 planets in order, with those completed, the current one and the rest. The route is an `ol` with an `aria-label`, its current step has `aria-current="step"`, it shows names and never numbers, and it is replaced by a progress bar below 900 px. "Replay intro" sits at the end of the page, and beside it "Replay ending" once level 12 has been completed. The look is in section 11.1.
 
 ### 7.3 Modules
 
@@ -794,7 +794,7 @@ A level's minerals are all of its planet's kind. The surface, underwater and bur
 
 ## 8. Story intro
 
-Ported from the 2D game, which is the reference for its look and feel. Reuse its SVG scenes, CSS motion and music rather than redoing them in 3D (D-08).
+The story plays as a 3D cinematic made from the game's own models (D-47). The SVG scenes ported from the 2D game stay as its fallback: they show while the 3D code loads, without WebGL 2, and under `prefers-reduced-motion`.
 
 **Behavior**
 
@@ -825,6 +825,18 @@ Ported from the 2D game, which is the reference for its look and feel. Reuse its
 | `departure` | Paragraph 3 | The ship leaves Earth, slow and one-directional. No exhaust flame |
 | `approach` | Paragraph 5 | The ship nears a new world |
 
+**3D shots.** Each paragraph has one shot, and the scene keys above stay the story's timeline.
+
+| Shot | When | Content |
+|---|---|---|
+| `intro-title` | Start screen | Verdania turning against the stars |
+| `intro-city` | Paragraph 1 | The camera comes down over a 3D city at dusk, with its windows lit |
+| `intro-blackout` | Paragraph 2 | The same city as its windows flicker and go dark, block by block |
+| `intro-departure` | Paragraph 3 | The mothership leaves Earth behind. No exhaust flame |
+| `intro-sleep` | Paragraph 4 | An explorer asleep in a deep-sleep chamber, with the stars going past a window |
+| `intro-mineral` | Paragraph 5 | A mineral of the game, turning close to the camera, with a planet behind |
+| `intro-arrival` | Paragraph 6 | Orbit of Verdania: the bay door opens and the lander flies out |
+
 **Motion and text**
 
 - Paragraph entrances cycle bottom, right, center, top, left with a soft ease-out over 1.3 s.
@@ -837,9 +849,35 @@ Ported from the 2D game, which is the reference for its look and feel. Reuse its
 
 **Audio:** `frontend/public/audio/intro.mp3`, "Musical Atmo Sound" by Alien_I_Trust / Dimension X, Pixabay Content License, id 240618. Keep a `frontend/public/audio/CREDITS.md`, as the 2D game does.
 
-**Closing beat.** The congratulations screen shows the cosmos of the start screen behind a last line, which answers the end of the story. English: "Far behind you, one by one, the windows of the city light up again. It was not too late." Spanish: "Muy lejos, una a una, las ventanas de la ciudad vuelven a encenderse. No era demasiado tarde."
+The timing and the timeline live in `content/intro.ts`, and the shots in `content/cinematics.ts`. Following section 3.7, `intro/` only draws: the timers and the audio live in `app/`. The 3D drawing lives in `render/cinematics/`, and `app` passes it to `intro` and `ui` as a prop, loaded on demand as the mission is (spec 10.1).
 
-The timing and the timeline live in `content/intro.ts`. Following section 3.7, `intro/` only draws: the timers and the audio live in `app/`.
+### 8.1 The ending
+
+The first completion of level 12 looks like the end, and then the story goes on (D-48).
+
+1. **The false ending.** The congratulations screen shows over the `outro-approach` shot: the lander nears the waiting mothership above Terminus, the signal turns green and the bay door opens. The shot then holds. The screen answers the end of the story. English: "You have reached the edge of the map, and your minerals are already on their way home. Humanity has a future again, thanks to you." and "Far behind you, one by one, the windows of the city light up again." Spanish: "Has llegado al borde del mapa, y tus minerales ya van camino a casa. La humanidad vuelve a tener futuro gracias a ti." and "Muy lejos, una a una, las ventanas de la ciudad vuelven a encenderse."
+2. **The transmission.** Back to missions fades the screen and a message from Central Command arrives, line by line, with the sound of a radio. The level selector is already rendered beneath, as with the intro.
+3. **The last shot.** The ship enters the wormhole and disappears, with no text, and the overlay dissolves to the selector.
+
+| # | Shot | Duration | English | Spanish |
+|---|---|---|---|---|
+| 1 | `outro-earth`: the city at night, some windows lighting up | 6 s | This is Central Command. | Aquí Comando Central. |
+| 2 | `outro-wormhole`: the wormhole opens beside the ship | 11 s | We have detected a wormhole near your position. It leads to a region of the galaxy even farther away. | Hemos detectado, cerca de tu posición, un agujero de gusano que conduce a una región aún más lejana de la galaxia. |
+| 3 | `outro-beyond`: an unknown planet, asteroids and pirates | 11 s | New planets to explore, new dangers, but also new chances to save the future of Earth. | Nuevos planetas por explorar, nuevos peligros, pero también nuevas oportunidades de salvar el futuro de la Tierra. |
+| 4 | `outro-dock`: the lander enters the bay and the door closes | 11 s | For what you have achieved, you are reassigned. Once again we trust you with the future of everyone. | Por tus logros, quedas reasignado. Te confiamos de nuevo el futuro de todos. |
+| 5 | `outro-turn`: the ship turns toward the wormhole | 7 s | There is still time… | Aún hay tiempo… |
+| — | `outro-entry`: the ship stretches into the wormhole and disappears | 11 s | | |
+
+**Behavior**
+
+- The transmission and the last shot are an overlay with a **Skip** button, and `Esc` skips too. Skipping ends in the selector.
+- The ending has its own music track, `outro`, from the congratulations screen to the selector. The transmission opens with the `transmission` cue, and the wormhole's entry has the `wormhole` cue.
+- Lines type out at `OUTRO_TYPE_MS_PER_CHARACTER`. Assistive technology gets each whole line in a live region, and under `prefers-reduced-motion` the text simply appears.
+- Under `prefers-reduced-motion` each shot is one still picture. Without WebGL 2 the lines play over the cosmos of the intro. The reduced flash setting removes the flash of the entry.
+- **Replay ending**, in the selector, is available once level 12 has been completed. It opens the overlay with `outro-approach` for `OUTRO_REPLAY_APPROACH_MS`, without the congratulations screen.
+- Under `--mode e2e` the 3D drawing stays off unless a scenario asks for it through `window.__e2eCinematics`, because drawing every frame of a controlled clock would make the earlier scenarios crawl (D-47).
+
+In development, `/?cinematic=intro` opens the intro and `/?cinematic=outro` opens the congratulations screen, without having to finish the game.
 
 ## 9. Art, rendering and audio
 
@@ -852,7 +890,7 @@ Stylized and code-generated, with no external 3D models or textures. The POC's s
 - **Lander, mothership, pirates:** low-poly, flat-shaded hard surfaces. The lander is a four-legged descent vehicle inspired by Soviet lunar landers: splayed legs with footpads, a gold descent stage over spherical tanks, a cabin ringed by upright tanks, a solar panel, a dish, a ladder and a main engine.
 - **Thrust feedback:** a flame under the engine while firing, orange for thrusters and blue for turbines, longer under boost, with a matching light.
 - **Minerals:** glowing and slowly rotating, with the shape and color of their kind (section 7.10). Optional items use one shared, clearly different look, so they are never mistaken for a required mineral.
-- **Mothership:** seen in a mission only from inside its bay (section 5.1): dark ribbed walls, lit strips, a cradle, a sliding door and a three-light signal above it. Its light comes from emissive materials, because adding a light would recompile the others (section 10.1). The intro's art keeps the ship's outside.
+- **Mothership:** seen in a mission only from inside its bay (section 5.1): dark ribbed walls, lit strips, a cradle, a sliding door and a three-light signal above it. Its light comes from emissive materials, because adding a light would recompile the others (section 10.1). The cinematics draw its outside: the rounded silhouette of the intro's art, low-poly, with the bay as a hangar on one side, so that the lander flies into the same bay the missions start from.
 - **Each world:** its own light color and its own particles in the air near the surface (pollen, ash, snow, dust and so on). With `prefers-reduced-motion`, the particles stay still.
 
 ### 9.2 Planet generation
@@ -893,7 +931,7 @@ Audio lives in the `app` layer. A pure function, `cuesFor(events, state)`, turns
 | `storm` | Fast, driving | 10 Procella |
 
 - A level's track starts at Launch and loops through the whole mission, including orbit. Tracks crossfade over about 1 s when screens change.
-- The intro keeps its own track (section 8). When it ends, the `menu` track fades in.
+- The intro keeps its own track (section 8) and the ending has the `outro` track (section 8.1). When either ends, the `menu` track fades in.
 - Short stings play on Mission Complete and on failure, replacing the track.
 
 **Sound effects**
@@ -2456,6 +2494,72 @@ Feature: Module signals
     Then the prompt is "hopSignal"
 ```
 
+### 12.16 Cinematics
+
+```gherkin
+@ui
+Feature: Cinematics
+
+  @CIN-01
+  Scenario: The story draws its shots in 3D
+    Given a new save and the cinematics on
+    When the player presses Begin
+    Then the 3D shot "intro-city" is drawn behind the story
+
+  @CIN-02
+  Scenario: Reduced motion keeps the drawn scenes
+    Given the system prefers reduced motion
+    And a new save and the cinematics on
+    When the player presses Begin
+    Then no 3D shot is drawn
+    And the active scene is "city"
+
+  @CIN-03
+  Scenario: The congratulations screen leads into the transmission
+    Given level 12 has never been completed
+    When level 12 is completed
+    Then a congratulations screen is shown
+    When the player presses Back to missions
+    Then the transmission line 1 shows
+
+  @CIN-04
+  Scenario: The ending plays to the selector
+    Given the ending is replayed
+    When the approach passes
+    Then each line of the transmission shows in order
+    And the overlay dissolves after the last shot
+    And the level selector shows
+
+  @CIN-05
+  Scenario: The ending can be skipped
+    Given the ending is replayed
+    When the player presses Skip
+    Then the level selector shows
+
+  @CIN-06
+  Scenario: The ending has its own music
+    Given the ending is replayed
+    Then the music track is "outro"
+    When the player presses Skip
+    Then the music track is "menu"
+
+  @CIN-07
+  Scenario Outline: Replay ending needs the last level
+    Given a save where level 12 <state>
+    Then the Replay ending control is <shown>
+
+    Examples:
+      | state             | shown     |
+      | was completed     | shown     |
+      | was not completed | not shown |
+
+  @CIN-08
+  Scenario: The transmission follows the language
+    Given the language is Spanish and the ending is replayed
+    When the approach passes
+    Then the transmission line 1 is in Spanish
+```
+
 ## 13. Unit tests
 
 Scenarios cover behavior end to end. Unit tests cover the pure functions directly. Each area below needs its tests before its code.
@@ -2482,6 +2586,7 @@ Scenarios cover behavior end to end. Unit tests cover the pure functions directl
 | T-LOOK | `ui/styles.css`, `app/screens/StyleGuide.tsx` | Every text and control pair of section 11.1 in both themes, `.night` equal to dark, fonts present and credited, no `100vh`, no `backdrop-filter`. The style guide shows every token, icon, world, achievement and `ui` component, stores nothing, and is absent from the production build. |
 | T-RENDER | `render` pure functions | Camera blend, fog curve, phase blending, color ramp. The bay's distance and the launch camera. The orbit attitude, with the lander's center on the collision sphere. |
 | T-LAUNCH | `content/launch`, `app` | The steps of the timeline at each boundary, on the full and the short launch. The timeline adds up to `DEPARTURE_TIME`. A restart plays the short one. Sounds and prompts follow the steps. |
+| T-CINEMA | `content/cinematics`, `render/calc/cinematic`, `render/models`, `app`, `intro` | A shot for every paragraph and line. The clock, fades and paths of a shot at their boundaries. The ship disappears at the end of the entry. The models of the ship and the wormhole. The ending's state machine. Its overlay and how `RootScreen` reaches it. |
 | T-TEST | `features/support` | Active scenario filter. Every active ID exists in a `.feature` file. |
 
 Coverage target: 90% lines in `core` and `meta`. No coverage target for meshes, materials and shaders in `render`.
@@ -2639,6 +2744,18 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 
 **Done when:** T-LAUNCH passes, `npm run ci` passes, and the owner has looked at a launch and at orbit on a real level.
 
+### Stage 9.8: 3D cinematics
+
+**Goal:** the intro and the ending play in 3D, and the ending opens the way to a farther region (section 8, D-47, D-48). The new planets of that region are not part of this stage.
+
+- The cinematic player, and its loading on demand.
+- The outside of the mothership, the city, the deep-sleep chamber and the wormhole.
+- The shots of the intro over the fallback of SVG scenes.
+- The false ending, the transmission, the entry into the wormhole and Replay ending.
+- The `outro` track and the `transmission` and `wormhole` cues.
+
+**Done when:** scenarios CIN-* and T-CINEMA pass, `npm run ci` passes, no performance budget regresses, and the owner has watched both with sound, in both languages.
+
 ### Stage 10: Release
 
 **Goal:** public version 1.0. This is the stage where `infra` gets built.
@@ -2663,7 +2780,7 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 | D-05 | Progress, scores and the leaderboard are stored in `localStorage`, with no backend | Owner's decision. |
 | D-06 | Minerals have no use beyond being required to complete a level, and there are many kinds with different shapes and colors | Owner's decision. |
 | D-07 | Every level has music, which may vary between levels, plus sound effects for all key events | Owner's decision. |
-| D-08 | The intro stays 2D (SVG and CSS) | It already exists, looks good and matches "as in the original". A 3D version adds cost and no story value. |
+| D-08 | Replaced by D-47. The intro stayed 2D (SVG and CSS) | It already existed, looked good and matched "as in the original". |
 | D-10 | Fuel starts counting at descent, and orbit is free | Validated in the POC. Orbit is about dodging, and the planet is about fuel. |
 | D-09 | There is no character named Roger | Owner's decision. The lander is "the lander", and the player is "you". |
 | D-11 | Radar is free, and the laser is the limited resource | Radar exists to make the laser worth aiming. The owner stated that relationship directly. |
@@ -2699,6 +2816,8 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 | D-44 | A radar pulse reads modules in three levels (weak, strong, located), with no distance or direction until located. `RADAR_STRONG_SIGNAL` is a separate export of `core/constants.ts`, and the new state and view fields for items are optional | Owner's decision on 2026-11-06, who chose three levels over a yes or no signal: from the landing point, 9 of 12 items are out of radar range, and a hot-or-cold reading makes the search a choice that spends fuel. Keeping these apart leaves the frozen constants and the locked fixtures as they are. The 100 m value is a first estimate until playtests. |
 | D-45 | A restart plays only the exit of the launch, and the mission clock starts with `ORBIT` | Owner's decision on 2026-11-06, who approved changing the test that counted the clock from `DEPARTURE`. A player restarts often, and 7 s each time would wear. Counting the launch would then reward restarting. |
 | D-46 | The launch's timings live in `content/launch.ts`, not in `core`, which only knows `DEPARTURE_TIME`. `TEST_CONSTANTS.DEPARTURE_TIME` stays 3 | Nothing in `core` depends on the steps, and a new field of `GameConstants` would change the frozen constants. ORB-01 still checks what it tests, that the phase changes at `DEPARTURE_TIME`. T-LAUNCH checks that the real value matches the timeline. |
+| D-47 | The intro and the ending are 3D, drawn by `render/cinematics/` and loaded on demand. The SVG scenes stay as the fallback, and the 3D drawing is off under `--mode e2e` unless a scenario asks for it | Owner's decision on 2026-11-06, which replaces D-08. The fallback keeps the story for reduced motion, for machines without WebGL 2 and during the load, and keeps the intro's existing tests true. A controlled clock would draw every frame of a long story on a software renderer. |
+| D-48 | The congratulations screen comes first, and its button leads into the transmission. Its text no longer says that the player came back or that it was not too late | Owner's decision on 2026-11-06. The player should believe that the game has ended, so that the message is a surprise. "There is still time" could not follow "It was not too late". |
 | D-29 | The automatic default of the quality setting only picks Low or Medium, and only on a first load with no save. It does not run under `--mode e2e` | High raises the pixel ratio above 1, which is what broke the 1% lows in section 10.1, so it stays the player's choice. Scenarios need a stable setting. |
 
 ### Open decisions, with the default used in this spec

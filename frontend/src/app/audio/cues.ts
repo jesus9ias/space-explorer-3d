@@ -67,9 +67,12 @@ function cueForEvent(event: GameEvent): Cue | null {
     case 'ItemExposed':
       return plain('expose');
     case 'RadarPulse':
+      if (event.result === 'found' || event.signal?.reading === 'located') {
+        return { id: 'radar', rate: RADAR_RATE.inRange };
+      }
       return {
         id: 'radar',
-        rate: event.result === 'no-signal' ? RADAR_RATE.nothing : RADAR_RATE.inRange,
+        rate: event.signal?.reading === 'strong' ? RADAR_RATE.strongSignal : RADAR_RATE.nothing,
       };
     case 'EscapeWarning':
     case 'CannotDrive':

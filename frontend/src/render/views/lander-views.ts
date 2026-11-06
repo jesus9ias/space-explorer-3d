@@ -35,7 +35,6 @@ const ITEM_COLOR = 0xffd24d;
 const ITEM_EMISSIVE = 0xcc8800;
 const BEACON_HEIGHT = 30;
 const RING_SECONDS = 1;
-const RING_RADIUS = 50;
 const EXPLOSION_LIGHT = 300;
 
 const isLanderHidden = ({ state }: Frame) => state.phase === 'DEPARTURE' && state.phaseTime < 0.6;
@@ -190,8 +189,12 @@ interface LitSite {
 
 /** Minerals and items, with their beacons. */
 export function createSitesView(level: LevelConfig, scene: THREE.Scene): View {
-  const place = (crystal: SiteModel['crystal'], color: THREE.ColorRepresentation): SiteModel => {
-    const beacon = createBeacon();
+  const place = (
+    crystal: SiteModel['crystal'],
+    color: THREE.ColorRepresentation,
+    beaconColor?: THREE.ColorRepresentation,
+  ): SiteModel => {
+    const beacon = createBeacon(beaconColor);
     scene.add(crystal.group, beacon);
     return { crystal, beacon, lightColor: new THREE.Color(color) };
   };
@@ -200,7 +203,7 @@ export function createSitesView(level: LevelConfig, scene: THREE.Scene): View {
   );
   // Optional items share one clearly different look (spec 9.1).
   const items = level.items.map(() =>
-    place(createCrystalModel(ITEM_COLOR, ITEM_EMISSIVE), ITEM_COLOR),
+    place(createCrystalModel(ITEM_COLOR, ITEM_EMISSIVE), ITEM_COLOR, ITEM_COLOR),
   );
   const lights = Array.from({ length: CRYSTAL_LIGHTS }, () => {
     const light = new THREE.PointLight(0xffffff, 0, CRYSTAL_LIGHT_RANGE, 1.2);
@@ -291,7 +294,7 @@ export function createEffectsView(
       if (ringTime >= 0) {
         ringTime += seconds;
         const k = ringTime / RING_SECONDS;
-        ring.scale.setScalar(Math.max(0.01, k * RING_RADIUS));
+        ring.scale.setScalar(Math.max(0.01, k * state.params.radarRadius));
         (ring.material as THREE.MeshBasicMaterial).opacity = 0.8 * (1 - k);
         if (k >= 1) {
           ringTime = -1;

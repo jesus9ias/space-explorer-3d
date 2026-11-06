@@ -52,12 +52,12 @@ export function createRadarRing(): THREE.Mesh {
   );
 }
 
-export function createBeacon(): THREE.Mesh {
+export function createBeacon(color: THREE.ColorRepresentation = 0x66ffff): THREE.Mesh {
   return overlay(
     new THREE.Mesh(
       new THREE.CylinderGeometry(0.5, 0.5, 60, 10),
       new THREE.MeshBasicMaterial({
-        color: 0x66ffff,
+        color,
         transparent: true,
         opacity: 0.45,
         depthWrite: false,

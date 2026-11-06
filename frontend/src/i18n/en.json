@@ -45,7 +45,15 @@
     "cargo": "Cargo: {{count}} item (unconfirmed)",
     "compassMineral": "{{distance}} m ({{site}})",
     "compassRadar": "Use radar",
-    "compassEscape": "{{metres}} m to escape"
+    "compassEscape": "{{metres}} m to escape",
+    "signalNone": "No signals on this planet",
+    "signalRecovered": "Module already recovered here",
+    "signalUnknown": "Unknown signal on the planet",
+    "signalWeak": "Unknown signal: weak",
+    "signalStrong": "Unknown signal: strong",
+    "signalLocated": "Module: {{distance}} m ({{site}})",
+    "signalNeedsTool": "Needs a tool you do not have yet",
+    "mineralEcho": "Buried mineral: ~{{metres}} m"
   },
   "site": {
     "surface": "surface",
@@ -71,7 +79,14 @@
     "earlyEscape": "Warning: leaving now fails the mission ({{metres}} m left)",
     "radarFound": "Buried mineral located! Land on the beacon and dig with E",
     "radarNoSignal": "No signal",
-    "radarDistance": "Weak signal: about {{metres}} m away. Move and try again",
+    "radarDistance": "Buried mineral: about {{metres}} m away. Move and try again",
+    "radarSignalLocated": "Signal located! Follow the gold beacon and the Module reading",
+    "radarSignalStrong": "Strong signal: something is close. Move and try again",
+    "radarSignalWeak": "Weak signal: something is far away. Move and try again",
+    "signalNeedsTool": "Something is buried here, but you need a tool you do not have yet",
+    "escapeSignalLeft": "There is still a signal on this planet. Look for it or escape",
+    "hopSignal": "Space: hop, WASD: steer in the air. Q: radar to trace signals",
+    "touch_hopSignal": "Thrust: hop, pad: steer in the air. Radar traces signals",
     "sinking": "No turbines here: the lander can't move in this liquid",
     "touch_orbitControls": "Pad: move. Thrust: up. Boost: faster. Survive until the atmosphere!",
     "touch_brake": "Hold Thrust to brake",
@@ -447,7 +462,7 @@
     },
     "radar_array": {
       "name": "Radar Array",
-      "effect": "Radar radius 90 m, and a weak signal also shows the direction"
+      "effect": "Radar radius 90 m, and an out-of-range pulse also shows the direction"
     },
     "prospector": {
       "name": "Prospector Scanner",

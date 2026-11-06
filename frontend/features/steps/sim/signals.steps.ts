@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { Given, Then } from '@cucumber/cucumber';
 import { hudView, messageForEvent } from '../../../src/app/viewmodels/hud';
+import type { LevelConfig } from '../../../src/content/types';
 import type { ItemState, MissionState } from '../../../src/core/mission/types';
 import { itemSignal } from '../../../src/core/tools/tools';
 import {
@@ -63,15 +64,10 @@ Given('a mission on a level with no items', function (this: SimWorld) {
 });
 
 Given('a mission on a level whose only item is already in storage', function (this: SimWorld) {
-  const level = {
-    wind: 0,
-    items: [{ id: 'kept', moduleId: 'gyro', type: 'surface', requires: [], x: 40, z: 0 }],
-  } as const;
-  this.begin(
-    parkedAt(
-      newMission({ level: { ...level, items: [...level.items] }, collectedItems: ['kept'] }),
-    ),
-  );
+  const items: LevelConfig['items'] = [
+    { id: 'kept', moduleId: 'gyro', type: 'surface', requires: [], x: 40, z: 0 },
+  ];
+  this.begin(parkedAt(newMission({ level: { wind: 0, items }, collectedItems: ['kept'] })));
 });
 
 Given(
@@ -110,6 +106,15 @@ Given(
         items: [surfaceItem(parked, itemFar)],
       }),
     );
+  },
+);
+
+Given(
+  'an uncollected item {int} metres from the lander on a level with no buried minerals',
+  function (this: SimWorld, d: number) {
+    const parked = parkedAt(newMission({ level: { wind: 0 } }));
+    const known = withMinerals(parked, [mineralAt(parked, 'surface', 60, 0)]);
+    this.begin(withState(known, { items: [surfaceItem(parked, d)] }));
   },
 );
 

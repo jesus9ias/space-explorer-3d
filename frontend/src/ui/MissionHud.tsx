@@ -1,5 +1,11 @@
 import { useTranslation } from 'react-i18next';
-import type { CompassView, HudView, PlanetHudView } from './view-types';
+import type {
+  CompassView,
+  HudView,
+  MineralEchoView,
+  PlanetHudView,
+  SignalView,
+} from './view-types';
 
 function Gauge({
   label,
@@ -58,6 +64,48 @@ function Compass({ compass }: { compass: CompassView }) {
           site: t(`site.${compass.siteType}`),
         })}
       </div>
+    </div>
+  );
+}
+
+function Signal({ signal }: { signal: SignalView }) {
+  const { t } = useTranslation();
+  if (signal.kind === 'located') {
+    return (
+      <div className="hud-box">
+        <Arrow degrees={signal.angleDegrees} />
+        <div>
+          {t('hud.signalLocated', {
+            distance: signal.distance,
+            site: t(`site.${signal.siteType}`),
+          })}
+        </div>
+        {!signal.reachable && <div>{t('hud.signalNeedsTool')}</div>}
+      </div>
+    );
+  }
+  if (signal.kind === 'unknown') {
+    const keys = { weak: 'hud.signalWeak', strong: 'hud.signalStrong' };
+    return (
+      <div className="hud-box">
+        {signal.angleDegrees !== null && <Arrow degrees={signal.angleDegrees} />}
+        <div>{t(signal.reading ? keys[signal.reading] : 'hud.signalUnknown')}</div>
+      </div>
+    );
+  }
+  return (
+    <div className="hud-box">
+      {t(signal.kind === 'none' ? 'hud.signalNone' : 'hud.signalRecovered')}
+    </div>
+  );
+}
+
+function MineralEcho({ echo }: { echo: MineralEchoView }) {
+  const { t } = useTranslation();
+  return (
+    <div className="hud-box">
+      {echo.angleDegrees !== null && <Arrow degrees={echo.angleDegrees} />}
+      <div>{t('hud.mineralEcho', { metres: echo.metres })}</div>
     </div>
   );
 }
@@ -123,6 +171,8 @@ export function MissionHud({ view }: { view: HudView }) {
             </div>
           )}
           <Compass compass={planet.compass} />
+          {planet.mineralEcho && <MineralEcho echo={planet.mineralEcho} />}
+          {planet.signal && <Signal signal={planet.signal} />}
         </div>
       )}
       {prompt && <div className="hud-prompt">{t(`prompt.${prompt.key}`, prompt.params)}</div>}

@@ -98,6 +98,7 @@ export function createMission(params: MissionParams, options: MissionOptions): M
     boosting: false,
     moveHeld: false,
     radarCooldown: 0,
+    lastPulse: null,
     strandedTime: 0,
     escapeArmed: false,
     escapeWarnCooldown: 0,

@@ -2167,6 +2167,11 @@ kbd {
   text-align: center;
 }
 
+/* Wraps long readings, so that on a phone this panel never covers the left one. */
+.hud-box {
+  max-width: 160px;
+}
+
 .hud-hp {
   font-size: 18px;
   font-weight: 600;

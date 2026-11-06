@@ -3,8 +3,22 @@ import { escapeReserve } from '../../core/flight/reserve';
 import type { GameEvent } from '../../core/mission/events';
 import type { MissionState } from '../../core/mission/types';
 import { groundY, seaHeight } from '../../core/terrain/terrain';
-import { compass } from '../../core/tools/tools';
-import type { CompassView, HudView, PlanetHudView, PromptView } from '../../ui/view-types';
+import {
+  canReach,
+  compass,
+  hasUnknownItem,
+  itemSignal,
+  itemToDigHere,
+  mineralEcho,
+} from '../../core/tools/tools';
+import type {
+  CompassView,
+  HudView,
+  MineralEchoView,
+  PlanetHudView,
+  PromptView,
+  SignalView,
+} from '../../ui/view-types';
 
 const TINT_OFFSET = 1.5;
 
@@ -45,6 +59,39 @@ function compassView(state: MissionState): CompassView {
   };
 }
 
+function signalView(state: MissionState): SignalView | null {
+  const signal = itemSignal(state);
+  switch (signal.kind) {
+    case 'clear':
+      return null;
+    case 'unknown':
+      return {
+        kind: 'unknown',
+        reading: signal.reading,
+        angleDegrees: signal.direction && angleOf(signal.direction.x, signal.direction.z),
+      };
+    case 'located':
+      return {
+        kind: 'located',
+        siteType: signal.siteType,
+        distance: Math.round(signal.distance),
+        angleDegrees: angleOf(signal.dx, signal.dz),
+        reachable: signal.reachable,
+      };
+    default:
+      return signal;
+  }
+}
+
+function mineralEchoView(state: MissionState): MineralEchoView | null {
+  const echo = mineralEcho(state);
+  if (!echo) return null;
+  return {
+    metres: echo.distance,
+    angleDegrees: echo.direction && angleOf(echo.direction.x, echo.direction.z),
+  };
+}
+
 function planetView(state: MissionState): PlanetHudView {
   const c = state.constants;
   const { params, lander } = state;
@@ -76,10 +123,20 @@ function planetView(state: MissionState): PlanetHudView {
     mineralsCollected: state.minerals.filter((mineral) => mineral.collected).length,
     mineralsTotal: state.minerals.length,
     cargoItems: state.items.filter((item) => item.collected).length,
+    signal: signalView(state),
+    mineralEcho: mineralEchoView(state),
   };
 }
 
 const prompt = (key: string, params: Record<string, number> = {}): PromptView => ({ key, params });
+
+/** What to do parked over a located buried item, if anything. */
+function itemSitePrompt(state: MissionState): PromptView | null {
+  const item = itemToDigHere(state);
+  if (!item) return null;
+  if (!canReach(state, item)) return prompt('signalNeedsTool');
+  return state.laser > 0 ? prompt('dig') : null;
+}
 
 function parkedPrompt(state: MissionState): PromptView {
   const c = state.constants;
@@ -93,7 +150,10 @@ function parkedPrompt(state: MissionState): PromptView {
       mineral.detected && Math.hypot(mineral.x - lander.x, mineral.z - lander.z) < c.CRATER_RADIUS,
   );
   if (onSite) return prompt('dig');
-  return prompt(buried.some((mineral) => !mineral.detected) ? 'hopRadar' : 'hop');
+  const onItem = itemSitePrompt(state);
+  if (onItem) return onItem;
+  if (buried.some((mineral) => !mineral.detected)) return prompt('hopRadar');
+  return prompt(hasUnknownItem(state) ? 'hopSignal' : 'hop');
 }
 
 function promptFor(state: MissionState, extras: HudExtras): PromptView | null {
@@ -109,7 +169,7 @@ function promptFor(state: MissionState, extras: HudExtras): PromptView | null {
   }
   if (extras.laserHeld && !lander.parked) return prompt('landFirst');
   if (phase === 'ESCAPE') {
-    if (lander.parked) return prompt('escapeHold');
+    if (lander.parked) return itemSitePrompt(state) ?? prompt('escapeHold');
     return prompt('escapeClimb', { metres: Math.ceil(state.constants.START_ALTITUDE - lander.y) });
   }
   return lander.parked ? parkedPrompt(state) : prompt('brake');
@@ -142,6 +202,7 @@ const TOUCH_PROMPTS = new Set([
   'turbines',
   'hop',
   'hopRadar',
+  'hopSignal',
   'dig',
   'escapeHold',
   'cannotDrive',
@@ -173,9 +234,23 @@ export function messageForEvent(event: GameEvent): TimedMessage | null {
     case 'EscapeWarning':
       return message('earlyEscape', MESSAGE_SECONDS.warning, { metres: event.metresLeft });
     case 'RadarPulse':
+      // This order keeps the message from contradicting what the screen shows (spec 7.3).
       if (event.result === 'found') return message('radarFound', MESSAGE_SECONDS.long);
-      if (event.result === 'no-signal') return message('radarNoSignal', MESSAGE_SECONDS.short);
-      return message('radarDistance', MESSAGE_SECONDS.long, { metres: event.distance });
+      if (event.signal?.reading === 'located') {
+        return message('radarSignalLocated', MESSAGE_SECONDS.long);
+      }
+      if (event.result === 'distance') {
+        return message('radarDistance', MESSAGE_SECONDS.long, { metres: event.distance });
+      }
+      if (event.signal?.reading === 'strong') {
+        return message('radarSignalStrong', MESSAGE_SECONDS.long);
+      }
+      if (event.signal?.reading === 'weak') {
+        return message('radarSignalWeak', MESSAGE_SECONDS.long);
+      }
+      return message('radarNoSignal', MESSAGE_SECONDS.short);
+    case 'SignalLeftBehind':
+      return message('escapeSignalLeft', MESSAGE_SECONDS.long);
     default:
       return null;
   }

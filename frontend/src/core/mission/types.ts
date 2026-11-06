@@ -2,6 +2,7 @@ import type { MineralKind, ModuleId, SiteType, ToolId } from '../../content/type
 import type { GameConstants } from '../constants';
 import type { RandomState } from '../random';
 import type { Crater } from '../terrain/terrain';
+import type { RadarReading } from './events';
 import type { MissionParams } from './params';
 
 export interface InputFrame {
@@ -93,6 +94,8 @@ export interface MineralState extends SiteState {
 export interface ItemState extends SiteState {
   moduleId: ModuleId;
   requires: ToolId[];
+  /** Located by the radar. Lasts for the whole mission (spec 7.3). */
+  detected?: boolean;
 }
 
 /** Plain data only, so that a mission can be compared and copied. */
@@ -122,6 +125,8 @@ export interface MissionState {
   boosting: boolean;
   moveHeld: boolean;
   radarCooldown: number;
+  /** What the last pulse read. The HUD keeps it until the next one. */
+  lastPulse: RadarReading | null;
   strandedTime: number;
   escapeArmed: boolean;
   escapeWarnCooldown: number;

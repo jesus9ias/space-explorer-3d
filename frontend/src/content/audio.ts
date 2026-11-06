@@ -61,4 +61,4 @@ export const OPEN_CUTOFF_HZ = 20000;
 export const CUTOFF_FADE_SECONDS = 0.15;
 
 export const CRASH_RATE = { asteroid: 1, pirate: 1.25 };
-export const RADAR_RATE = { nothing: 1, inRange: 1.5 };
+export const RADAR_RATE = { nothing: 1, strongSignal: 1.25, inRange: 1.5 };

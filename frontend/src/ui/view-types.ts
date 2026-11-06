@@ -17,6 +17,23 @@ export type CompassView =
   | { kind: 'escape'; metresLeft: number }
   | null;
 
+export type SignalView =
+  | { kind: 'none' }
+  | { kind: 'recovered' }
+  | { kind: 'unknown'; reading: 'weak' | 'strong' | null; angleDegrees: number | null }
+  | {
+      kind: 'located';
+      siteType: SiteType;
+      distance: number;
+      angleDegrees: number;
+      reachable: boolean;
+    };
+
+export interface MineralEchoView {
+  metres: number;
+  angleDegrees: number | null;
+}
+
 export interface OrbitHudView {
   progressPercent: number;
   boosting: boolean;
@@ -39,6 +56,9 @@ export interface PlanetHudView {
   mineralsCollected: number;
   mineralsTotal: number;
   cargoItems: number;
+  /** Null when every remaining item is in cargo, which its own line already says. */
+  signal?: SignalView | null;
+  mineralEcho?: MineralEchoView | null;
 }
 
 export interface HudView {

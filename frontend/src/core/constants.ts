@@ -101,6 +101,9 @@ export const CONSTANTS = {
 
 export type GameConstants = typeof CONSTANTS;
 
+/** Metres under which a module signal reads strong. Outside the frozen constants (D-44). */
+export const RADAR_STRONG_SIGNAL = 100;
+
 /** The shape of the wind formula in spec 5.2. Levels set its strength. */
 export const WIND_NOISE = {
   ANGLE_RATE: 0.05,

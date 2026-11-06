@@ -45,7 +45,15 @@
     "cargo": "Carga: {{count}} objeto (sin confirmar)",
     "compassMineral": "{{distance}} m ({{site}})",
     "compassRadar": "Usa el radar",
-    "compassEscape": "{{metres}} m para escapar"
+    "compassEscape": "{{metres}} m para escapar",
+    "signalNone": "Sin señales en este planeta",
+    "signalRecovered": "Módulo ya recuperado aquí",
+    "signalUnknown": "Señal desconocida en el planeta",
+    "signalWeak": "Señal desconocida: débil",
+    "signalStrong": "Señal desconocida: fuerte",
+    "signalLocated": "Módulo: {{distance}} m ({{site}})",
+    "signalNeedsTool": "Falta una herramienta que aún no tienes",
+    "mineralEcho": "Mineral enterrado: ~{{metres}} m"
   },
   "site": {
     "surface": "superficie",
@@ -71,7 +79,14 @@
     "earlyEscape": "Atención: salir ahora hace fallar la misión (faltan {{metres}} m)",
     "radarFound": "¡Mineral enterrado localizado! Aterriza en la baliza y cava con E",
     "radarNoSignal": "Sin señal",
-    "radarDistance": "Señal débil: a unos {{metres}} m. Muévete y prueba otra vez",
+    "radarDistance": "Mineral enterrado: a unos {{metres}} m. Muévete y prueba otra vez",
+    "radarSignalLocated": "¡Señal localizada! Sigue la baliza dorada y la lectura de Módulo",
+    "radarSignalStrong": "Señal fuerte: hay algo cerca. Muévete y prueba otra vez",
+    "radarSignalWeak": "Señal débil: hay algo lejos. Muévete y prueba otra vez",
+    "signalNeedsTool": "Aquí hay algo enterrado, pero falta una herramienta que aún no tienes",
+    "escapeSignalLeft": "Aún hay una señal en este planeta. Búscala o escapa",
+    "hopSignal": "Espacio: saltar, WASD: dirigir en el aire. Q: radar para rastrear señales",
+    "touch_hopSignal": "Empuje: saltar, cruceta: dirigir en el aire. El radar rastrea señales",
     "sinking": "Sin turbinas: el módulo no puede moverse en este líquido",
     "touch_orbitControls": "Cruceta: mover. Empuje: subir. Turbo: más rápido. ¡Sobrevive hasta la atmósfera!",
     "touch_brake": "Mantén Empuje para frenar",
@@ -447,7 +462,7 @@
     },
     "radar_array": {
       "name": "Antena de radar",
-      "effect": "Radio de radar de 90 m, y una señal débil también indica la dirección"
+      "effect": "Radio de radar de 90 m, y un pulso fuera de alcance también indica la dirección"
     },
     "prospector": {
       "name": "Escáner de prospección",

@@ -91,5 +91,5 @@ Feature: Module signals
 
   @SIG-14
   Scenario: The radar is suggested when only a module is left to find
-    Given an uncollected item 150 metres from the lander
+    Given an uncollected item 150 metres from the lander on a level with no buried minerals
     Then the prompt is "hopSignal"

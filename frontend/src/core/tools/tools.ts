@@ -1,6 +1,6 @@
 import type { SiteType } from '../../content/types';
-import { TIME_EPSILON } from '../constants';
-import type { GameEvent } from '../mission/events';
+import { RADAR_STRONG_SIGNAL, TIME_EPSILON } from '../constants';
+import type { GameEvent, ModuleSignal, RadarResult } from '../mission/events';
 import { setPhase } from '../mission/transitions';
 import type { InputFrame, ItemState, MineralState, MissionState } from '../mission/types';
 import { digCrater, groundY } from '../terrain/terrain';
@@ -10,6 +10,25 @@ export type CompassReading =
   | { kind: 'use-radar' }
   | { kind: 'escape'; metresLeft: number }
   | null;
+
+export type ItemSignal =
+  | { kind: 'none' }
+  | { kind: 'recovered' }
+  | { kind: 'clear' }
+  | {
+      kind: 'unknown';
+      reading: 'weak' | 'strong' | null;
+      direction: { x: number; z: number } | null;
+    }
+  | {
+      kind: 'located';
+      id: string;
+      siteType: SiteType;
+      dx: number;
+      dz: number;
+      distance: number;
+      reachable: boolean;
+    };
 
 export function roundDistance(distance: number, step: number): number {
   return Math.round(distance / step) * step;
@@ -21,17 +40,36 @@ function horizontalDistance(state: MissionState, site: { x: number; z: number })
   return Math.hypot(site.x - state.lander.x, site.z - state.lander.z);
 }
 
-function pulseRadar(state: MissionState, events: GameEvent[]): void {
+function directionTo(state: MissionState, site: { x: number; z: number }, distance: number) {
+  return { x: (site.x - state.lander.x) / distance, z: (site.z - state.lander.z) / distance };
+}
+
+/** Marks the items in range, and reads the nearest one still out of reach (spec 7.3). */
+function readModules(state: MissionState): ModuleSignal | undefined {
+  const { radarRadius, radarShowsDirection } = state.params;
+  const remaining = state.items
+    .filter((item) => !item.collected)
+    .map((item) => ({ item, distance: horizontalDistance(state, item) }));
+  const inRange = remaining.filter(({ distance }) => distance < radarRadius);
+  for (const { item } of inRange) {
+    item.detected = true;
+    item.beaconTime = state.constants.BEACON_TIME;
+  }
+  if (inRange.length > 0) return { reading: 'located' };
+
+  const nearest = remaining
+    .filter(({ item }) => !item.detected)
+    .sort((a, b) => a.distance - b.distance)[0];
+  if (!nearest) return remaining.length > 0 ? { reading: 'located' } : undefined;
+  return {
+    reading: nearest.distance < RADAR_STRONG_SIGNAL ? 'strong' : 'weak',
+    ...(radarShowsDirection && { direction: directionTo(state, nearest.item, nearest.distance) }),
+  };
+}
+
+function readMinerals(state: MissionState): RadarResult {
   const c = state.constants;
   const { radarRadius, radarShowsDirection } = state.params;
-  state.radarCooldown = c.RADAR_COOLDOWN;
-
-  for (const item of state.items) {
-    if (!item.collected && horizontalDistance(state, item) < radarRadius) {
-      item.beaconTime = c.BEACON_TIME;
-    }
-  }
-
   const hidden = state.minerals
     .filter((mineral) => mineral.type === 'buried' && !mineral.exposed && !mineral.collected)
     .map((mineral) => ({ mineral, distance: horizontalDistance(state, mineral) }))
@@ -43,27 +81,26 @@ function pulseRadar(state: MissionState, events: GameEvent[]): void {
       mineral.detected = true;
       mineral.beaconTime = c.BEACON_TIME;
     }
-    events.push({ type: 'RadarPulse', result: 'found', count: inRange.length });
-    return;
+    return { result: 'found', count: inRange.length };
   }
 
   const nearest = hidden[0];
-  if (!nearest) {
-    events.push({ type: 'RadarPulse', result: 'no-signal' });
-    return;
-  }
-  const direction = radarShowsDirection
-    ? {
-        x: (nearest.mineral.x - state.lander.x) / nearest.distance,
-        z: (nearest.mineral.z - state.lander.z) / nearest.distance,
-      }
-    : undefined;
-  events.push({
-    type: 'RadarPulse',
+  if (!nearest) return { result: 'no-signal' };
+  return {
     result: 'distance',
     distance: roundDistance(nearest.distance, c.RADAR_ROUNDING),
-    ...(direction && { direction }),
-  });
+    ...(radarShowsDirection && {
+      direction: directionTo(state, nearest.mineral, nearest.distance),
+    }),
+  };
+}
+
+function pulseRadar(state: MissionState, events: GameEvent[]): void {
+  state.radarCooldown = state.constants.RADAR_COOLDOWN;
+  const signal = readModules(state);
+  const reading = { ...readMinerals(state), ...(signal && { signal }) };
+  state.lastPulse = reading;
+  events.push({ type: 'RadarPulse', ...reading });
 }
 
 function fireLaser(state: MissionState, input: InputFrame, dt: number): void {
@@ -148,7 +185,76 @@ export function stepTools(
   const allCollected = state.minerals.every((mineral) => mineral.collected);
   if (allCollected && (state.phase === 'DESCENT' || state.phase === 'SURFACE')) {
     setPhase(state, events, 'ESCAPE');
+    if (state.items.some((item) => !item.collected)) events.push({ type: 'SignalLeftBehind' });
   }
+}
+
+const isLocated = (item: ItemState) =>
+  item.detected === true || (item.type === 'buried' && item.exposed);
+
+/** Whether the mission has the tools an item needs. */
+export const canReach = (state: MissionState, item: ItemState) =>
+  item.requires.every((tool) => state.params.tools.includes(tool));
+
+/** Whether an item on the planet is still not located. */
+export const hasUnknownItem = (state: MissionState) =>
+  state.items.some((item) => !item.collected && !isLocated(item));
+
+/** A located buried item under the lander, still covered. */
+export function itemToDigHere(state: MissionState): ItemState | undefined {
+  return state.items.find(
+    (item) =>
+      isLocated(item) &&
+      item.type === 'buried' &&
+      !item.exposed &&
+      !item.collected &&
+      horizontalDistance(state, item) < state.constants.CRATER_RADIUS,
+  );
+}
+
+/** What the planet's modules look like to the player (spec 7.3). */
+export function itemSignal(state: MissionState): ItemSignal {
+  if (state.items.length === 0) {
+    return state.params.level.items.length > 0 ? { kind: 'recovered' } : { kind: 'none' };
+  }
+  const remaining = state.items.filter((item) => !item.collected);
+  if (remaining.length === 0) return { kind: 'clear' };
+
+  const nearest = remaining
+    .filter(isLocated)
+    .map((item) => ({ item, distance: horizontalDistance(state, item) }))
+    .sort((a, b) => a.distance - b.distance)[0];
+  if (!nearest) {
+    const signal = state.lastPulse?.signal;
+    const reading = signal?.reading;
+    if (reading === 'weak' || reading === 'strong') {
+      return { kind: 'unknown', reading, direction: signal?.direction ?? null };
+    }
+    return { kind: 'unknown', reading: null, direction: null };
+  }
+
+  const { item, distance } = nearest;
+  return {
+    kind: 'located',
+    id: item.id,
+    siteType: item.type,
+    dx: item.x - state.lander.x,
+    dz: item.z - state.lander.z,
+    distance,
+    reachable: canReach(state, item),
+  };
+}
+
+/** The last distance the radar gave to a mineral still hidden (spec 5.4). */
+export function mineralEcho(
+  state: MissionState,
+): { distance: number; direction: { x: number; z: number } | null } | null {
+  const pulse = state.lastPulse;
+  if (pulse?.result !== 'distance') return null;
+  const hidden = state.minerals.some(
+    (mineral) => mineral.type === 'buried' && !mineral.exposed && !mineral.collected,
+  );
+  return hidden ? { distance: pulse.distance, direction: pulse.direction ?? null } : null;
 }
 
 /** What the compass shows. Items never appear on it (spec 7.3). */

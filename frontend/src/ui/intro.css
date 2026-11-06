@@ -580,12 +580,9 @@ html:has(.closing-story) {
   height: 100%;
 }
 
-/* A soft dark band keeps the text readable over bright windows and planets. */
-.closing-story .cinematic::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse 65% 40% at 50% 50%, rgb(0 0 0 / 45%), transparent 100%);
+/* It continues the picture of the last screen. */
+.cinematic--seamless {
+  animation: none;
 }
 
 /* Once covered, the drawn scene does not need to keep animating. */
@@ -599,6 +596,21 @@ html:has(.closing-story) {
 .transmission .intro__paragraph {
   font-size: 18px;
   text-shadow: none;
+}
+
+/* The apparent end of the story, in the box of the transmission. */
+.closing-story .transmission h1 {
+  margin: 0 0 8px;
+  font-size: 24px;
+}
+
+.closing-story .transmission p:not(.transmission__sender) {
+  margin: 0 0 8px;
+  line-height: 1.5;
+}
+
+.closing-story .transmission .dialog__actions {
+  justify-content: flex-end;
 }
 
 /* The transmissions of Central Command, in the intro and the ending. */

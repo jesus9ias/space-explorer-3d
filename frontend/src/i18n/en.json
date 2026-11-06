@@ -435,7 +435,7 @@
   },
   "outro": {
     "sender": "Incoming transmission · Central Command",
-    "line1": "This is Central Command.",
+    "line1": "Wait… new information is coming in.",
     "line2": "We have detected a wormhole near your position. It leads to a region of the galaxy even farther away.",
     "line3": "New planets to explore, new dangers, but also new chances to save the future of Earth.",
     "line4": "For what you have achieved, you are reassigned. Once again we trust you with the future of everyone.",
@@ -443,7 +443,7 @@
   },
   "congratulations": {
     "title": "Congratulations!",
-    "body": "You reached the edge of the map, and your minerals are already on their way home.",
+    "body": "Mission accomplished, explorer. Thanks to your effort, it was not too late for civilization. Now, come back to Earth.",
     "story": "Far behind you, one by one, the windows of the city light up again.",
     "back": "Back to missions"
   },

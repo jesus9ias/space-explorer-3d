@@ -10,10 +10,10 @@ export function shotProgress(elapsedMs: number, durationMs: number): number {
 /** How much of the picture is covered in black, at the start and at the end of a shot. */
 export function shotBlackness(
   elapsedMs: number,
-  timing: { durationMs: number; fadeOut: boolean },
+  timing: { durationMs: number; fadeOut: boolean; fadeIn?: boolean },
   fadeMs: number,
 ): number {
-  const entering = 1 - clamp01(elapsedMs / fadeMs);
+  const entering = timing.fadeIn === false ? 0 : 1 - clamp01(elapsedMs / fadeMs);
   if (!timing.fadeOut) return entering;
   const leaving = clamp01((elapsedMs - (timing.durationMs - fadeMs)) / fadeMs);
   return Math.max(entering, leaving);
@@ -51,16 +51,9 @@ export function wormholeEntry(progress: number): WormholeEntry {
   };
 }
 
-const RELIT_DARKNESS = 0.55;
-
 /** How much of the city has gone dark, over the blackout. */
 export function blackoutAt(progress: number): number {
   return smoothstep(progress, 0.05, 0.95);
-}
-
-/** How much of the city is still dark, when its first windows come back in the ending. */
-export function relightAt(progress: number): number {
-  return 1 - (1 - RELIT_DARKNESS) * smoothstep(progress, 0.15, 0.95);
 }
 
 const SIGNAL_LIGHTS = 3;

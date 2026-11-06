@@ -13,7 +13,7 @@ export type CinematicShot =
   | 'intro-mineral'
   | 'intro-arrival'
   | 'outro-approach'
-  | 'outro-earth'
+  | 'outro-wait'
   | 'outro-wormhole'
   | 'outro-beyond'
   | 'outro-dock'
@@ -24,6 +24,8 @@ export interface ShotTiming {
   durationMs: number;
   /** Whether it ends in black. One that does not holds its last picture for as long as needed. */
   fadeOut: boolean;
+  /** False when it continues the last picture, so it does not come out of black. */
+  fadeIn?: boolean;
 }
 
 export const CINEMATIC_FADE_MS = 700;
@@ -33,7 +35,12 @@ export const STILL_PROGRESS = 0.6;
 export const OUTRO_ENTRY_MS = 11000;
 /** Must cover the two-stage exit of `.intro[data-exiting]` in the styles. */
 export const OUTRO_EXIT_DURATION_MS = 1200;
-export const OUTRO_REPLAY_APPROACH_MS = 9000;
+/** How long the congratulations stay before moving on by themselves (spec 8.1). */
+export const OUTRO_CONGRATULATIONS_MS = 15000;
+export const OUTRO_REPLAY_APPROACH_MS = OUTRO_CONGRATULATIONS_MS;
+/** The silence between the apparent end and the interruption. */
+export const OUTRO_PAUSE_MS = 2000;
+const OUTRO_WAIT_LINE_MS = 4500;
 export const OUTRO_TYPE_MS_PER_CHARACTER = 32;
 /** How long the lander takes to arrive and the door to open, behind the congratulations. */
 const OUTRO_APPROACH_MS = 16000;
@@ -51,7 +58,7 @@ export const SHOTS: Record<CinematicShot, ShotTiming> = {
   'intro-mineral': paragraph,
   'intro-arrival': { ...paragraph, fadeOut: false },
   'outro-approach': { durationMs: OUTRO_APPROACH_MS, fadeOut: false },
-  'outro-earth': { durationMs: 6000, fadeOut: true },
+  'outro-wait': { durationMs: OUTRO_PAUSE_MS + OUTRO_WAIT_LINE_MS, fadeOut: true, fadeIn: false },
   'outro-wormhole': { durationMs: 11000, fadeOut: true },
   'outro-beyond': { durationMs: 11000, fadeOut: true },
   'outro-dock': { durationMs: 11000, fadeOut: true },
@@ -76,12 +83,12 @@ export const OUTRO_ENTRY_SHOT: CinematicShot = 'outro-entry';
 
 /** The lines of the transmission, whose text is `outro.line1` and so on in i18n. */
 export const OUTRO_LINES: readonly { shot: CinematicShot; durationMs: number }[] = [
-  'outro-earth' as const,
-  'outro-wormhole' as const,
-  'outro-beyond' as const,
-  'outro-dock' as const,
-  'outro-turn' as const,
-].map((shot) => ({ shot, durationMs: SHOTS[shot].durationMs }));
+  { shot: 'outro-wait', durationMs: OUTRO_WAIT_LINE_MS },
+  ...(['outro-wormhole', 'outro-beyond', 'outro-dock', 'outro-turn'] as const).map((shot) => ({
+    shot,
+    durationMs: SHOTS[shot].durationMs,
+  })),
+];
 
 /** The worlds of the cinematics, drawn by the game's planet generator from these changes. */
 export interface WorldLook {

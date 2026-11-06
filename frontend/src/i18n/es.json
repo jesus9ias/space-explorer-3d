@@ -435,7 +435,7 @@
   },
   "outro": {
     "sender": "Transmisión entrante · Comando Central",
-    "line1": "Aquí Comando Central.",
+    "line1": "Espera… está llegando nueva información.",
     "line2": "Hemos detectado, cerca de tu posición, un agujero de gusano que conduce a una región aún más lejana de la galaxia.",
     "line3": "Nuevos planetas por explorar, nuevos peligros, pero también nuevas oportunidades de salvar el futuro de la Tierra.",
     "line4": "Por tus logros, quedas reasignado. Te confiamos de nuevo el futuro de todos.",
@@ -443,7 +443,7 @@
   },
   "congratulations": {
     "title": "¡Felicidades!",
-    "body": "Llegaste al borde del mapa y tus minerales ya van camino a casa.",
+    "body": "Misión cumplida, explorador. Gracias a tu esfuerzo no ha sido demasiado tarde para la civilización. Ahora, regresa a la Tierra.",
     "story": "Muy lejos, una a una, las ventanas de la ciudad vuelven a encenderse.",
     "back": "Volver a misiones"
   },

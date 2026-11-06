@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { smoothstep } from '../calc/camera';
-import { blackoutAt, relightAt } from '../calc/cinematic';
+import { blackoutAt } from '../calc/cinematic';
 import { createCityModel } from '../models/city';
 import { aim, between, type CinematicSet } from './set';
 
-/** The city of the story: lit at dusk, dark in the crisis, and coming back in the ending. */
+/** The city of the story: lit at dusk, and dark in the crisis. */
 export function createCitySet(): CinematicSet {
   const scene = new THREE.Scene();
   const city = createCityModel();
@@ -29,10 +29,6 @@ export function createCitySet(): CinematicSet {
         case 'intro-blackout':
           city.setDarkness(blackoutAt(progress));
           aim(camera, between([120, 130, 600], [-110, 96, 560], k), [0, 104, 0]);
-          return;
-        case 'outro-earth':
-          city.setDarkness(relightAt(progress));
-          aim(camera, between([-170, 90, 590], [-70, 110, 540], k), [0, 104, 0]);
           return;
         default:
       }

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { LevelConfig } from '../../content/types';
 import { smoothstep } from '../calc/camera';
 import { signalGreens } from '../calc/cinematic';
+import { OUTRO_PAUSE_MS, SHOTS } from '../../content/cinematics';
 import { createLanderModel } from '../models/lander';
 import { createMothershipModel } from '../models/mothership';
 import { createPlanetModel } from '../models/planet';
@@ -18,8 +19,10 @@ const LANDER_MIDDLE = 1.1;
 const WAITING = 24;
 const APPROACH_FROM = 130;
 const LEAVING_TO = 110;
-const PLANET_BELOW = 150;
+const PLANET_BELOW = 190;
 const PLANET_SPIN = 0.012;
+/** Where in the shot of the interruption the pause ends, and the signal turns red. */
+const WAIT_RED_FROM = OUTRO_PAUSE_MS / SHOTS['outro-wait'].durationMs;
 
 /**
  * Orbit above a world: the mothership, the lander and the bay's door between them. The lander lies
@@ -105,7 +108,17 @@ export function createOrbitSet(level: LevelConfig, planetDetail: number): Cinema
           const arrived = smoothstep(progress, 0, 0.85);
           const x = doorX - APPROACH_FROM + (APPROACH_FROM - WAITING) * arrived;
           placeLander(x, false, (1 - arrived) * 0.7 + 0.08);
-          aim(camera, [x - 15, 5, 7], [doorX, -14, 0]);
+          aim(camera, [x - 22, 6, 8], [doorX, -3, 0]);
+          return;
+        }
+        case 'outro-wait': {
+          // The end of the approach, held still, until the signal breaks the calm.
+          ship.group.visible = true;
+          setSignal(progress < WAIT_RED_FROM ? 3 : 0);
+          setDoor(1);
+          const x = doorX - WAITING;
+          placeLander(x, false, 0.08);
+          aim(camera, [x - 22, 6, 8], [doorX, -3, 0]);
           return;
         }
         case 'outro-dock': {

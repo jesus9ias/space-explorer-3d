@@ -56,10 +56,9 @@ const BUILDERS: Record<CinematicKind, readonly Builder[]> = {
   ],
   outro: [
     [
-      ['outro-approach', 'outro-dock'],
+      ['outro-approach', 'outro-wait', 'outro-dock'],
       (detail) => createOrbitSet(levelById(TERMINUS_LEVEL_ID), detail),
     ],
-    [['outro-earth'], () => createCitySet()],
     [
       ['outro-wormhole', 'outro-turn', 'outro-entry'],
       (detail) => createWormholeSet(levelById(TERMINUS_LEVEL_ID), detail),

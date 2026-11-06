@@ -14,7 +14,7 @@ interface OutroOverlayProps {
   onSkip(): void;
 }
 
-/** The transmission and the last shot of the ending. It only draws. */
+/** The pause, the transmission and the last shot of the ending. It only draws. */
 export function OutroOverlay({ view, elapsedMs, backdrop, onSkip }: OutroOverlayProps) {
   const { t } = useTranslation();
   const text = t(`outro.line${view.line + 1}`);
@@ -36,6 +36,17 @@ export function OutroOverlay({ view, elapsedMs, backdrop, onSkip }: OutroOverlay
       <button type="button" className="intro__skip" autoFocus onClick={onSkip}>
         {t('intro.skip')}
       </button>
+
+      {view.phase === 'approach' && (
+        <section className="transmission">
+          <p className="transmission__sender">
+            <span className="transmission__dot" aria-hidden="true" />
+            {t('intro.sender')}
+          </p>
+          <p className="transmission__line">{t('congratulations.body')}</p>
+          <p className="transmission__line">{t('congratulations.story')}</p>
+        </section>
+      )}
 
       {view.phase === 'message' && (
         <section key={view.line} className="transmission" role="log" aria-live="polite">

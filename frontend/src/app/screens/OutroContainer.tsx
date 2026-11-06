@@ -69,7 +69,9 @@ export function OutroContainer({
     <OutroOverlay
       view={view}
       elapsedMs={reducedMotion ? WHOLE_LINE_MS : typedMs}
-      backdrop={<CinematicBackdrop cinematic={cinematic} shot={outroShot(view)} />}
+      backdrop={
+        <CinematicBackdrop cinematic={cinematic} shot={outroShot(view)} seamless={!replay} />
+      }
       onSkip={() => dispatch({ type: 'skip' })}
     />
   );

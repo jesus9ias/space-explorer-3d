@@ -66,21 +66,26 @@ export function useCinematicPlayer(
 interface CinematicBackdropProps {
   cinematic: CinematicState;
   shot: CinematicShot;
+  /** It continues the picture of the last screen, so it does not fade in. */
+  seamless?: boolean;
 }
 
 /** The picture behind the story: the shot, or a dark cover while it is being built. */
-export function CinematicBackdrop({ cinematic, shot }: CinematicBackdropProps) {
-  if (cinematic.player) return <CinematicCanvas player={cinematic.player} shot={shot} />;
+export function CinematicBackdrop({ cinematic, shot, seamless = false }: CinematicBackdropProps) {
+  if (cinematic.player) {
+    return <CinematicCanvas player={cinematic.player} shot={shot} seamless={seamless} />;
+  }
   return cinematic.pending ? <div className="cinematic" aria-hidden="true" /> : null;
 }
 
 interface CinematicCanvasProps {
   player: CinematicPlayer;
   shot: CinematicShot;
+  seamless?: boolean;
 }
 
 /** Runs the clock of a shot and draws it. Under reduced motion, it draws one still picture. */
-export function CinematicCanvas({ player, shot }: CinematicCanvasProps) {
+export function CinematicCanvas({ player, shot, seamless = false }: CinematicCanvasProps) {
   const host = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -119,7 +124,7 @@ export function CinematicCanvas({ player, shot }: CinematicCanvasProps) {
   return (
     <div
       ref={host}
-      className="cinematic"
+      className={seamless ? 'cinematic cinematic--seamless' : 'cinematic'}
       data-testid="cinematic"
       data-shot={shot}
       aria-hidden="true"

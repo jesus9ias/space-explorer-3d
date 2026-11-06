@@ -126,7 +126,8 @@ describe('T-UI: PlanetDossier', () => {
   it('shows results only when there are some', () => {
     const results = { completions: 2, stars: 3, bestScore: 2450, bestTime: 150 };
     renderWithI18n(<PlanetDossier view={{ ...view, locked: false, results }} onClose={vi.fn()} />);
-    expect(screen.getByText('Best score: 2450')).toBeInTheDocument();
+    expect(screen.getByText('Best score')).toBeInTheDocument();
+    expect(screen.getByText('2450')).toBeInTheDocument();
     expect(screen.getByText('Completed 2 times')).toBeInTheDocument();
   });
 

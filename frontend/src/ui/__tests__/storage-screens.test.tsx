@@ -233,7 +233,7 @@ describe('T-UI: dossier found counts', () => {
         }}
       />,
     );
-    expect(screen.getByText('Minerals found: 4')).toBeInTheDocument();
-    expect(screen.getByText('Items found: 1 / 2')).toBeInTheDocument();
+    expect(screen.getByText('Minerals found').nextElementSibling).toHaveTextContent('4');
+    expect(screen.getByText('Items found').nextElementSibling).toHaveTextContent('1 / 2');
   });
 });

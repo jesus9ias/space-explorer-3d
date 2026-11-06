@@ -58,7 +58,7 @@ describe('T-UI: ResultScreen with a score', () => {
     expect(rows.getByText('Fuel left (40%)')).toBeInTheDocument();
     expect(rows.getByText('HP left (3)')).toBeInTheDocument();
     expect(rows.getByText('Under par (30 s)')).toBeInTheDocument();
-    expect(screen.getByText('Total: 2450')).toBeInTheDocument();
+    expect(screen.getByText('Total:').parentElement).toHaveTextContent('Total: 2450');
     expect(screen.getByRole('img', { name: '3 of 3 stars' })).toBeInTheDocument();
   });
 
@@ -113,7 +113,9 @@ describe('T-UI: LeaderboardScreen', () => {
     const top = within(screen.getByRole('table', { name: 'Top runs' }));
     expect(top.getByText('Ana')).toBeInTheDocument();
     expect(top.getByText('2026-11-04')).toBeInTheDocument();
-    expect(screen.getByText('Campaign total: 2450')).toBeInTheDocument();
+    expect(screen.getByText('Campaign total:').parentElement).toHaveTextContent(
+      'Campaign total: 2450',
+    );
   });
 
   it('explains an empty board', () => {

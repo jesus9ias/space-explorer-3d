@@ -126,7 +126,11 @@ describe('T-MIS: phase transitions', () => {
     expect(events).toContainEqual({ type: 'PhaseChanged', from: 'DEPARTURE', to: 'ORBIT' });
   });
 
-  it('counts the mission clock from DEPARTURE', () => {
-    expect(run(newMission(), NO_INPUT, 2).state.time).toBeCloseTo(2, 6);
+  it('does not run the mission clock during DEPARTURE', () => {
+    expect(run(newMission(), NO_INPUT, 2).state.time).toBe(0);
+  });
+
+  it('starts the mission clock with ORBIT', () => {
+    expect(run(newMission(), NO_INPUT, C.DEPARTURE_TIME + 1).state.time).toBeCloseTo(1, 6);
   });
 });

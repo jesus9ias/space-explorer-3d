@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { IntroScene } from './IntroScene';
 import type { IntroView } from './intro-view';
@@ -5,13 +6,15 @@ import { enterDirection } from './timeline';
 
 interface IntroOverlayProps {
   view: IntroView;
+  /** The 3D picture over the drawn scene. It comes from the app, as intro may not import render. */
+  backdrop?: ReactNode;
   onBegin(): void;
   onSkip(): void;
   onToggleMute(): void;
 }
 
 /** The story, over the level selector. It only draws: the app runs its clock and its music. */
-export function IntroOverlay({ view, onBegin, onSkip, onToggleMute }: IntroOverlayProps) {
+export function IntroOverlay({ view, backdrop, onBegin, onSkip, onToggleMute }: IntroOverlayProps) {
   const { t } = useTranslation();
   const muteLabel = view.muted ? t('intro.unmute') : t('intro.mute');
 
@@ -27,6 +30,7 @@ export function IntroOverlay({ view, onBegin, onSkip, onToggleMute }: IntroOverl
       }}
     >
       <IntroScene paragraph={view.started ? view.paragraph : null} />
+      {backdrop}
 
       {view.started && (
         <button

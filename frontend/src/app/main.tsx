@@ -36,13 +36,16 @@ const store = createSaveStore(
 
 let startLevelId: number | undefined;
 let showStyleGuide = false;
+let startCinematic: 'intro' | 'outro' | undefined;
 if (import.meta.env.DEV) {
   const debug = readDebugOptions(window.location.search);
   if (debug.mission) startLevelId = debug.level ?? 1;
   showStyleGuide = debug.styleGuide;
+  startCinematic = debug.cinematic;
 }
 
 const autoIntro = import.meta.env.MODE !== 'e2e' || window.__e2eAutoIntro === true;
+const cinematics = import.meta.env.MODE !== 'e2e' || window.__e2eCinematics === true;
 
 // The style guide shows dialogs as samples, so none of them may keep the keyboard.
 if (!showStyleGuide) connectModalFocus(document);
@@ -86,6 +89,8 @@ if (import.meta.env.DEV && showStyleGuide) {
           startLevelId={startLevelId}
           autoIntro={autoIntro}
           audio={audio}
+          cinematics={cinematics}
+          startCinematic={startCinematic}
         />
       </I18nextProvider>
     </StrictMode>,

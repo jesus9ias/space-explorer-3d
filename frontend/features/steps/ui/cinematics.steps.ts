@@ -9,7 +9,8 @@ import {
 } from '../../../src/content/cinematics';
 import en from '../../../src/i18n/en.json' with { type: 'json' };
 import es from '../../../src/i18n/es.json' with { type: 'json' };
-import { createNewSave, type Language, type Save } from '../../../src/meta/save';
+import type { Language } from '../../../src/content/language';
+import { createNewSave, type Save } from '../../../src/meta/save';
 
 const { Given, When, Then } = createBdd();
 

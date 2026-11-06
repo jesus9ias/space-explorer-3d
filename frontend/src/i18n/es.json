@@ -237,6 +237,7 @@
     "leaderboard": "Clasificación",
     "achievements": "Logros",
     "replayIntro": "Repetir introducción",
+    "replayEnding": "Repetir final",
     "campaign": "Campaña",
     "progress": "{{done}} de {{total}} planetas completados · {{stars}} de {{maxStars}} estrellas",
     "progressShort": "{{done}} / {{total}}",
@@ -431,10 +432,18 @@
       "description": "Completa el último planeta"
     }
   },
+  "outro": {
+    "sender": "Transmisión entrante · Comando Central",
+    "line1": "Aquí Comando Central.",
+    "line2": "Hemos detectado, cerca de tu posición, un agujero de gusano que conduce a una región aún más lejana de la galaxia.",
+    "line3": "Nuevos planetas por explorar, nuevos peligros, pero también nuevas oportunidades de salvar el futuro de la Tierra.",
+    "line4": "Por tus logros, quedas reasignado. Te confiamos de nuevo el futuro de todos.",
+    "line5": "Aún hay tiempo…"
+  },
   "congratulations": {
     "title": "¡Felicidades!",
-    "body": "Llegaste al borde del mapa y volviste con todos los minerales. La humanidad recupera su futuro gracias a ti.",
-    "story": "Muy lejos, una a una, las ventanas de la ciudad vuelven a encenderse. No era demasiado tarde.",
+    "body": "Llegaste al borde del mapa y tus minerales ya van camino a casa.",
+    "story": "Muy lejos, una a una, las ventanas de la ciudad vuelven a encenderse.",
     "back": "Volver a misiones"
   },
   "notice": {

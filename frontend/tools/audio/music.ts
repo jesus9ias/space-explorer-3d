@@ -38,6 +38,21 @@ interface Composition {
 
 // C4 is 60. Chords are written out, so that each mood is plain to read.
 const COMPOSITIONS: Record<TrackId, Composition> = {
+  // Vast and unresolved: an ending that is not one.
+  outro: {
+    bpm: 60,
+    bars: 8,
+    chords: [
+      [45, 52, 59, 64],
+      [41, 48, 57, 64],
+      [48, 55, 62, 67],
+      [43, 50, 59, 66],
+    ],
+    pad: { gain: 0.7, cutoff: 800 },
+    arp: { every: 2, pattern: [3, 1, 2, 3], octave: 12, gain: 0.26, voice: 'glass' },
+    bass: { beats: [0], gain: 0.4, octave: -12 },
+    air: { gain: 0.06, cutoff: 1400 },
+  },
   // Calm, wide, hopeful.
   menu: {
     bpm: 72,

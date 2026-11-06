@@ -22,6 +22,11 @@ export function enterDirection(paragraph: number) {
   return ENTER_DIRECTIONS[paragraph % ENTER_DIRECTIONS.length]!;
 }
 
+/** The part of a line that has been typed out so far. */
+export function typedText(text: string, elapsedMs: number, msPerCharacter: number): string {
+  return text.slice(0, Math.floor(elapsedMs / msPerCharacter));
+}
+
 export interface Star {
   x: number;
   y: number;

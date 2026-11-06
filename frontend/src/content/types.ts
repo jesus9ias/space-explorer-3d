@@ -43,7 +43,7 @@ export type MineralKind =
   | 'terminite';
 
 export type TrackId =
-  'menu' | 'discovery' | 'heat' | 'ice' | 'dust' | 'hazard' | 'wonder' | 'storm';
+  'menu' | 'discovery' | 'heat' | 'ice' | 'dust' | 'hazard' | 'wonder' | 'storm' | 'outro';
 
 export type Liquid = 'none' | 'water' | 'acid' | 'lava';
 

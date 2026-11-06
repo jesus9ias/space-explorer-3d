@@ -20,6 +20,8 @@ interface LevelSelectScreenProps {
   onLeaderboard?: () => void;
   onAchievements?: () => void;
   onReplayIntro?: () => void;
+  /** Only once the last level has been completed. */
+  onReplayOutro?: () => void;
   onLanguageChange(language: Language): void;
 }
 
@@ -149,6 +151,7 @@ export function LevelSelectScreen({
   onLeaderboard,
   onAchievements,
   onReplayIntro,
+  onReplayOutro,
   onLanguageChange,
 }: LevelSelectScreenProps) {
   const { t } = useTranslation();
@@ -222,6 +225,12 @@ export function LevelSelectScreen({
             <Icon name="replay" />
             {t('select.replayIntro')}
           </button>
+          {onReplayOutro && (
+            <button type="button" className="button button--quiet" onClick={onReplayOutro}>
+              <Icon name="replay" />
+              {t('select.replayEnding')}
+            </button>
+          )}
         </div>
       )}
     </main>

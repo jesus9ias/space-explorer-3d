@@ -3,6 +3,7 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useMemo,
   useReducer,
   useRef,
   useState,
@@ -11,7 +12,8 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Language } from '../../content/language';
-import type { QualityLevel } from '../../content/quality';
+import { OUTRO_APPROACH_SHOT, type CinematicKind } from '../../content/cinematics';
+import { QUALITY_PRESETS, type QualityLevel } from '../../content/quality';
 import { LAST_LEVEL_ID, levelById, nextLevel } from '../../content/levels';
 import type { LevelConfig, ModuleId, ToolId } from '../../content/types';
 import { CONSTANTS } from '../../core/constants';
@@ -47,7 +49,9 @@ import { createSaveStore, type SaveStore } from '../save-store';
 import { briefingView, campaignView, dossierView, levelCards } from '../viewmodels/levels';
 import { achievementsView, completeSummaryView, leaderboardView } from '../viewmodels/score';
 import { loadoutView, ownedLoadout, resourcesWithLoadout } from '../viewmodels/storage';
+import { CinematicCanvas, prefersReducedMotion, useCinematicPlayer } from './cinematic';
 import { IntroContainer } from './IntroContainer';
+import { OutroContainer } from './OutroContainer';
 import { StorageContainer } from './StorageContainer';
 import { useAchievementToasts } from './use-achievement-toasts';
 
@@ -83,6 +87,10 @@ interface RootScreenProps {
   autoIntro?: boolean;
   /** With none, the game runs silent. */
   audio?: AudioDirector | undefined;
+  /** Whether the story is drawn in 3D, over its fallback (D-47). */
+  cinematics?: boolean;
+  /** Development only: open a cinematic directly. */
+  startCinematic?: CinematicKind | undefined;
 }
 
 export function RootScreen({
@@ -92,6 +100,8 @@ export function RootScreen({
   startLevelId,
   autoIntro = false,
   audio,
+  cinematics = false,
+  startCinematic,
 }: RootScreenProps) {
   const { i18n, t } = useTranslation();
   const language = defaultLanguage(i18n.language);
@@ -101,9 +111,12 @@ export function RootScreen({
       createSaveStore(createSaveStorage(null, createNewSave({ language, theme: 'dark' }))),
   );
   const save = useSyncExternalStore(store.subscribe, store.getSnapshot);
-  const initial: Route = startLevelId
-    ? { screen: 'mission', levelId: startLevelId }
-    : INITIAL_ROUTE;
+  const initial: Route =
+    startCinematic === 'outro'
+      ? { screen: 'congratulations' }
+      : startLevelId
+        ? { screen: 'mission', levelId: startLevelId }
+        : INITIAL_ROUTE;
   const [current, dispatch] = useReducer(route, initial);
   const congratulationsDue = useRef(false);
   // The loadout being chosen in the briefing. It is saved on Launch (spec 10.2).
@@ -111,9 +124,24 @@ export function RootScreen({
   const [summary, setSummary] = useState<CompleteSummaryView | null>(null);
   const { toasts, announce } = useAchievementToasts();
   const [introOpen, setIntroOpen] = useState(
-    () => autoIntro && !startLevelId && !store.getSnapshot().introSeen,
+    () =>
+      startCinematic === 'intro' ||
+      (autoIntro && !startLevelId && !startCinematic && !store.getSnapshot().introSeen),
   );
   const closeIntro = useCallback(() => setIntroOpen(false), []);
+  // The ending, over the selector. A replay starts with the approach (spec 8.1).
+  const [outro, setOutro] = useState<{ replay: boolean } | null>(null);
+  const closeOutro = useCallback(() => setOutro(null), []);
+  const inEnding = current.screen === 'congratulations' || outro !== null;
+
+  const { maxPixelRatio, planetDetail } = QUALITY_PRESETS[save.settings.quality];
+  const { reducedFlash } = save.settings;
+  const cinematicOptions = useMemo(
+    () => (cinematics ? { maxPixelRatio, planetDetail, reducedFlash } : null),
+    [cinematics, maxPixelRatio, planetDetail, reducedFlash],
+  );
+  // It lives here, because its canvas goes from the congratulations to the overlay of the ending.
+  const outroPlayer = useCinematicPlayer('outro', inEnding ? cinematicOptions : null);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -127,11 +155,11 @@ export function RootScreen({
     audio?.setVolumes(save.settings.musicVolume, save.settings.sfxVolume);
   }, [audio, save.settings.musicVolume, save.settings.sfxVolume]);
 
-  // A mission plays its own track, and the intro keeps its own (spec 9.4).
+  // A mission plays its own track, and the intro and the ending keep their own (spec 9.4).
   const inMission = current.screen === 'mission';
   useEffect(() => {
-    if (!inMission) audio?.playTrack(introOpen ? null : 'menu');
-  }, [audio, inMission, introOpen]);
+    if (!inMission) audio?.playTrack(introOpen ? null : inEnding ? 'outro' : 'menu');
+  }, [audio, inMission, introOpen, inEnding]);
 
   if (!webgl2) return <NoWebGLMessage />;
 
@@ -245,10 +273,23 @@ export function RootScreen({
     return (
       <>
         {toastLayer}
-        <CongratulationsScreen onContinue={back} backdrop={<IntroScene paragraph={null} />} />
+        <CongratulationsScreen
+          onContinue={() => {
+            setOutro({ replay: false });
+            back();
+          }}
+          backdrop={
+            <>
+              <IntroScene paragraph={null} />
+              {outroPlayer && <CinematicCanvas player={outroPlayer} shot={OUTRO_APPROACH_SHOT} />}
+            </>
+          }
+        />
       </>
     );
   }
+
+  const lastLevelDone = (save.levels[LAST_LEVEL_ID]?.completions ?? 0) > 0;
 
   return (
     <>
@@ -265,10 +306,21 @@ export function RootScreen({
         onLeaderboard={() => dispatch({ type: 'openLeaderboard' })}
         onAchievements={() => dispatch({ type: 'openAchievements' })}
         onReplayIntro={() => setIntroOpen(true)}
+        {...(lastLevelDone && { onReplayOutro: () => setOutro({ replay: true }) })}
         onLanguageChange={changeLanguage}
       />
+      {outro && (
+        <OutroContainer
+          replay={outro.replay}
+          player={outroPlayer}
+          reducedMotion={cinematics && prefersReducedMotion()}
+          audio={audio}
+          onClose={closeOutro}
+        />
+      )}
       {introOpen && (
         <IntroContainer
+          cinematics={cinematicOptions}
           silent={save.settings.musicVolume === 0}
           onBegin={() => store.update(markIntroSeen)}
           onClose={closeIntro}

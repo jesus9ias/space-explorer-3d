@@ -36,6 +36,21 @@ const chime = (notesHz: readonly number[], gap: number, ring: number): Sound => 
 const beep = (hz: number, seconds: number): Sound => clean(tone(seconds, hz, [1, 0.2]), 0.008);
 
 const CUES: Record<CueId, () => Sound> = {
+  // A radio opening a channel: static and three beeps.
+  transmission: () => {
+    const out = scaled(highPass(noise(1.2, 41), 1800), 0.12);
+    for (const at of [0.1, 0.28, 0.46]) mix(out, scaled(beep(1250, 0.1), 0.7), at);
+    return clean(out, 0.03);
+  },
+  // Deep, and rising into the mouth of the wormhole.
+  wormhole: () =>
+    add(
+      clean(
+        tone(7, (t) => 45 + 18 * t, [1, 0.5, 0.25]),
+        1,
+      ),
+      scaled(clean(lowPass(noise(7, 42), 1100), 1.5), 0.55),
+    ),
   // Metal: noise with two clanging tones.
   crash: () =>
     add(

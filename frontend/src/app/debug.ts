@@ -24,6 +24,8 @@ export interface DebugOptions {
   pixelRatio?: number;
   /** Build the planet with this detail: ?detail=40 */
   planetDetail?: number;
+  /** Open a cinematic: ?cinematic=intro, or ?cinematic=outro for the congratulations screen */
+  cinematic?: 'intro' | 'outro';
 }
 
 export const NO_DEBUG: DebugOptions = {
@@ -39,6 +41,7 @@ export const NO_DEBUG: DebugOptions = {
 /** Debug parameters exist only in development builds (spec 10.4). */
 export function readDebugOptions(search: string): DebugOptions {
   const params = new URLSearchParams(search);
+  const cinematic = params.get('cinematic');
   return {
     mission: params.has('mission') || params.has('phase') || params.has('level'),
     level: params.has('level') ? Number(params.get('level')) : null,
@@ -49,6 +52,7 @@ export function readDebugOptions(search: string): DebugOptions {
     styleGuide: params.has('styleguide'),
     ...(params.has('dpr') && { pixelRatio: Number(params.get('dpr')) }),
     ...(params.has('detail') && { planetDetail: Number(params.get('detail')) }),
+    ...((cinematic === 'intro' || cinematic === 'outro') && { cinematic }),
   };
 }
 
@@ -130,6 +134,8 @@ declare global {
     dbg?: DebugApi;
     /** Only read under --mode e2e, by the scenarios of the intro (D-27). */
     __e2eAutoIntro?: boolean;
+    /** Only read under --mode e2e, by the scenarios of the 3D cinematics (D-47). */
+    __e2eCinematics?: boolean;
   }
 }
 

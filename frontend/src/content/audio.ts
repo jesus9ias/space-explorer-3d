@@ -9,6 +9,7 @@ export const TRACK_IDS: readonly TrackId[] = [
   'hazard',
   'wonder',
   'storm',
+  'outro',
 ];
 
 export const STING_IDS = ['complete', 'failure'] as const;
@@ -35,6 +36,8 @@ export const CUE_IDS = [
   'achievement',
   'ui_click',
   'ui_back',
+  'transmission',
+  'wormhole',
 ] as const;
 export type CueId = (typeof CUE_IDS)[number];
 

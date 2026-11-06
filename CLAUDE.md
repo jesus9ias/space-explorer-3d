@@ -9,6 +9,7 @@
 - **Stages.** Work follows the stages in spec section 14. Moving on to the next stage needs the owner's authorization. Activate a stage's scenarios in `frontend/features/active-scenarios.json`, never by editing a `.feature` file.
 - **Layers.** Follow the import table in spec 3.3. ESLint enforces it, and `frontend/tools/__tests__/architecture.test.ts` tests the rules.
 - **Presentation.** `ui` and `intro` take everything through props and callbacks. `app/screens` connects them to state (spec 3.7).
+- **Look.** Before changing a menu, read spec 11.2 and open `/?styleguide` on the development server. Design proposals are a reference, not code to paste.
 - **No game rules** in `render` or `ui`. **No magic numbers:** gameplay values live in `core/constants.ts` or level data.
 - **Text.** English in code and in the spec. All player-facing text comes from i18n, and `en.json` and `es.json` always have the same keys.
 - **Git.** Work on feature branches. `main` must pass `npm run ci`. The repository is local for now, so do not add a remote or push (D-16).

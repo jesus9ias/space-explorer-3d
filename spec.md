@@ -988,7 +988,7 @@ One `localStorage` key, `se3d_save`, validated with zod and versioned:
 ### 10.4 Security
 
 - Content Security Policy with no inline scripts, served by the host.
-- No URL parameters are read in production builds. Debug parameters (`?phase=`, `?god`, `?level=`) exist only in development builds, removed by `import.meta.env.DEV`. The POC's `window.dbg` must not ship either.
+- No URL parameters are read in production builds. Debug parameters (`?phase=`, `?god`, `?level=`, `?styleguide`) exist only in development builds, removed by `import.meta.env.DEV`. The POC's `window.dbg` must not ship either.
 - No secrets, domains or account values in source.
 
 ### 10.5 Browser support
@@ -1098,6 +1098,25 @@ The toast shows a 40 px shield, its label and the name, at the top right, or ful
 **Labels and values (D-41).** On level cards and in the briefing, `Best score: 2480` and `Fuel: 80` stay as one line of text in one style. In the result, the leaderboard and the dossier, the label and the value are separate elements, so that the value can be larger or aligned.
 
 **What keeps the tests valid.** There is exactly one Close button per dialog, and no header X. Roles and accessible names do not change. `.level-card[data-locked='true']` keeps an `opacity` that leaves its muted text at AA. New view fields and screen props are optional.
+
+### 11.2 Style guide and how to change the look
+
+Section 11.1 says what the look is. The style guide shows it, and it is the visual reference for any later change (D-43). Run `npm run dev` and open `/?styleguide`.
+
+It is one page in `app/screens/StyleGuide.tsx`, which draws the real components with the real stylesheet: tokens, type, icons, controls, orbs, shields, stars, screens and overlays, with a switch for theme and language. Its data comes from the real viewmodels, over a made-up save that it never stores. It exists only in development builds, and no part of it reaches the production build. It does not emulate a screen size, so narrow the window to see the compact rules.
+
+**When changing anything in the menus:**
+
+1. **Look first.** Open the guide, and reuse what is there before adding something new.
+2. **Spec first.** A new token, component or rule goes into section 11.1 before the code. The values live in `ui/styles.css`, and section 11.1 lists them. Nothing else repeats them.
+3. **Colors are tokens.** A new color is a `--color-*` token in both the light and the dark block, in lowercase hex where it can be, with its contrast pair added to T-LOOK. The exceptions are the fixed art of orbs and shields, which has no theme.
+4. **Sizes stay in CSS.** Radii, spacing and breakpoints use the scales of section 11.1, and only gameplay values go in `core/constants.ts`.
+5. **New visual components join the guide.** T-LOOK fails on a `ui` component that the guide does not draw, on a token or icon that it does not show, and on an orb or shield that it is missing. `MissionHud`, `TouchControls`, `ScreenEffects`, `NoWebGLMessage` and `CongratulationsScreen` are left out, because section 11.1 does not restyle them.
+6. **Keep one DOM.** Use the two breakpoints of section 11.1, never a separate tree per size.
+7. **Over the mission, stay flat.** Overlays use `.night`, with no shadow and no blur.
+8. **Check before finishing.** Both themes and both languages in the guide, then the real screens at 390 by 844 and at 320 px wide.
+
+**A new design proposal** is a visual reference, not code to paste. Before any code, compare it with what the tests read, then write what is accepted into section 11.1. The usual conflicts are in "What keeps the tests valid" above and in D-41: inline styles and remote fonts that the CSP refuses, text split across elements, duplicate buttons, and hardcoded values that a scenario reads. Proposals and their exports stay out of the repository, so that the spec remains the only source.
 
 ## 12. Gherkin scenarios
 
@@ -2321,7 +2340,7 @@ Scenarios cover behavior end to end. Unit tests cover the pure functions directl
 | T-ARCH | Build | ESLint import rules. `core` and `meta` build with no DOM types. |
 | T-VM | `app/viewmodels` | Every viewmodel, from state to what the screen shows. |
 | T-UI | `ui` | Each component with React Testing Library: what it shows for its props, and which callback each control calls. |
-| T-LOOK | `ui/styles.css` | Every text and control pair of section 11.1 in both themes, `.night` equal to dark, fonts present and credited, no `100vh`, no `backdrop-filter`. |
+| T-LOOK | `ui/styles.css`, `app/screens/StyleGuide.tsx` | Every text and control pair of section 11.1 in both themes, `.night` equal to dark, fonts present and credited, no `100vh`, no `backdrop-filter`. The style guide shows every token, icon, world, achievement and `ui` component, stores nothing, and is absent from the production build. |
 | T-RENDER | `render` pure functions | Camera blend, fog curve, phase blending, color ramp. |
 | T-TEST | `features/support` | Active scenario filter. Every active ID exists in a `.feature` file. |
 
@@ -2455,6 +2474,7 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 - Achievement tiers, screen, toast and result row.
 - Settings, storage, leaderboard, dossier and briefing.
 - Pause, result, controls help, and the landscape rules.
+- The style guide and its rules (section 11.2).
 
 **Done when:** T-LOOK and the new T-UI and T-VM tests pass, `npm run ci` passes, and both themes, both languages and a 390 by 844 viewport have been looked at. The owner's visual approval closes it, before the merge into `main`.
 
@@ -2514,6 +2534,7 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 | D-40 | Orbs replace the emoji on screen, and `icon` stays in the views | Owner's decision on 2026-11-05. Tests read `icon`, and removing it would gain nothing. |
 | D-41 | Labels and values are separate only in the result, leaderboard and dossier. On level cards and in the briefing they are one line. `Stars` keeps its text hidden | Owner's decision on 2026-11-05, who approved changing the tests of those three screens. A lone number on a level card would fail the scenario that no numeric id is visible. |
 | D-42 | `ui` reads an achievement's tier and a module's family from `content`, and the score viewmodel only adds the counts per tier | `ui` may import `content` (section 3.3), and it is data, not a calculation. It leaves `ToastView` and the summary as they are. |
+| D-43 | The visual reference is a development-only page that draws the real components, not a document with values or pictures, and proposal exports are not kept | Owner's decision on 2026-11-06. A copy of the values or a screenshot drifts from the code with no one noticing, and a page of real components cannot. T-LOOK makes it complete. |
 | D-29 | The automatic default of the quality setting only picks Low or Medium, and only on a first load with no save. It does not run under `--mode e2e` | High raises the pixel ratio above 1, which is what broke the 1% lows in section 10.1, so it stays the player's choice. Scenarios need a stable setting. |
 
 ### Open decisions, with the default used in this spec

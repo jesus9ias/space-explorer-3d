@@ -5,6 +5,7 @@ import {
   OUTRO_ENTRY_MS,
   OUTRO_EXIT_DURATION_MS,
   OUTRO_LINES,
+  OUTRO_PAUSE_MS,
   OUTRO_REPLAY_APPROACH_MS,
 } from '../../../src/content/cinematics';
 import en from '../../../src/i18n/en.json' with { type: 'json' };
@@ -92,6 +93,7 @@ Given('the language is Spanish and the ending is replayed', async ({ page }) => 
 
 When('the approach passes', async ({ page }) => {
   await page.clock.runFor(OUTRO_REPLAY_APPROACH_MS);
+  await page.clock.runFor(OUTRO_PAUSE_MS);
 });
 
 Then('each line of the transmission shows in order', async ({ page }) => {

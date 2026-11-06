@@ -30,13 +30,14 @@ describe('T-CINEMA: OutroOverlay', () => {
 
   it('gives assistive technology the whole line, while it types out', () => {
     setup(message, 0);
-    expect(screen.getByTestId('outro-line')).toHaveTextContent('This is Central Command.');
+    expect(screen.getByTestId('outro-line')).toHaveTextContent('Wait…');
     expect(screen.getByTestId('outro-typed').textContent).toBe('');
     expect(screen.getByRole('log')).toContainElement(screen.getByTestId('outro-line'));
   });
 
   it.each([
     ['the approach', { phase: 'approach', line: 0, exiting: false }],
+    ['the pause', { phase: 'pause', line: 0, exiting: false }],
     ['the entry', { phase: 'entry', line: 0, exiting: false }],
   ] as const)('has no message during %s', (_name, view) => {
     setup(view);

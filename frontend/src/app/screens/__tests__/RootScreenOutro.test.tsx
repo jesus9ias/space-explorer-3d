@@ -2,9 +2,11 @@ import { act, fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithI18n } from '../../../../features/support/render-with-i18n';
 import {
+  OUTRO_CONGRATULATIONS_MS,
   OUTRO_ENTRY_MS,
   OUTRO_EXIT_DURATION_MS,
   OUTRO_LINES,
+  OUTRO_PAUSE_MS,
   OUTRO_REPLAY_APPROACH_MS,
 } from '../../../content/cinematics';
 import { createNewSave, type Save } from '../../../meta/save';
@@ -58,19 +60,33 @@ describe('T-CINEMA: RootScreen and the ending (spec 8.1)', () => {
     vi.restoreAllMocks();
   });
 
-  it('opens with the transmission, over the selector, after the congratulations', () => {
+  it('pauses over the selector after the congratulations, and then interrupts', () => {
     const { audio } = setup({ startCinematic: 'outro' });
     expect(screen.getByRole('heading', { name: 'Congratulations!' })).toBeInTheDocument();
     click('Back to missions');
     expect(screen.queryByRole('heading', { name: 'Congratulations!' })).not.toBeInTheDocument();
-    expect(screen.getByTestId('outro-line')).toHaveTextContent('This is Central Command.');
+    expect(screen.queryByTestId('outro-line')).not.toBeInTheDocument();
     expect(screen.getAllByRole('article', { hidden: true })).toHaveLength(12);
+    expect(audio.playCue).not.toHaveBeenCalled();
+    passTime(OUTRO_PAUSE_MS);
+    expect(screen.getByTestId('outro-line')).toHaveTextContent('Wait…');
     expect(audio.playCue).toHaveBeenCalledWith({ id: 'transmission', rate: 1 });
+  });
+
+  it('moves on from the congratulations by itself', () => {
+    setup({ startCinematic: 'outro' });
+    passTime(OUTRO_CONGRATULATIONS_MS - 1);
+    expect(screen.getByRole('heading', { name: 'Congratulations!' })).toBeInTheDocument();
+    passTime(1);
+    expect(screen.queryByRole('heading', { name: 'Congratulations!' })).not.toBeInTheDocument();
+    passTime(OUTRO_PAUSE_MS);
+    expect(screen.getByTestId('outro-line')).toHaveTextContent('Wait…');
   });
 
   it('plays every line and closes by itself', () => {
     setup({ startCinematic: 'outro' });
     click('Back to missions');
+    passTime(OUTRO_PAUSE_MS);
     for (const { durationMs } of OUTRO_LINES) passTime(durationMs);
     expect(screen.queryByTestId('outro-line')).not.toBeInTheDocument();
     expect(screen.getByRole('dialog')).toHaveAttribute('data-exiting', 'false');
@@ -88,9 +104,9 @@ describe('T-CINEMA: RootScreen and the ending (spec 8.1)', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it('plays its own music, and then the menu again', () => {
+  it('keeps the hopeful music until the pause, then plays its own, and then the menu again', () => {
     const { audio } = setup({ startCinematic: 'outro' });
-    expect(audio.playTrack).toHaveBeenLastCalledWith('outro');
+    expect(audio.playTrack).toHaveBeenLastCalledWith('menu');
     click('Back to missions');
     expect(audio.playTrack).toHaveBeenLastCalledWith('outro');
     click('Skip');
@@ -108,7 +124,10 @@ describe('T-CINEMA: RootScreen and the ending (spec 8.1)', () => {
     click('Replay ending');
     expect(screen.queryByRole('heading', { name: 'Congratulations!' })).not.toBeInTheDocument();
     expect(screen.queryByTestId('outro-line')).not.toBeInTheDocument();
+    expect(screen.getByText(/it was not too late/)).toBeInTheDocument();
     passTime(OUTRO_REPLAY_APPROACH_MS);
+    expect(screen.queryByText(/it was not too late/)).not.toBeInTheDocument();
+    passTime(OUTRO_PAUSE_MS);
     expect(screen.getByTestId('outro-line')).toBeInTheDocument();
   });
 });

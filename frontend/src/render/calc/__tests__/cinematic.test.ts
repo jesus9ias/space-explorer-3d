@@ -1,13 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import {
-  blackoutAt,
-  relightAt,
-  shotBlackness,
-  shotProgress,
-  signalGreens,
-  wormholeEntry,
-} from '../cinematic';
+import { blackoutAt, shotBlackness, shotProgress, signalGreens, wormholeEntry } from '../cinematic';
 
 describe('T-CINEMA: the clock of a shot', () => {
   it('runs from 0 to 1 and stays within them', () => {
@@ -84,11 +77,11 @@ describe('T-CINEMA: the windows of the city', () => {
     expect(blackoutAt(1)).toBeGreaterThan(0.9);
     expect(blackoutAt(0.6)).toBeGreaterThan(blackoutAt(0.3));
   });
+});
 
-  it('only partly light up again', () => {
-    expect(relightAt(0)).toBeGreaterThan(0.9);
-    expect(relightAt(1)).toBeGreaterThan(0.3);
-    expect(relightAt(1)).toBeLessThan(relightAt(0));
+describe('T-CINEMA: a shot that continues the last picture', () => {
+  it('does not come out of black', () => {
+    expect(shotBlackness(0, { durationMs: 2000, fadeOut: true, fadeIn: false }, 100)).toBe(0);
   });
 });
 

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { LANGUAGES, type Language } from '../content/language';
 import { QUALITY_LEVELS, type QualityLevel } from '../content/quality';
 import { PLAYER_NAME_MAX } from '../content/scoring';
+import { Icon } from './Icon';
 
 const THEMES = ['light', 'dark'] as const;
 type Theme = (typeof THEMES)[number];
@@ -22,7 +23,10 @@ function VolumeSlider({
 }) {
   return (
     <div className="volume-slider">
-      <label htmlFor={id}>{label}</label>
+      <div className="volume-slider__head">
+        <label htmlFor={id}>{label}</label>
+        <output htmlFor={id}>{Math.round(value * PERCENT)}</output>
+      </div>
       <input
         id={id}
         type="range"
@@ -91,131 +95,158 @@ export function SettingsScreen({
       >
         <h2 id="settings-title">{t('settings.title')}</h2>
 
-        <h3>{t('settings.language')}</h3>
-        <div className="language-switch" role="group" aria-label={t('settings.language')}>
-          {LANGUAGES.map((code) => (
-            <button
-              key={code}
-              type="button"
-              aria-pressed={code === language}
-              onClick={() => onLanguageChange(code)}
-            >
-              {t(`language.${code}`)}
-            </button>
-          ))}
-        </div>
-
-        <h3>{t('settings.theme')}</h3>
-        <div className="language-switch" role="group" aria-label={t('settings.theme')}>
-          {THEMES.map((code) => (
-            <button
-              key={code}
-              type="button"
-              aria-pressed={code === theme}
-              onClick={() => onThemeChange(code)}
-            >
-              {t(`settings.${code}`)}
-            </button>
-          ))}
-        </div>
-
-        {playerName !== undefined && (
-          <>
-            <h3>
-              <label htmlFor="settings-player-name">{t('settings.playerName')}</label>
-            </h3>
-            <input
-              id="settings-player-name"
-              className="text-input"
-              type="text"
-              maxLength={PLAYER_NAME_MAX}
-              value={nameDraft}
-              onChange={(event) => {
-                setNameDraft(event.target.value);
-                onPlayerNameChange?.(event.target.value);
-              }}
-              onBlur={() => setNameDraft(playerName)}
-            />
-          </>
-        )}
-
-        {musicVolume !== undefined && sfxVolume !== undefined && (
-          <>
-            <h3>{t('settings.sound')}</h3>
-            <VolumeSlider
-              id="settings-music"
-              label={t('settings.music')}
-              value={musicVolume}
-              onChange={onMusicVolumeChange}
-            />
-            <VolumeSlider
-              id="settings-effects"
-              label={t('settings.effects')}
-              value={sfxVolume}
-              onChange={onSfxVolumeChange}
-            />
-          </>
-        )}
-
-        {quality !== undefined && (
-          <>
-            <h3>{t('settings.quality')}</h3>
-            <div className="language-switch" role="group" aria-label={t('settings.quality')}>
-              {QUALITY_LEVELS.map((level) => (
+        <div className="settings-grid">
+          <section className="settings-group">
+            <h3>{t('settings.language')}</h3>
+            <div className="segmented" role="group" aria-label={t('settings.language')}>
+              {LANGUAGES.map((code) => (
                 <button
-                  key={level}
+                  key={code}
                   type="button"
-                  aria-pressed={level === quality}
-                  onClick={() => onQualityChange?.(level)}
+                  aria-pressed={code === language}
+                  onClick={() => onLanguageChange(code)}
                 >
-                  {t(`settings.quality_${level}`)}
+                  {t(`language.${code}`)}
                 </button>
               ))}
             </div>
-          </>
-        )}
+          </section>
 
-        {reducedFlash !== undefined && (
-          <>
-            <h3>{t('settings.accessibility')}</h3>
-            <label className="checkbox-row">
-              <input
-                type="checkbox"
-                checked={reducedFlash}
-                onChange={(event) => onReducedFlashChange?.(event.target.checked)}
-              />
-              {t('settings.reducedFlash')}
-            </label>
-          </>
-        )}
-
-        <h3>{t('settings.reset')}</h3>
-        {confirming ? (
-          <div role="alert">
-            <p>{t('settings.resetConfirm')}</p>
-            <div className="dialog__actions">
-              <button
-                type="button"
-                onClick={() => {
-                  onReset();
-                  setConfirming(false);
-                }}
-              >
-                {t('settings.resetYes')}
-              </button>
-              <button type="button" autoFocus onClick={() => setConfirming(false)}>
-                {t('settings.resetNo')}
-              </button>
+          <section className="settings-group">
+            <h3>{t('settings.theme')}</h3>
+            <div className="segmented" role="group" aria-label={t('settings.theme')}>
+              {THEMES.map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  aria-pressed={code === theme}
+                  onClick={() => onThemeChange(code)}
+                >
+                  <Icon name={code} size={18} />
+                  {t(`settings.${code}`)}
+                </button>
+              ))}
             </div>
-          </div>
-        ) : (
-          <button type="button" onClick={() => setConfirming(true)}>
-            {t('settings.reset')}
-          </button>
-        )}
+          </section>
+
+          {playerName !== undefined && (
+            <section className="settings-group">
+              <h3>
+                <label htmlFor="settings-player-name">{t('settings.playerName')}</label>
+              </h3>
+              <input
+                id="settings-player-name"
+                className="text-input"
+                type="text"
+                maxLength={PLAYER_NAME_MAX}
+                value={nameDraft}
+                onChange={(event) => {
+                  setNameDraft(event.target.value);
+                  onPlayerNameChange?.(event.target.value);
+                }}
+                onBlur={() => setNameDraft(playerName)}
+              />
+            </section>
+          )}
+
+          {quality !== undefined && (
+            <section className="settings-group">
+              <h3>{t('settings.quality')}</h3>
+              <div className="segmented" role="group" aria-label={t('settings.quality')}>
+                {QUALITY_LEVELS.map((level) => (
+                  <button
+                    key={level}
+                    type="button"
+                    aria-pressed={level === quality}
+                    onClick={() => onQualityChange?.(level)}
+                  >
+                    {t(`settings.quality_${level}`)}
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {musicVolume !== undefined && sfxVolume !== undefined && (
+            <section className="settings-group settings-group--full">
+              <h3>{t('settings.sound')}</h3>
+              <VolumeSlider
+                id="settings-music"
+                label={t('settings.music')}
+                value={musicVolume}
+                onChange={onMusicVolumeChange}
+              />
+              <VolumeSlider
+                id="settings-effects"
+                label={t('settings.effects')}
+                value={sfxVolume}
+                onChange={onSfxVolumeChange}
+              />
+            </section>
+          )}
+
+          {reducedFlash !== undefined && (
+            <section className="settings-group settings-group--full">
+              <h3>{t('settings.accessibility')}</h3>
+              <label className="switch-row">
+                {t('settings.reducedFlash')}
+                <input
+                  className="switch"
+                  type="checkbox"
+                  checked={reducedFlash}
+                  onChange={(event) => onReducedFlashChange?.(event.target.checked)}
+                />
+              </label>
+            </section>
+          )}
+
+          <section className="danger-row settings-group--full">
+            {confirming ? (
+              <div role="alert">
+                <h3>{t('settings.reset')}</h3>
+                <p>{t('settings.resetConfirm')}</p>
+                <div className="dialog__actions">
+                  <button
+                    type="button"
+                    className="button button--danger-fill"
+                    onClick={() => {
+                      onReset();
+                      setConfirming(false);
+                    }}
+                  >
+                    {t('settings.resetYes')}
+                  </button>
+                  <button
+                    type="button"
+                    className="button"
+                    autoFocus
+                    onClick={() => setConfirming(false)}
+                  >
+                    {t('settings.resetNo')}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <>
+                <div>
+                  <h3>{t('settings.reset')}</h3>
+                  <p>{t('settings.resetHelp')}</p>
+                </div>
+                <button
+                  type="button"
+                  className="button button--danger"
+                  onClick={() => setConfirming(true)}
+                >
+                  <Icon name="trash" size={18} />
+                  {t('settings.reset')}
+                </button>
+              </>
+            )}
+          </section>
+        </div>
 
         <div className="dialog__actions">
-          <button type="button" autoFocus onClick={onClose}>
+          <button type="button" className="button button--primary" autoFocus onClick={onClose}>
             {t('settings.close')}
           </button>
         </div>

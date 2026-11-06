@@ -30,7 +30,9 @@ export function LeaderboardScreen({ view, onClose }: LeaderboardScreenProps) {
           <p>{t('leaderboard.empty')}</p>
         ) : (
           <>
-            <p className="score-total">{t('leaderboard.total', { value: view.campaignTotal })}</p>
+            <p className="score-total">
+              <span>{t('leaderboard.totalLabel')}</span> <b>{view.campaignTotal}</b>
+            </p>
 
             <h3>{t('leaderboard.byLevel')}</h3>
             <div className="table-scroll">
@@ -89,7 +91,7 @@ export function LeaderboardScreen({ view, onClose }: LeaderboardScreenProps) {
         )}
 
         <div className="dialog__actions">
-          <button type="button" autoFocus onClick={onClose}>
+          <button type="button" className="button button--primary" autoFocus onClick={onClose}>
             {t('leaderboard.close')}
           </button>
         </div>

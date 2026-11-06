@@ -219,7 +219,12 @@
     "storage": "Storage",
     "leaderboard": "Leaderboard",
     "achievements": "Achievements",
-    "replayIntro": "Replay intro"
+    "replayIntro": "Replay intro",
+    "campaign": "Campaign",
+    "progress": "{{done}} of {{total}} planets completed · {{stars}} of {{maxStars}} stars",
+    "progressShort": "{{done}} / {{total}}",
+    "routeLabel": "Campaign route",
+    "navLabel": "Menu"
   },
   "intro": {
     "begin": "Begin",
@@ -243,8 +248,11 @@
     "characteristics": "Unique characteristics",
     "completions": "Completed {{count}} times",
     "close": "Close",
-    "mineralsFound": "Minerals found: {{count}}",
-    "itemsFound": "Items found: {{found}} / {{total}}"
+    "mineralsFound": "Minerals found",
+    "itemsFound": "Items found",
+    "bestScore": "Best score",
+    "bestTime": "Best time",
+    "itemsValue": "{{found}} / {{total}}"
   },
   "briefing": {
     "eyebrow": "Mission briefing",
@@ -280,7 +288,8 @@
     "resetNo": "Cancel",
     "close": "Close",
     "accessibility": "Accessibility",
-    "reducedFlash": "Reduced flash"
+    "reducedFlash": "Reduced flash",
+    "resetHelp": "Erases all your progress. You will be asked to confirm."
   },
   "score": {
     "title": "Score",
@@ -291,7 +300,6 @@
     "hp": "HP left ({{value}})",
     "time": "Under par ({{value}} s)",
     "points": "+{{points}}",
-    "total": "Total: {{value}}",
     "newScore": "New best score",
     "newTime": "New best time",
     "newStars": "New best stars",
@@ -299,12 +307,12 @@
     "recovered": "Recovered: {{name}} ×{{amount}}",
     "newModule": "New module: {{name}}",
     "achievement": "Achievement: {{name}}",
-    "newTool": "New tool: {{name}}"
+    "newTool": "New tool: {{name}}",
+    "totalLabel": "Total:"
   },
   "leaderboard": {
     "title": "Leaderboard",
     "empty": "Complete a mission to get on the board.",
-    "total": "Campaign total: {{value}}",
     "byLevel": "Best by planet",
     "topRuns": "Top runs",
     "rank": "Rank",
@@ -315,7 +323,8 @@
     "date": "Date",
     "player": "Player",
     "seconds": "{{value}} s",
-    "close": "Close"
+    "close": "Close",
+    "totalLabel": "Campaign total:"
   },
   "achievements": {
     "title": "Achievements",
@@ -323,7 +332,13 @@
     "hidden": "???",
     "earnedOn": "Earned {{date}}",
     "unlocked": "Achievement unlocked",
-    "close": "Close"
+    "close": "Close",
+    "tier": {
+      "bronze": "Bronze",
+      "silver": "Silver",
+      "gold": "Gold"
+    },
+    "tierCount": "{{earned}}/{{total}}"
   },
   "achievement": {
     "first_steps": {

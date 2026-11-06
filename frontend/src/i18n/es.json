@@ -219,7 +219,12 @@
     "storage": "Almacén",
     "leaderboard": "Clasificación",
     "achievements": "Logros",
-    "replayIntro": "Repetir introducción"
+    "replayIntro": "Repetir introducción",
+    "campaign": "Campaña",
+    "progress": "{{done}} de {{total}} planetas completados · {{stars}} de {{maxStars}} estrellas",
+    "progressShort": "{{done}} / {{total}}",
+    "routeLabel": "Ruta de la campaña",
+    "navLabel": "Menú"
   },
   "intro": {
     "begin": "Comenzar",
@@ -243,8 +248,11 @@
     "characteristics": "Características únicas",
     "completions": "Completado {{count}} veces",
     "close": "Cerrar",
-    "mineralsFound": "Minerales hallados: {{count}}",
-    "itemsFound": "Objetos hallados: {{found}} / {{total}}"
+    "mineralsFound": "Minerales hallados",
+    "itemsFound": "Objetos hallados",
+    "bestScore": "Mejor puntuación",
+    "bestTime": "Mejor tiempo",
+    "itemsValue": "{{found}} / {{total}}"
   },
   "briefing": {
     "eyebrow": "Informe de misión",
@@ -280,7 +288,8 @@
     "resetNo": "Cancelar",
     "close": "Cerrar",
     "accessibility": "Accesibilidad",
-    "reducedFlash": "Flash reducido"
+    "reducedFlash": "Flash reducido",
+    "resetHelp": "Borra todo tu progreso. Se te pedirá que lo confirmes."
   },
   "score": {
     "title": "Puntuación",
@@ -291,7 +300,6 @@
     "hp": "PV restantes ({{value}})",
     "time": "Bajo el tiempo par ({{value}} s)",
     "points": "+{{points}}",
-    "total": "Total: {{value}}",
     "newScore": "Nueva mejor puntuación",
     "newTime": "Nuevo mejor tiempo",
     "newStars": "Nuevo récord de estrellas",
@@ -299,12 +307,12 @@
     "recovered": "Recuperado: {{name}} ×{{amount}}",
     "newModule": "Módulo nuevo: {{name}}",
     "achievement": "Logro: {{name}}",
-    "newTool": "Herramienta nueva: {{name}}"
+    "newTool": "Herramienta nueva: {{name}}",
+    "totalLabel": "Total:"
   },
   "leaderboard": {
     "title": "Clasificación",
     "empty": "Completa una misión para entrar en la clasificación.",
-    "total": "Total de la campaña: {{value}}",
     "byLevel": "Mejores por planeta",
     "topRuns": "Mejores partidas",
     "rank": "Puesto",
@@ -315,15 +323,22 @@
     "date": "Fecha",
     "player": "Jugador",
     "seconds": "{{value}} s",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "totalLabel": "Total de la campaña:"
   },
   "achievements": {
     "title": "Logros",
     "progress": "{{earned}} de {{total}} conseguidos",
     "hidden": "???",
-    "earnedOn": "Conseguido el {{date}}",
+    "earnedOn": "Obtenido {{date}}",
     "unlocked": "Logro desbloqueado",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "tier": {
+      "bronze": "Bronce",
+      "silver": "Plata",
+      "gold": "Oro"
+    },
+    "tierCount": "{{earned}}/{{total}}"
   },
   "achievement": {
     "first_steps": {

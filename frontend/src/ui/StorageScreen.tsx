@@ -1,5 +1,7 @@
 import { useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Icon } from './Icon';
+import { moduleFamily, moduleIcon } from './module-icons';
 import type { StorageView } from './view-types';
 
 interface StorageScreenProps {
@@ -31,7 +33,7 @@ export function StorageScreen({ view, previews, onClose }: StorageScreenProps) {
         onKeyDown={onKeyDown}
       >
         <h2 id="storage-title">{t('storage.title')}</h2>
-        <div className="language-switch" role="tablist">
+        <div className="segmented" role="tablist">
           {(['minerals', 'modules'] as const).map((name) => (
             <button
               key={name}
@@ -83,13 +85,24 @@ export function StorageScreen({ view, previews, onClose }: StorageScreenProps) {
                   aria-label={name}
                   data-silhouette={!module.found}
                 >
+                  {module.found ? (
+                    <span className="storage-item__tile" data-family={moduleFamily(module.id)}>
+                      <Icon name={moduleIcon(module.id)} size={28} />
+                    </span>
+                  ) : (
+                    <span className="storage-item__tile">
+                      <Icon name="chip" size={28} />
+                    </span>
+                  )}
                   <div>
                     <h3>{name}</h3>
                     {module.found && (
                       <>
                         <p>{t(`module.${module.id}.effect`)}</p>
                         <p>{t('storage.foundOn', { planet: module.planet })}</p>
-                        {module.equipped && <p>{t('storage.equipped')}</p>}
+                        {module.equipped && (
+                          <p className="storage-item__equipped">{t('storage.equipped')}</p>
+                        )}
                       </>
                     )}
                   </div>
@@ -100,7 +113,7 @@ export function StorageScreen({ view, previews, onClose }: StorageScreenProps) {
         )}
 
         <div className="dialog__actions">
-          <button type="button" autoFocus onClick={onClose}>
+          <button type="button" className="button button--primary" autoFocus onClick={onClose}>
             {t('storage.close')}
           </button>
         </div>

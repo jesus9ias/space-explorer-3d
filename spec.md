@@ -1092,6 +1092,7 @@ The toast shows a 40 px shield, its label and the name, at the top right, or ful
 - **Briefing:** modules use `aria-pressed`, and `disabled` with the look to match. The slot pips are `aria-hidden`, and the `Slots: n / m` text stays. With no modules owned, the existing explanation replaces the grid and the pips.
 - **Storage:** minerals keep their rendered previews and silhouettes. "From" and "Recovered" stay separate lines.
 - **Result:** aborted uses the failed layout. Next planet or Back to missions is the primary button.
+- **Controls help:** each action's keys are one `kbd`, so "W A S D" is a single keycap, as a test reads it.
 - **Motion:** dialogs fade and rise 8 px in 150 ms, and sheets slide up in 220 ms. All of it, and the stars' pop, is off under `prefers-reduced-motion`. The reduced flash setting is separate.
 
 **Labels and values (D-41).** On level cards and in the briefing, `Best score: 2480` and `Fuel: 80` stay as one line of text in one style. In the result, the leaderboard and the dossier, the label and the value are separate elements, so that the value can be larger or aligned.

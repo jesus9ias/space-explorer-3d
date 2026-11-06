@@ -44,7 +44,7 @@ import { localDate } from '../local-date';
 import { createSaveStorage } from '../persistence/save-storage';
 import { INITIAL_ROUTE, route, type Route } from '../router';
 import { createSaveStore, type SaveStore } from '../save-store';
-import { briefingView, dossierView, levelCards } from '../viewmodels/levels';
+import { briefingView, campaignView, dossierView, levelCards } from '../viewmodels/levels';
 import { achievementsView, completeSummaryView, leaderboardView } from '../viewmodels/score';
 import { loadoutView, ownedLoadout, resourcesWithLoadout } from '../viewmodels/storage';
 import { IntroContainer } from './IntroContainer';
@@ -180,6 +180,7 @@ export function RootScreen({
             slug: level.slug,
             ...resourcesWithLoadout(level, equipped, save.tools, CONSTANTS),
           }}
+          worldType={level.worldType}
           loadout={loadoutView(save, level, equipped)}
           onToggleModule={(id) => setDraftLoadout(toggleLoadout(equipped, id))}
           onLaunch={() => {
@@ -255,6 +256,7 @@ export function RootScreen({
       {toastLayer}
       <LevelSelectScreen
         cards={levelCards(save)}
+        campaign={campaignView(save)}
         language={language}
         onPlay={(levelId) => dispatch({ type: 'openBriefing', levelId })}
         onInfo={(levelId) => dispatch({ type: 'openDossier', levelId })}

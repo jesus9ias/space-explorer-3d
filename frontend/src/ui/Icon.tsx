@@ -38,6 +38,8 @@ const PATHS = {
 
 export type IconName = keyof typeof PATHS;
 
+export const ICON_NAMES = Object.keys(PATHS) as IconName[];
+
 const FILLED: readonly IconName[] = ['play'];
 
 /** A stroke icon on a 24 px grid. It adds nothing to the name of what holds it. */

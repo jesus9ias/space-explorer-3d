@@ -1,0 +1,181 @@
+/* Only the development style guide loads this (spec 11.2). */
+
+/* Its dialogs are samples, so they must not hold the page still. */
+body:has(.style-guide) {
+  overflow: auto;
+}
+
+.style-guide {
+  min-height: 100dvh;
+  padding: 0 max(16px, calc((100% - 1280px) / 2)) 64px;
+  background: var(--color-bg);
+}
+
+.style-guide__bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-bg);
+}
+
+.style-guide__bar h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.style-guide__switches {
+  display: flex;
+  gap: 8px;
+}
+
+.style-guide__section {
+  padding-top: 32px;
+}
+
+.style-guide__section > h2 {
+  margin: 0 0 16px;
+  font-size: 26px;
+}
+
+.style-guide__grid,
+.style-guide__type,
+.style-guide__icons,
+.style-guide__worlds {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.style-guide__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.style-guide__swatch {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: center;
+}
+
+.style-guide__chip {
+  grid-row: 1 / span 2;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.style-guide code {
+  font: 500 12px/18px var(--font-mono);
+}
+
+.style-guide small {
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.style-guide__shadow {
+  margin: 16px 0 0;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-dialog);
+}
+
+.style-guide__type {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.style-guide__type li {
+  display: grid;
+  font-size: 22px;
+  line-height: 30px;
+}
+
+.style-guide__icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 12px;
+}
+
+.style-guide__icons li,
+.style-guide__worlds li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.style-guide__worlds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.style-guide__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.style-guide__bar-sample {
+  max-width: 320px;
+}
+
+.style-guide__night {
+  max-width: 540px;
+  margin-bottom: 16px;
+  padding: 24px;
+  border-radius: 20px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.style-guide__figure {
+  margin: 0 0 24px;
+}
+
+.style-guide__figure figcaption {
+  margin-bottom: 8px;
+  color: var(--color-muted);
+  font: 500 12px/18px var(--font-mono);
+}
+
+/* A transform makes this the box that position: fixed inside it measures from. */
+.style-guide__stage {
+  position: relative;
+  overflow: hidden;
+  transform: translateZ(0);
+  border: 1px solid var(--color-line);
+  border-radius: 20px;
+  background: var(--color-bg);
+}
+
+.style-guide__stage .level-select,
+.style-guide__stage .briefing {
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* A sample has nothing to enter from, and must look finished wherever the page is scrolled. */
+.style-guide__stage .dialog,
+.style-guide__stage .toast {
+  animation: none;
+}

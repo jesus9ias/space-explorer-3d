@@ -18,6 +18,8 @@ export interface DebugOptions {
   god: boolean;
   /** Show frame timings: ?perf */
   perf: boolean;
+  /** Open the style guide instead of the game: ?styleguide */
+  styleGuide: boolean;
   /** Draw at this pixel ratio: ?dpr=1 */
   pixelRatio?: number;
   /** Build the planet with this detail: ?detail=40 */
@@ -31,6 +33,7 @@ export const NO_DEBUG: DebugOptions = {
   phase: null,
   god: false,
   perf: false,
+  styleGuide: false,
 };
 
 /** Debug parameters exist only in development builds (spec 10.4). */
@@ -43,6 +46,7 @@ export function readDebugOptions(search: string): DebugOptions {
     phase: params.get('phase'),
     god: params.has('god'),
     perf: params.has('perf'),
+    styleGuide: params.has('styleguide'),
     ...(params.has('dpr') && { pixelRatio: Number(params.get('dpr')) }),
     ...(params.has('detail') && { planetDetail: Number(params.get('detail')) }),
   };

@@ -34,21 +34,24 @@ const store = createSaveStore(
 );
 
 let startLevelId: number | undefined;
+let showStyleGuide = false;
 if (import.meta.env.DEV) {
   const debug = readDebugOptions(window.location.search);
   if (debug.mission) startLevelId = debug.level ?? 1;
+  showStyleGuide = debug.styleGuide;
 }
 
 const autoIntro = import.meta.env.MODE !== 'e2e' || window.__e2eAutoIntro === true;
 
-connectModalFocus(document);
+// The style guide shows dialogs as samples, so none of them may keep the keyboard.
+if (!showStyleGuide) connectModalFocus(document);
 
 const audio = createAudioDirector(createWebAudioEngine);
 connectAudioToPage(audio, window);
 if (import.meta.env.DEV) window.dbgAudio = { snapshot: audio.snapshot };
 
 // Only a first visit measures the machine, after the first screen has painted (D-29).
-if (firstVisit && import.meta.env.MODE !== 'e2e') {
+if (firstVisit && import.meta.env.MODE !== 'e2e' && !showStyleGuide) {
   setTimeout(() => {
     const quality = qualityFromBenchmark(measureDrawing());
     if (quality) {
@@ -57,16 +60,32 @@ if (firstVisit && import.meta.env.MODE !== 'e2e') {
   }, 0);
 }
 
-createRoot(container).render(
-  <StrictMode>
-    <I18nextProvider i18n={createI18n(store.getSnapshot().settings.language)}>
-      <RootScreen
-        webgl2={hasWebGL2()}
-        store={store}
-        startLevelId={startLevelId}
-        autoIntro={autoIntro}
-        audio={audio}
-      />
-    </I18nextProvider>
-  </StrictMode>,
-);
+const root = createRoot(container);
+const i18n = createI18n(store.getSnapshot().settings.language);
+
+// Behind the same check as the debug options, so that a production build has no trace of it.
+if (import.meta.env.DEV && showStyleGuide) {
+  void import('./screens/StyleGuide').then(({ StyleGuide }) => {
+    root.render(
+      <StrictMode>
+        <I18nextProvider i18n={i18n}>
+          <StyleGuide />
+        </I18nextProvider>
+      </StrictMode>,
+    );
+  });
+} else {
+  root.render(
+    <StrictMode>
+      <I18nextProvider i18n={i18n}>
+        <RootScreen
+          webgl2={hasWebGL2()}
+          store={store}
+          startLevelId={startLevelId}
+          autoIntro={autoIntro}
+          audio={audio}
+        />
+      </I18nextProvider>
+    </StrictMode>,
+  );
+}

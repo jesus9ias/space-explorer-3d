@@ -1035,7 +1035,7 @@ This covers the level selector, briefing, dossier, settings, storage, leaderboar
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--color-bg` | `#f3f4fa` | `#080a16` | Page |
+| `--color-bg` | `#f4f5fa` | `#080a16` | Page |
 | `--color-surface` | `#ffffff` | `#0f1327` | Cards, dialogs |
 | `--color-surface-2` | `#eceef8` | `#151a33` | Inputs, tiles, cards inside dialogs |
 | `--color-surface-3` | `#dfe3f4` | `#1d2345` | Bars, switch track, toast |

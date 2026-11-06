@@ -1,30 +1,90 @@
-:root {
-  color-scheme: light;
-  --color-bg: #f4f5fa;
-  --color-surface: #ffffff;
-  --color-text: #14162b;
-  --color-muted: #4a4f6e;
-  --color-border: #6a6f8f;
-  --color-accent: #2f3fb5;
-  --color-accent-text: #ffffff;
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('./fonts/inter-latin.woff2') format('woff2');
 }
 
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url('./fonts/space-grotesk-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('./fonts/jetbrains-mono-latin.woff2') format('woff2');
+}
+
+:root {
+  color-scheme: light;
+  --color-bg: #f3f4fa;
+  --color-surface: #ffffff;
+  --color-surface-2: #eceef8;
+  --color-surface-3: #dfe3f4;
+  --color-line: rgb(20 22 43 / 12%);
+  --color-border: #6a6f8f;
+  --color-text: #14162b;
+  --color-muted: #4a4f6e;
+  --color-accent: #2f3fb5;
+  --color-accent-text: #ffffff;
+  --color-accent-soft: rgb(47 63 181 / 9%);
+  --color-star-fill: #f5b93a;
+  --color-star-stroke: #8f6100;
+  --color-success: #0a7361;
+  --color-danger: #b3261e;
+  --color-scrim: rgb(20 22 43 / 52%);
+  --shadow-dialog: 0 24px 60px rgb(20 22 43 / 22%);
+  --color-locked-1: #d5d9ea;
+  --color-locked-2: #a9afcb;
+  --color-locked-3: #6f7595;
+  --color-sky-glow: #e2e6fa;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+/* Overlays over the mission are always night (D-39), and take these same values. */
+.night,
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --color-bg: #0b0d1c;
-  --color-surface: #161a33;
+  --color-bg: #080a16;
+  --color-surface: #0f1327;
+  --color-surface-2: #151a33;
+  --color-surface-3: #1d2345;
+  --color-line: rgb(159 176 255 / 16%);
+  --color-border: #7078a8;
   --color-text: #eef0ff;
-  --color-muted: #b4b8d4;
-  --color-border: #8a8fb0;
+  --color-muted: #aeb4d6;
   --color-accent: #9fb0ff;
   --color-accent-text: #0b0d1c;
+  --color-accent-soft: rgb(159 176 255 / 13%);
+  --color-star-fill: #ffc857;
+  --color-star-stroke: #ffc857;
+  --color-success: #5ee0c1;
+  --color-danger: #ff9a9a;
+  --color-scrim: rgb(4 5 12 / 74%);
+  --shadow-dialog: 0 24px 60px rgb(0 0 0 / 55%);
+  --color-locked-1: #5b6190;
+  --color-locked-2: #2c3157;
+  --color-locked-3: #12152b;
+  --color-sky-glow: #151b42;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
 /* Before the save loads, and with no JavaScript choice yet. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
-    --color-bg: #0b0d1c;
+    --color-bg: #080a16;
     --color-text: #eef0ff;
   }
 }
@@ -37,7 +97,12 @@ body {
   margin: 0;
   background: var(--color-bg);
   color: var(--color-text);
-  font-family: system-ui, sans-serif;
+  font: 400 15px/22px var(--font-body);
+}
+
+/* The page stays still behind a dialog. In CSS, because ui may not touch the document. */
+body:has([aria-modal='true']) {
+  overflow: hidden;
 }
 
 .title-screen {
@@ -365,12 +430,6 @@ body {
   cursor: pointer;
 }
 
-.primary-button:focus-visible,
-.modal button:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 2px;
-}
-
 .perf-readout {
   position: absolute;
   bottom: 8px;
@@ -409,6 +468,7 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  font-family: system-ui, sans-serif;
   font-size: 14px;
   line-height: 1.5;
 }
@@ -959,4 +1019,112 @@ body {
     font-size: 12px;
     padding: 4px 8px;
   }
+}
+
+.modal__panel {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  padding: 28px;
+  border: 1px solid rgb(159 176 255 / 22%);
+  border-radius: 28px;
+  background: rgb(15 19 39 / 92%);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.icon {
+  flex: none;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon--filled {
+  fill: currentcolor;
+  stroke: none;
+}
+
+.planet-orb {
+  flex: none;
+}
+
+.planet-orb--locked .planet-orb__stop-1 {
+  stop-color: var(--color-locked-1);
+}
+
+.planet-orb--locked .planet-orb__stop-2 {
+  stop-color: var(--color-locked-2);
+}
+
+.planet-orb--locked .planet-orb__stop-3 {
+  stop-color: var(--color-locked-3);
+}
+
+.planet-orb__lock {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.85;
+}
+
+.shield {
+  flex: none;
+}
+
+.shield__frame {
+  fill: var(--color-surface-2);
+  stroke: var(--color-border);
+  stroke-width: 2.2;
+  stroke-dasharray: 5 4;
+}
+
+.shield__inside {
+  fill: var(--color-surface);
+  opacity: 0.7;
+}
+
+.shield__glyph,
+.shield__chevrons,
+.shield__lock {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.shield__glyph {
+  stroke-width: 1.6;
+}
+
+.shield--locked .shield__glyph {
+  stroke: var(--color-muted);
+  opacity: 0.55;
+}
+
+.shield__chevrons {
+  stroke-width: 2.2;
+}
+
+.shield__lock {
+  stroke: var(--color-muted);
+  stroke-width: 2.2;
+}
+
+.shield__unknown {
+  fill: var(--color-muted);
+  font: 700 40px var(--font-display);
+  opacity: 0.8;
 }

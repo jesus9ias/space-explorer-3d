@@ -1,4 +1,5 @@
-import type { MineralKind, ModuleId, SiteType, ToolId } from '../content/types';
+import type { AchievementTier } from '../content/achievements';
+import type { MineralKind, ModuleId, SiteType, ToolId, WorldType } from '../content/types';
 
 /** What the screens show. Viewmodels in app/viewmodels compute these (spec 3.7). */
 
@@ -68,11 +69,24 @@ export interface LevelCardView {
   bestScore: number | null;
   bestTime: number | null;
   hint?: LevelHint;
+  worldType?: WorldType;
+  /** The first unlocked planet with no completion. */
+  current?: boolean;
+}
+
+export interface CampaignView {
+  done: number;
+  total: number;
+  stars: number;
+  maxStars: number;
+  nextLevelId: number | null;
+  route: { levelId: number; name: string; state: 'done' | 'current' | 'upcoming' }[];
 }
 
 export interface DossierView {
   slug: string;
   icon: string;
+  worldType?: WorldType;
   designation: string;
   name: string;
   distanceLy: number;
@@ -162,6 +176,7 @@ export interface AchievementsView {
   earned: number;
   total: number;
   items: { id: string; concealed: boolean; date: string | null }[];
+  tiers?: { tier: AchievementTier; earned: number; total: number }[];
 }
 
 export interface ToastView {

@@ -1,4 +1,4 @@
-import { ACHIEVEMENTS } from '../../content/achievements';
+import { ACHIEVEMENTS, ACHIEVEMENT_TIERS } from '../../content/achievements';
 import { LEVELS, levelById } from '../../content/levels';
 import type { MineralKind } from '../../content/types';
 import { newAchievements } from '../../meta/achievements';
@@ -87,5 +87,13 @@ export function achievementsView(save: Save): AchievementsView {
     earned: items.filter((item) => item.date !== null).length,
     total: items.length,
     items,
+    tiers: ACHIEVEMENT_TIERS.map((tier) => {
+      const ofTier = ACHIEVEMENTS.filter((achievement) => achievement.tier === tier);
+      return {
+        tier,
+        earned: ofTier.filter(({ id }) => save.achievements[id] !== undefined).length,
+        total: ofTier.length,
+      };
+    }),
   };
 }

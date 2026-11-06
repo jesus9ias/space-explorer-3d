@@ -983,6 +983,7 @@ One `localStorage` key, `se3d_save`, validated with zod and versioned:
 - Respect `prefers-reduced-motion`. Add a reduced-flash setting for explosions and damage.
 - HUD information is never conveyed by color alone.
 - Modals trap focus and close with `Esc` (D-30). On the result screen `Esc` goes back to the missions, and in the intro it skips. Closing a modal returns focus to what opened it.
+- A held key never activates a control. A control takes `Space` or `Enter` only from a fresh press that started on it, so holding `Space` out of a mission leaves the result screen open until the player presses again. Auto-repeat of these keys activates nothing.
 - The reduced-flash setting replaces the full-screen damage flash with a red edge, darkens the entry fade, removes the camera shake, and draws the explosion without additive light.
 
 ### 10.4 Security

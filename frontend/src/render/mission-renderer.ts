@@ -13,7 +13,7 @@ import {
 } from './views/lander-views';
 import { createTerrainView } from './views/terrain-view';
 import {
-  createMothershipView,
+  createLaunchBayView,
   createObstaclesView,
   createPlanetView,
   createSkyView,
@@ -72,7 +72,7 @@ export function createMissionRenderer(
     terrain,
     createPlanetView(level, scene, quality.planetDetail),
     createObstaclesView(level, scene),
-    createMothershipView(scene),
+    createLaunchBayView(scene),
     createLanderView(level, scene),
     createSitesView(level, scene),
     createEffectsView(level, scene, quality.reducedFlash),

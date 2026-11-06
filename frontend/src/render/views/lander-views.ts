@@ -1,10 +1,12 @@
 import * as THREE from 'three';
+import { launchProgress } from '../../content/launch';
 import { mineralByKind } from '../../content/minerals';
 import type { LevelConfig } from '../../content/types';
 import { isInWater } from '../../core/flight/flight';
 import type { ItemState, MineralState } from '../../core/mission/types';
 import { groundY, seaHeight } from '../../core/terrain/terrain';
 import { cameraBlend, chaseCameraHeight, CHASE_BACK, TOP_VIEW_UP } from '../calc/camera';
+import { launchCamera, orbitCamera, orbitLanderPose } from '../calc/launch-view';
 import { nearestSites } from '../calc/nearest-sites';
 import type { Frame, View } from '../frame';
 import { createLanderModel } from '../models/lander';
@@ -37,7 +39,8 @@ const BEACON_HEIGHT = 30;
 const RING_SECONDS = 1;
 const EXPLOSION_LIGHT = 300;
 
-const isLanderHidden = ({ state }: Frame) => state.phase === 'DEPARTURE' && state.phaseTime < 0.6;
+/** How fast the flame grows when the engine lights for the exit. */
+const IGNITION_RATE = 6;
 
 interface Debris {
   mesh: THREE.Mesh;
@@ -128,22 +131,24 @@ export function createLanderView(level: LevelConfig, scene: THREE.Scene): View {
         return;
       }
 
-      group.visible = !isLanderHidden(frame);
-      if (state.phase === 'DEPARTURE') {
-        // The lander drifts out of the ship and settles at the center of the orbit field.
-        group.position.set(Math.min(0, -2.5 + state.phaseTime * 2), 0, 0);
-        group.rotation.set(0, 0, 0);
-        flame.visible = false;
-        light.intensity = 1;
-        return;
-      }
-
-      group.position.set(lander.x, lander.y, lander.z);
       const { vx, vy, vz, parked } = state.lander;
 
       if (!frame.onPlanet) {
-        group.rotation.set(-0.3 + vy * 0.01, 0, -vx * 0.02);
+        const pose = orbitLanderPose(lander.x, lander.y, lander.z, vx, vy, c.LANDER_CENTER_HEIGHT);
+        group.position.set(pose.x, pose.y, pose.z);
+        group.rotation.set(pose.pitch, 0, pose.roll, pose.order);
         group.visible = state.invulnerable <= 0 || Math.floor(state.invulnerable * 10) % 2 === 0;
+
+        if (state.phase === 'DEPARTURE') {
+          const { exit } = launchProgress(state.phaseTime, c.DEPARTURE_TIME);
+          flame.visible = exit > 0;
+          flame.scale.y = Math.min(1, exit * IGNITION_RATE);
+          light.intensity = exit > 0 ? 4 : 1;
+          light.color.setHex(THRUSTER_COLOR);
+          glowMaterial.emissive.setHex(THRUSTER_COLOR);
+          return;
+        }
+
         flame.visible = true;
         flame.scale.y = state.boosting ? 1.6 : 1;
         light.intensity = state.boosting ? 10 : 4;
@@ -152,7 +157,9 @@ export function createLanderView(level: LevelConfig, scene: THREE.Scene): View {
         return;
       }
 
-      group.rotation.set(parked ? 0 : vz * 0.03, 0, parked ? 0 : -vx * 0.03);
+      group.visible = true;
+      group.position.set(lander.x, lander.y, lander.z);
+      group.rotation.set(parked ? 0 : vz * 0.03, 0, parked ? 0 : -vx * 0.03, 'XYZ');
       const firing = state.propulsion;
       flame.visible = firing !== null;
       flame.scale.y = 1;
@@ -368,16 +375,14 @@ export function createCameraView(
       }
       base = null;
 
-      if (state.phase === 'DEPARTURE') {
-        camera.up.copy(worldUp);
-        camera.position.set(3, 2.5, 9);
-        camera.lookAt(-1.5, 0, -2);
-        return;
-      }
       if (!onPlanet) {
+        const pose =
+          state.phase === 'DEPARTURE'
+            ? launchCamera(launchProgress(state.phaseTime, c.DEPARTURE_TIME).exit)
+            : orbitCamera(lander.x, lander.y);
         camera.up.copy(worldUp);
-        camera.position.set(lander.x, lander.y + 2.6, 10);
-        camera.lookAt(lander.x, lander.y + 0.5, -30);
+        camera.position.set(pose.x, pose.y, pose.z);
+        camera.lookAt(pose.lookX, pose.lookY, pose.lookZ);
         return;
       }
 

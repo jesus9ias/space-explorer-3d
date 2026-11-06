@@ -133,7 +133,8 @@ export function step(
   const next = copyForStep(state);
   const events: GameEvent[] = [];
   const c = next.constants;
-  next.time += dt;
+  // The launch does not count, because a restart's launch is shorter (spec 7.7).
+  if (next.phase !== 'DEPARTURE') next.time += dt;
   next.phaseTime += dt;
   next.invulnerable = Math.max(0, next.invulnerable - dt);
 

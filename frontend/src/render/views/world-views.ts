@@ -1,12 +1,15 @@
 import * as THREE from 'three';
 import type { LevelConfig } from '../../content/types';
+import { LAUNCH, launchProgress } from '../../content/launch';
 import { WORLD_LOOKS } from '../../content/worlds';
 import { atmosphereAt, skyColorAt } from '../calc/atmosphere';
+import { smoothstep } from '../calc/camera';
 import { hexToLinear } from '../calc/color-ramp';
 import { interpolatePosition } from '../calc/interpolate';
+import { bayDistance, distanceToFly } from '../calc/launch-view';
 import { planetOrbitOffset } from '../calc/orbit-view';
 import type { View } from '../frame';
-import { createMothershipModel } from '../models/mothership';
+import { createLaunchBayModel } from '../models/launch-bay';
 import { createAsteroidGeometries, createPirateModel } from '../models/obstacles';
 import { createPlanetModel } from '../models/planet';
 
@@ -16,6 +19,11 @@ const STAR_DISTANCE = 15000;
 const ORBIT_FOG = { near: 100000, far: 200000 };
 const ASTEROID_SHAPES = 6;
 const MAX_STEP_JUMP = 20;
+const SIGNAL_RED = 0xff2a1a;
+const SIGNAL_GREEN = 0x35ff6a;
+const SIGNAL_RED_LEVEL = 0.8;
+const SIGNAL_GREEN_LEVEL = 2.5;
+const SIGNAL_GREEN_SIZE = 1.15;
 
 /** The planet: far away in orbit, then under the terrain patch (spec 9.3). */
 export function createPlanetView(
@@ -103,29 +111,27 @@ export function createSkyView(level: LevelConfig, scene: THREE.Scene, camera: TH
   };
 }
 
-/** The mothership the lander leaves behind. */
-export function createMothershipView(scene: THREE.Scene): View {
-  const start = new THREE.Vector3(-6, 0.5, -3);
-  const drift = new THREE.Vector3(-2, 0.5, -3);
-  const model = createMothershipModel();
-  scene.add(model);
+/** The inside of the mothership, moving back past the lander during the launch (spec 5.1). */
+export function createLaunchBayView(scene: THREE.Scene): View {
+  const { group, doors, signalLights } = createLaunchBayModel();
+  scene.add(group);
   return {
-    update({ state, onPlanet }) {
+    update({ state }) {
+      group.visible = state.phase === 'DEPARTURE';
+      if (!group.visible) return;
       const c = state.constants;
-      if (onPlanet || state.phase === 'EXPLODING' || state.phase === 'FAILED') {
-        model.visible = false;
-        return;
-      }
-      if (state.phase === 'DEPARTURE') {
-        model.visible = true;
-        model.position.copy(start).addScaledVector(drift, state.phaseTime);
-        model.rotation.y = 0.1 * state.phaseTime;
-        return;
-      }
-      // In orbit it falls behind at the speed the lander flies.
-      const z = start.z + drift.z * c.DEPARTURE_TIME + c.FORWARD_SPEED * state.phaseTime;
-      model.position.z = z;
-      model.visible = z < 30;
+      const { door, greenLights, exit } = launchProgress(state.phaseTime, c.DEPARTURE_TIME);
+
+      group.position.z = bayDistance(exit, c.FORWARD_SPEED, LAUNCH.exitSeconds);
+      const open = smoothstep(door, 0, 1);
+      for (const leaf of doors) leaf.mesh.position.x = leaf.closedX + leaf.slide * open;
+      signalLights.forEach(({ mesh, material }, i) => {
+        const green = i < greenLights;
+        // Brighter and larger, because color cannot be the only signal (spec 10.3).
+        material.emissive.setHex(green ? SIGNAL_GREEN : SIGNAL_RED);
+        material.emissiveIntensity = green ? SIGNAL_GREEN_LEVEL : SIGNAL_RED_LEVEL;
+        mesh.scale.setScalar(green ? SIGNAL_GREEN_SIZE : 1);
+      });
     },
   };
 }
@@ -153,13 +159,22 @@ export function createObstaclesView(level: LevelConfig, scene: THREE.Scene): Vie
   return {
     update({ state, previous, alpha, seconds, onPlanet }) {
       const showing = !onPlanet;
+      // During the launch they wait further away, so that their approach starts smoothly.
+      const back =
+        state.phase === 'DEPARTURE'
+          ? distanceToFly(
+              launchProgress(state.phaseTime, state.constants.DEPARTURE_TIME).exit,
+              state.constants.FORWARD_SPEED,
+              LAUNCH.exitSeconds,
+            )
+          : 0;
       asteroids.forEach(({ mesh, spin }, i) => {
         const now = state.orbit.asteroids[i];
         mesh.visible = showing && now !== undefined;
         if (!now || !showing) return;
         const before = previous.orbit.asteroids[i] ?? now;
         const at = interpolatePosition(before, now, alpha, MAX_STEP_JUMP);
-        mesh.position.set(at.x, at.y, at.z);
+        mesh.position.set(at.x, at.y, at.z - back);
         mesh.scale.setScalar(now.scale);
         mesh.rotation.x += spin.x * seconds;
         mesh.rotation.y += spin.y * seconds;

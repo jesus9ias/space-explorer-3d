@@ -3,6 +3,7 @@ import type { GameEvent } from '../../core/mission/events';
 import type { MissionState } from '../../core/mission/types';
 import type { AudioDirector } from './audio-director';
 import { cuesFor, NEW_CUE_MEMORY } from './cues';
+import { launchCues, NO_LAUNCH_TIME } from './launch-cues';
 
 export type MissionAudioOutput = Pick<
   AudioDirector,
@@ -20,6 +21,7 @@ export interface MissionAudio {
 export function createMissionAudio(output: MissionAudioOutput, track: TrackId): MissionAudio {
   let memory = NEW_CUE_MEMORY;
   let lastTime = 0;
+  let lastLaunchTime = NO_LAUNCH_TIME;
 
   return {
     start() {
@@ -31,6 +33,16 @@ export function createMissionAudio(output: MissionAudioOutput, track: TrackId): 
         output.playTrack(track);
       }
       lastTime = state.time;
+
+      if (state.phase === 'DEPARTURE') {
+        const departure = state.constants.DEPARTURE_TIME;
+        for (const cue of launchCues(state.phaseTime, departure, lastLaunchTime)) {
+          output.playCue(cue);
+        }
+        lastLaunchTime = state.phaseTime;
+      } else {
+        lastLaunchTime = NO_LAUNCH_TIME;
+      }
 
       const frame = cuesFor(events, state, memory);
       memory = frame.memory;

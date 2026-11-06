@@ -1,3 +1,4 @@
+import { launchProgress } from '../../content/launch';
 import { impactOf, isInWater } from '../../core/flight/flight';
 import { escapeReserve } from '../../core/flight/reserve';
 import type { GameEvent } from '../../core/mission/events';
@@ -156,11 +157,21 @@ function parkedPrompt(state: MissionState): PromptView {
   return prompt(hasUnknownItem(state) ? 'hopSignal' : 'hop');
 }
 
+/** The lights' count in words, because color cannot be the only signal (spec 10.3). */
+function launchPrompt(state: MissionState): PromptView {
+  const { door, exit, greenLights } = launchProgress(
+    state.phaseTime,
+    state.constants.DEPARTURE_TIME,
+  );
+  if (exit > 0) return prompt('leaving');
+  return door < 1 ? prompt('launchDoor') : prompt('launchLights', { lights: greenLights });
+}
+
 function promptFor(state: MissionState, extras: HudExtras): PromptView | null {
   const { lander, phase } = state;
   if (phase === 'EXPLODING' || phase === 'ENTRY') return null;
   if (extras.message) return extras.message;
-  if (phase === 'DEPARTURE') return prompt('leaving');
+  if (phase === 'DEPARTURE') return launchPrompt(state);
   if (phase === 'ORBIT') return prompt('orbitControls');
   if (!isOnPlanet(state)) return null;
 

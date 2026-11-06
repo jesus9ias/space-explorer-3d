@@ -61,6 +61,8 @@
     "buried": "buried"
   },
   "prompt": {
+    "launchDoor": "The bay door is opening…",
+    "launchLights": "Launch signal: {{lights}} of 3 lights green",
     "leaving": "The lander leaves the mothership…",
     "orbitControls": "WASD: move. Space: up. Shift: boost. Survive until the atmosphere!",
     "brake": "Hold Space to brake",

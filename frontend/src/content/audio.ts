@@ -30,6 +30,8 @@ export const CUE_IDS = [
   'radar',
   'warning',
   'airlock',
+  'bay_door',
+  'signal',
   'achievement',
   'ui_click',
   'ui_back',
@@ -62,3 +64,4 @@ export const CUTOFF_FADE_SECONDS = 0.15;
 
 export const CRASH_RATE = { asteroid: 1, pirate: 1.25 };
 export const RADAR_RATE = { nothing: 1, strongSignal: 1.25, inRange: 1.5 };
+export const SIGNAL_RATE = { green: 1, allGreen: 1.5 };

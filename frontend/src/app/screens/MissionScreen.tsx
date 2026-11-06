@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
+import { LAUNCH } from '../../content/launch';
 import { CONSTANTS } from '../../core/constants';
 import { itemsInCargo } from '../../core/mission/escape';
 import { applyLoadout } from '../../meta/loadout';
@@ -155,6 +156,7 @@ export default function MissionScreen({
       const controller = createMissionController({
         params: applyLoadout(level, loadout, unlockedTools, CONSTANTS),
         collectedItems: [...collectedItems],
+        restartDepartureTime: LAUNCH.exitSeconds,
         orbitGod: debug.god,
         nextSeed: () => Math.floor(Math.random() * MAX_SEED),
       });

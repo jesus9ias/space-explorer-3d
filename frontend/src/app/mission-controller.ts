@@ -11,6 +11,8 @@ import { messageForEvent } from './viewmodels/hud';
 export interface MissionControllerOptions {
   params: MissionParams;
   constants?: GameConstants;
+  /** A restart's departure, shorter than the first one's (spec 5.1). */
+  restartDepartureTime?: number;
   orbitGod?: boolean;
   collectedItems?: string[];
   nextSeed(): number;
@@ -45,15 +47,20 @@ const isFinished = (state: MissionState) =>
   state.phase === 'COMPLETE' || state.phase === 'FAILED' || state.phase === 'ABORTED';
 
 export function createMissionController(options: MissionControllerOptions): MissionController {
-  const newMission = () =>
+  const baseConstants = options.constants ?? CONSTANTS;
+  const newMission = (constants: GameConstants) =>
     createMission(options.params, {
       orbitSeed: options.nextSeed(),
       collectedItems: options.collectedItems ?? [],
       orbitGod: options.orbitGod,
-      constants: options.constants ?? CONSTANTS,
+      constants,
     });
+  const restartConstants: GameConstants = {
+    ...baseConstants,
+    DEPARTURE_TIME: options.restartDepartureTime ?? baseConstants.DEPARTURE_TIME,
+  };
 
-  let state = newMission();
+  let state = newMission(baseConstants);
   let previous = state;
   let paused = false;
   let helpOpen = false;
@@ -126,7 +133,7 @@ export function createMissionController(options: MissionControllerOptions): Miss
       notify();
     },
     restart() {
-      state = newMission();
+      state = newMission(restartConstants);
       previous = state;
       paused = false;
       helpOpen = false;

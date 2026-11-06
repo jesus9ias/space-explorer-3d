@@ -105,7 +105,7 @@ export interface MissionState {
   constants: GameConstants;
   orbitGod: boolean;
   rng: RandomState;
-  /** Mission clock: from DEPARTURE to the end, without pauses. */
+  /** Mission clock: from the start of ORBIT to the end, without pauses. */
   time: number;
   phaseTime: number;
   lander: LanderState;

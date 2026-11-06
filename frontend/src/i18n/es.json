@@ -61,6 +61,8 @@
     "buried": "enterrado"
   },
   "prompt": {
+    "launchDoor": "La compuerta de la bahía se abre…",
+    "launchLights": "Señal de lanzamiento: {{lights}} de 3 luces en verde",
     "leaving": "El módulo sale de la nave nodriza…",
     "orbitControls": "WASD: moverse. Espacio: subir. Shift: turbo. ¡Sobrevive hasta la atmósfera!",
     "brake": "Mantén Espacio para frenar",

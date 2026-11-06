@@ -1,6 +1,6 @@
 /** Every gameplay number lives here or in level data (spec 3.5). Values come from spec section 5. */
 export const CONSTANTS = {
-  DEPARTURE_TIME: 3,
+  DEPARTURE_TIME: 7,
   ENTRY_TIME: 1.4,
   EXPLOSION_TIME: 2.2,
   START_HP: 3,

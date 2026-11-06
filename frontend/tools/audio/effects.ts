@@ -146,6 +146,14 @@ const CUES: Record<CueId, () => Sound> = {
     mix(out, clunk, 0.85, 1);
     return out;
   },
+  bay_door: () => {
+    const out = silence(2.4);
+    mix(out, clean(lowPass(noise(2, 22), 240), 0.25), 0, 1);
+    mix(out, clean(tone(2, 55, [1, 0.5, 0.2]), 0.25), 0, 0.35);
+    mix(out, decay(tone(0.4, 90, [1, 0.7, 0.3]), 0.001, 0.06), 1.95, 1);
+    return out;
+  },
+  signal: () => decay(tone(0.5, 880, [1, 0.25]), 0.003, 0.09),
   achievement: () => chime([784, 988, 1175, 1568], 0.09, 0.2),
   ui_click: () => decay(tone(0.08, 1200), 0.001, 0.012),
   ui_back: () =>

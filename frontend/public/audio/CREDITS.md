@@ -34,6 +34,8 @@ Written by `tools/make-audio.ts` (`npm run audio -w frontend`), with no outside 
 - sfx/radar.wav
 - sfx/warning.wav
 - sfx/airlock.wav
+- sfx/bay_door.wav
+- sfx/signal.wav
 - sfx/achievement.wav
 - sfx/ui_click.wav
 - sfx/ui_back.wav

@@ -798,7 +798,7 @@ A level's minerals are all of its planet's kind. The surface, underwater and bur
 
 ## 8. Story intro
 
-The story plays as a 3D cinematic made from the game's own models (D-47). The SVG scenes ported from the 2D game stay as its fallback: they show while the 3D code loads, without WebGL 2, and under `prefers-reduced-motion`.
+The story plays as a 3D cinematic made from the game's own models (D-47). The SVG scenes ported from the 2D game stay only as its fallback: they show under `prefers-reduced-motion`, and if the 3D drawing is off or cannot be built. While the 3D code loads the player sees a dark picture, never the SVG scenes (D-49). Central Command narrates the story (D-49).
 
 **Behavior**
 
@@ -844,7 +844,8 @@ The story plays as a 3D cinematic made from the game's own models (D-47). The SV
 **Motion and text**
 
 - Paragraph entrances cycle bottom, right, center, top, left with a soft ease-out over 1.3 s.
-- Text stays light with a dark halo, so it is readable over any art and in both themes.
+- Each paragraph shows in the same box as the transmission of the ending (section 8.1), under the sender "Transmission · Central Command" (Spanish: "Transmisión · Comando Central"). The whole paragraph shows at once, without typing out, because it has only 9 s to be read.
+- The text stays light on the box's dark background, so it is readable over any art and in both themes.
 - Stars come from a deterministic hash, with no lattice pattern.
 - Ship animations are long and linear so they never appear to stop.
 - Exit has two stages over 1200 ms: the paragraph fades out, then the overlay dissolves to reveal the selector, and the music fades out with it.

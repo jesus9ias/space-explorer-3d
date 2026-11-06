@@ -108,7 +108,7 @@ export function createOrbitSet(level: LevelConfig, planetDetail: number): Cinema
           const arrived = smoothstep(progress, 0, 0.85);
           const x = doorX - APPROACH_FROM + (APPROACH_FROM - WAITING) * arrived;
           placeLander(x, false, (1 - arrived) * 0.7 + 0.08);
-          aim(camera, [x - 22, 6, 8], [doorX, -3, 0]);
+          aim(camera, [x - 22, 3, 8], [doorX, -2, 0]);
           return;
         }
         case 'outro-wait': {
@@ -118,7 +118,7 @@ export function createOrbitSet(level: LevelConfig, planetDetail: number): Cinema
           setDoor(1);
           const x = doorX - WAITING;
           placeLander(x, false, 0.08);
-          aim(camera, [x - 22, 6, 8], [doorX, -3, 0]);
+          aim(camera, [x - 22, 3, 8], [doorX, -2, 0]);
           return;
         }
         case 'outro-dock': {

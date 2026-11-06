@@ -8,6 +8,7 @@ import { createAudioDirector } from './audio/audio-director';
 import { connectAudioToPage } from './audio/connect-page';
 import { createWebAudioEngine } from './audio/web-audio-engine';
 import { readDebugOptions } from './debug';
+import { connectHeldKeys } from './held-keys';
 import { connectModalFocus } from './modal-focus';
 import { createI18n } from './i18n';
 import { defaultLanguage } from './language';
@@ -45,6 +46,7 @@ const autoIntro = import.meta.env.MODE !== 'e2e' || window.__e2eAutoIntro === tr
 
 // The style guide shows dialogs as samples, so none of them may keep the keyboard.
 if (!showStyleGuide) connectModalFocus(document);
+connectHeldKeys(document);
 
 const audio = createAudioDirector(createWebAudioEngine);
 connectAudioToPage(audio, window);

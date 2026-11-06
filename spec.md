@@ -389,6 +389,7 @@ az = wind.z + (side && fuel > 0 ? -moveY * H_ACCEL : 0) - H_DRAG * vz
 | `CONTACT_RADIUS` | 3 m, from the lander's center (height 0.9) |
 | `CRYSTAL_HEIGHT` | 1.2 m above the ground, for surface and underwater sites |
 | `RADAR_RADIUS`, `RADAR_COOLDOWN` | 50 m, 1.5 s |
+| `RADAR_STRONG_SIGNAL` | 100 m, kept apart from the frozen constants (D-44) |
 | `BEACON_TIME` | 6 s |
 | `DIG_RATE` | 1.5 m/s |
 | `CRATER_RADIUS`, `CRATER_MERGE_DISTANCE` | 6 m, 2.5 m |
@@ -401,6 +402,7 @@ az = wind.z + (side && fuel > 0 ? -moveY * H_ACCEL : 0) - H_DRAG * vz
   - `Q` emits an expanding ring. Radar works anywhere on the planet and costs nothing. It does nothing in orbit.
   - Out of range, it reports only the approximate distance to the nearest buried mineral, rounded to 10 m. With no buried required mineral left, it reports "no signal".
   - In range, it marks the mineral `detected` (permanent for the mission), adds it to the compass and shows a beacon for `BEACON_TIME`.
+  - The result of the last pulse stays in the HUD until the next pulse, as well as in a timed message. Module signals are in section 7.3.
 - **Laser:** holding `E` while parked on land digs under the lander and spends laser charge.
   - A crater within `CRATER_MERGE_DISTANCE` deepens, otherwise a new one starts.
   - Crater shape: `depth * (1 - d² / r²)` inside radius `r`.
@@ -605,6 +607,19 @@ Modules are permanent and are found as optional glowing items placed in levels.
 
 - Items are collected by contact, like minerals. Buried items follow the same rules as buried minerals: only an exposed item can be collected.
 - Items never appear on the compass, and "use radar" and the distance report consider only required minerals. A radar pulse does show a beacon on any item in range, buried or not.
+- **Module signal.** A radar pulse also reads the nearest uncollected item that is not located yet (D-44):
+
+  | Distance to the item | Reading | What the player learns |
+  |---|---|---|
+  | `RADAR_STRONG_SIGNAL` or more | Weak | Something is out there. No distance or direction |
+  | Under `RADAR_STRONG_SIGNAL`, outside the radar radius | Strong | It is closer. No distance or direction |
+  | Inside the radar radius | Located | Beacon, distance, direction and site type |
+
+  - A located item stays located for the whole mission. Its reading is separate from the compass and follows the lander. With several located items it shows the nearest.
+  - The reading says when a located item needs a tool the mission does not have. Parked over a located buried item, the prompt says to dig or that a tool is missing.
+  - The timed message follows this order, so that it never contradicts what the screen shows: mineral found, item located, distance to a buried mineral, strong signal, weak signal, no signal.
+- **Signal status.** The planet HUD always says one of these: no signals on this planet (the level has no items), module already recovered (all of the level's items are in storage), unknown signal (with the last reading, if any), or the located item. With every remaining item in cargo it shows only the cargo line.
+- When the last required mineral is collected with an item left on the planet, a timed message says so, and the player chooses whether to look for it or escape.
 - `applyLoadout` ignores a battery or laser module when its tool is not available in that mission. The briefing shows it as having no effect here.
 
 | ID | Name | Effect | Family |
@@ -614,7 +629,7 @@ Modules are permanent and are found as optional glowing items placed in levels.
 | `battery_1` | Battery Cell Mk I | +40 battery | Battery |
 | `battery_2` | Battery Cell Mk II | +60 battery | Battery |
 | `laser_cap` | Laser Capacitor | +3 s laser | Laser |
-| `radar_array` | Radar Array | Radar radius 50 to 90 m, and an out-of-range pulse also shows the direction | Radar |
+| `radar_array` | Radar Array | Radar radius 50 to 90 m, and an out-of-range pulse also shows the direction, for buried minerals and module signals | Radar |
 | `prospector` | Prospector Scanner | All minerals on the compass from the start, buried ones included | Radar |
 | `hull_plating` | Hull Plating | +1 HP | Hull |
 | `shield_1` | Asteroid Shield | Absorbs 1 orbit collision per mission | Shield |
@@ -880,7 +895,7 @@ Audio lives in the `app` layer. A pure function, `cuesFor(events, state)`, turns
 | Mineral collected | Rising chime | One shot |
 | Item collected | Longer, distinct chime | One shot |
 | Mineral exposed | Crack with a glassy ring | One shot |
-| Radar pulse | Ping, higher when something is in range | One shot |
+| Radar pulse | Ping: base pitch with nothing in range, higher for a strong module signal, highest when a mineral or module is in range | One shot |
 | Early-escape warning, low fuel, low battery | Warning beep, rate-limited | One shot |
 | Lander airlock at departure | Hiss and clunk | One shot |
 | Achievement, UI click, UI back | Short UI sounds | One shot |
@@ -1014,11 +1029,12 @@ Latest two versions of Chrome, Edge, Firefox and Safari, with WebGL2. Without We
 | Wind arrow and strength | Planet, airborne and out of water |
 | Compass: arrow, distance, type | Planet |
 | Minerals `n / total`, cargo items | Planet |
+| Module signal status, and the last distance to a buried mineral (section 7.3) | Planet |
 | Short prompts (contextual, see below) | All live states |
 
 The escape reserve mark comes from a small simulation of a full-thrust climb from the ground to the escape altitude, including drag, with the mission's parameters.
 
-**Prompts**, the most relevant one at a time: "Hold Space to brake", "Space: hop, WASD: steer in the air", "Q: radar for buried minerals", "Hold E to dig here", "Turbines on", "Land before firing the laser", "Laser depleted", "The lander can't drive: press Space to hop", the early-escape warning, and so on.
+**Prompts**, the most relevant one at a time: "Hold Space to brake", "Space: hop, WASD: steer in the air", "Q: radar for buried minerals", "Q: radar to trace signals", "Hold E to dig here", "Turbines on", "Land before firing the laser", "Laser depleted", "The lander can't drive: press Space to hop", the early-escape warning, and so on.
 
 **Result screens**
 
@@ -2318,6 +2334,108 @@ Feature: Content integrity
     Then it meets every rule in section 6.4
 ```
 
+### 12.15 Module signals
+
+The scenarios are in `frontend/features/signals.feature`, with the tags SIG-01 to SIG-14:
+
+```gherkin
+@sim
+Feature: Module signals
+
+  @SIG-01
+  Scenario: A far module gives a weak signal with no position
+    Given an uncollected item 150 metres from the lander
+    When the player presses Q
+    Then the module signal reads "weak"
+    And the module signal gives no distance
+    And the item is not located
+
+  @SIG-02
+  Scenario: A nearer module gives a strong signal with no position
+    Given an uncollected item 70 metres from the lander
+    When the player presses Q
+    Then the module signal reads "strong"
+    And the module signal gives no distance
+    And the item is not located
+
+  @SIG-03
+  Scenario: A module in range is located for the whole mission
+    Given an uncollected item 30 metres from the lander
+    When the player presses Q
+    And 10 seconds pass with no input
+    Then the item is located 30 metres away
+    And no beacon shows on the item
+
+  @SIG-04
+  Scenario: The Radar Array shows the direction of a far module
+    Given an uncollected item 150 metres from a lander with the Radar Array
+    When the player presses Q
+    Then the module signal reads "weak"
+    And the module signal gives its direction
+    And the module signal gives no distance
+
+  @SIG-05
+  Scenario: A planet with no modules says so
+    Given a mission on a level with no items
+    Then the signal status is "none"
+
+  @SIG-06
+  Scenario: A planet whose module is in storage says so
+    Given a mission on a level whose only item is already in storage
+    Then the signal status is "recovered"
+
+  @SIG-07
+  Scenario: A module is announced before any pulse
+    Given an uncollected item 150 metres from the lander
+    Then the signal status is "unknown"
+    And the module signal has no reading yet
+
+  @SIG-08
+  Scenario: A module in cargo is no longer a signal
+    Given an uncollected item 2 metres from the lander
+    When one step passes
+    Then the signal status is "clear"
+
+  @SIG-09
+  Scenario: The radar message does not contradict a located module
+    Given an uncollected item 30 metres from the lander
+    When the player presses Q
+    Then the radar message is "radarSignalLocated"
+
+  @SIG-10
+  Scenario: A located module wins the message over a far mineral
+    Given an uncollected item 30 metres from the lander and a buried mineral 92 metres from it
+    When the player presses Q
+    Then the radar message is "radarSignalLocated"
+    And the HUD still shows a buried mineral about 90 metres away
+
+  @SIG-11
+  Scenario: The HUD asks to dig on a located buried module
+    Given a parked lander directly above a buried item it has the tool for
+    When the player presses Q
+    And 4 seconds pass with no input
+    Then the prompt is "dig"
+
+  @SIG-12
+  Scenario: The HUD says when a tool is missing
+    Given a parked lander directly above a buried item it has no tool for
+    When the player presses Q
+    And 4 seconds pass with no input
+    Then the prompt is "signalNeedsTool"
+    And the located item is marked as needing a tool
+
+  @SIG-13
+  Scenario: Collecting the last mineral recalls a module left behind
+    Given a mineral 2 metres from the lander and an item 150 metres from it
+    When one step passes
+    Then the radar message is "escapeSignalLeft"
+
+  @SIG-14
+  Scenario: The radar is suggested when only a module is left to find
+    Given an uncollected item 150 metres from the lander
+    Then the prompt is "hopSignal"
+```
+
 ## 13. Unit tests
 
 Scenarios cover behavior end to end. Unit tests cover the pure functions directly. Each area below needs its tests before its code.
@@ -2479,6 +2597,16 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 
 **Done when:** T-LOOK and the new T-UI and T-VM tests pass, `npm run ci` passes, and both themes, both languages and a 390 by 844 viewport have been looked at. The owner's visual approval closes it, before the merge into `main`.
 
+### Stage 9.6: Module signals
+
+**Goal:** the player always knows whether a planet holds a module, and can trace one with the radar (section 7.3, D-44).
+
+- Signal readings, located items and the signal status.
+- The HUD line for them, the radar messages and prompts, and the pitch of the ping.
+- The beacon of an item in its own color, and the radar ring at the mission's radius.
+
+**Done when:** SIG-01 to SIG-14 pass, `npm run ci` passes, and a mission has been looked at on a real level.
+
 ### Stage 10: Release
 
 **Goal:** public version 1.0. This is the stage where `infra` gets built.
@@ -2536,6 +2664,7 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 | D-41 | Labels and values are separate only in the result, leaderboard and dossier. On level cards and in the briefing they are one line. `Stars` keeps its text hidden | Owner's decision on 2026-11-05, who approved changing the tests of those three screens. A lone number on a level card would fail the scenario that no numeric id is visible. |
 | D-42 | `ui` reads an achievement's tier and a module's family from `content`, and the score viewmodel only adds the counts per tier | `ui` may import `content` (section 3.3), and it is data, not a calculation. It leaves `ToastView` and the summary as they are. |
 | D-43 | The visual reference is a development-only page that draws the real components, not a document with values or pictures, and proposal exports are not kept | Owner's decision on 2026-11-06. A copy of the values or a screenshot drifts from the code with no one noticing, and a page of real components cannot. T-LOOK makes it complete. |
+| D-44 | A radar pulse reads modules in three levels (weak, strong, located), with no distance or direction until located. `RADAR_STRONG_SIGNAL` is a separate export of `core/constants.ts`, and the new state and view fields for items are optional | Owner's decision on 2026-11-06, who chose three levels over a yes or no signal: from the landing point, 9 of 12 items are out of radar range, and a hot-or-cold reading makes the search a choice that spends fuel. Keeping these apart leaves the frozen constants and the locked fixtures as they are. The 100 m value is a first estimate until playtests. |
 | D-29 | The automatic default of the quality setting only picks Low or Medium, and only on a first load with no save. It does not run under `--mode e2e` | High raises the pixel ratio above 1, which is what broke the 1% lows in section 10.1, so it stays the player's choice. Scenarios need a stable setting. |
 
 ### Open decisions, with the default used in this spec

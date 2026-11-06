@@ -273,7 +273,7 @@ Any live state <-> PAUSED
 
 | State | Description |
 |---|---|
-| `DEPARTURE` | 3 s scripted intro: the lander separates from the mothership. Input ignored except pause. |
+| `DEPARTURE` | The scripted launch from the mothership's bay (section 5.1): 7 s at Launch, 2.2 s after a restart. Input ignored except pause. The mission clock does not run. |
 | `ORBIT` | Asteroid and pirate field. Ends when the distance goal is reached. |
 | `ENTRY` | 1.4 s bright fade that hides the cut from orbit to atmosphere and any material compilation. Gravity, drag and wind already apply, with input ignored except pause and no fuel used. |
 | `DESCENT` | Falling toward the planet until the first contact with the ground or a lake bed. Fuel starts counting here. |
@@ -292,7 +292,7 @@ All numbers come from the POC, where they were validated with a scripted pilot. 
 
 | Constant | Value |
 |---|---|
-| `DEPARTURE_TIME` | 3 s |
+| `DEPARTURE_TIME` | 7 s, the launch timeline below. Its frozen value stays 3 s, because it only sets when the phase changes (D-46) |
 | `FORWARD_SPEED`, `BOOST_MULTIPLIER` | 40 u/s, 2 |
 | `ORBIT_ACCEL`, `ORBIT_DRAG` | 60, 2.5 |
 | `FIELD_HALF_X`, `FIELD_HALF_Y` | 60, 35 |
@@ -315,6 +315,23 @@ All numbers come from the POC, where they were validated with a scripted pilot. 
 | `PIRATE_SPAWN_END` | No new pirates after 95% of the distance goal |
 
 `level.orbit.asteroids` is the number of asteroids alive at once. `level.orbit.pirates` is the size of the pirate pool.
+
+**The launch.** The mission starts inside the mothership's bay, with the lander lying on its cradle and its engine toward the camera. The timings live in `content/launch.ts`:
+
+| Step | Seconds | What happens |
+|---|---|---|
+| Door | 2 | The bay door slides open and the planet shows beyond it. |
+| Signal | 2.4 | Three red lights turn green one by one, each after 0.8 s. A green light is also brighter, and the HUD counts them in words, so color is not the only signal (section 10.3). |
+| Hold | 0.4 | All three lights stay green. |
+| Exit | 2.2 | The engine lights and the lander flies out, reaching `FORWARD_SPEED` as the player takes control. |
+
+- The exit is drawn by moving the bay backward past the lander and the camera. The lander's position in `core` does not change, so `ORBIT` starts where it always did.
+- While the launch runs, obstacles are drawn further away by the distance still to fly, so they keep a steady approach when `ORBIT` starts. Their positions in `core` do not change.
+- The camera moves from a higher view in the bay, with the lander below the planet, to the orbit camera by the end of the exit.
+- Launching from the briefing plays the whole timeline. A restart, from pause or from the result screen, plays only the exit: door open and lights green (D-45).
+- The bay is never seen from the outside in a mission, because the camera always looks forward.
+
+**The lander in orbit** lies with its top forward and its engine toward the camera, with the ladder facing up, from the bay until the cut to the atmosphere, whose fade hides the change back to upright. It pitches with `vy` and banks with `vx` around its center. That center stays on the collision sphere (`LANDER_CENTER_HEIGHT`), so what the player sees is what can be hit.
 
 - The camera is third-person behind the lander, looking at the planet, which grows as distance is covered.
 - `W`/`Up` and `Space` move up, `S`/`Down` move down, `A`/`Left` and `D`/`Right` move sideways. `Shift` doubles forward speed.
@@ -702,7 +719,7 @@ score = 1000
       + 5   * max(0, parTime - time)   // seconds
 ```
 
-Round down to an integer. Mission time runs from `DEPARTURE` to escape, without pauses.
+Round down to an integer. Mission time runs from the start of `ORBIT` to escape, without pauses. The launch does not count, so a restart's shorter launch gives no advantage (D-45).
 
 **Example:** Verdania with 2 minerals, 1 item, 40% fuel, 3 HP, finished in 150 s with a par of 180 s: `1000 + 300 + 200 + 200 + 600 + 150 = 2450`.
 
@@ -835,7 +852,7 @@ Stylized and code-generated, with no external 3D models or textures. The POC's s
 - **Lander, mothership, pirates:** low-poly, flat-shaded hard surfaces. The lander is a four-legged descent vehicle inspired by Soviet lunar landers: splayed legs with footpads, a gold descent stage over spherical tanks, a cabin ringed by upright tanks, a solar panel, a dish, a ladder and a main engine.
 - **Thrust feedback:** a flame under the engine while firing, orange for thrusters and blue for turbines, longer under boost, with a matching light.
 - **Minerals:** glowing and slowly rotating, with the shape and color of their kind (section 7.10). Optional items use one shared, clearly different look, so they are never mistaken for a required mineral.
-- **Mothership:** match the ship in the intro art (rounded rocket, porthole, side pods, tail fins).
+- **Mothership:** seen in a mission only from inside its bay (section 5.1): dark ribbed walls, lit strips, a cradle, a sliding door and a three-light signal above it. Its light comes from emissive materials, because adding a light would recompile the others (section 10.1). The intro's art keeps the ship's outside.
 - **Each world:** its own light color and its own particles in the air near the surface (pollen, ash, snow, dust and so on). With `prefers-reduced-motion`, the particles stay still.
 
 ### 9.2 Planet generation
@@ -860,7 +877,7 @@ The change from planet to surface must not read as a cut:
 
 ### 9.4 Music and sound
 
-Audio lives in the `app` layer. A pure function, `cuesFor(events, state)`, turns game events and state into sound cues, so the mapping is tested without a browser. A small audio director plays those cues with Web Audio.
+Audio lives in the `app` layer. A pure function, `cuesFor(events, state)`, turns game events and state into sound cues, so the mapping is tested without a browser. The launch has no events, so `launchCues` reads its steps from the phase time. A small audio director plays those cues with Web Audio.
 
 **Music.** Every level names a track, and tracks may be shared between levels. The full 12 do not need unique tracks, but at least 5 different ones must be used, so that the campaign audibly changes.
 
@@ -897,7 +914,10 @@ Audio lives in the `app` layer. A pure function, `cuesFor(events, state)`, turns
 | Mineral exposed | Crack with a glassy ring | One shot |
 | Radar pulse | Ping: base pitch with nothing in range, higher for a strong module signal, highest when a mineral or module is in range | One shot |
 | Early-escape warning, low fuel, low battery | Warning beep, rate-limited | One shot |
-| Lander airlock at departure | Hiss and clunk | One shot |
+| Bay door opening | Low rumble with a final clunk | One shot |
+| Signal light turning green | Short beep, higher for the third | One shot |
+| Engine lighting for the exit | Engine ignition burst | One shot |
+| Lander airlock at the end of the launch | Hiss and clunk | One shot |
 | Achievement, UI click, UI back | Short UI sounds | One shot |
 | Thrusters firing | Engine roar | Loop |
 | Boost | Louder, higher engine | Loop |
@@ -2460,7 +2480,8 @@ Scenarios cover behavior end to end. Unit tests cover the pure functions directl
 | T-VM | `app/viewmodels` | Every viewmodel, from state to what the screen shows. |
 | T-UI | `ui` | Each component with React Testing Library: what it shows for its props, and which callback each control calls. |
 | T-LOOK | `ui/styles.css`, `app/screens/StyleGuide.tsx` | Every text and control pair of section 11.1 in both themes, `.night` equal to dark, fonts present and credited, no `100vh`, no `backdrop-filter`. The style guide shows every token, icon, world, achievement and `ui` component, stores nothing, and is absent from the production build. |
-| T-RENDER | `render` pure functions | Camera blend, fog curve, phase blending, color ramp. |
+| T-RENDER | `render` pure functions | Camera blend, fog curve, phase blending, color ramp. The bay's distance and the launch camera. The orbit attitude, with the lander's center on the collision sphere. |
+| T-LAUNCH | `content/launch`, `app` | The steps of the timeline at each boundary, on the full and the short launch. The timeline adds up to `DEPARTURE_TIME`. A restart plays the short one. Sounds and prompts follow the steps. |
 | T-TEST | `features/support` | Active scenario filter. Every active ID exists in a `.feature` file. |
 
 Coverage target: 90% lines in `core` and `meta`. No coverage target for meshes, materials and shaders in `render`.
@@ -2607,6 +2628,17 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 
 **Done when:** SIG-01 to SIG-14 pass, `npm run ci` passes, and a mission has been looked at on a real level.
 
+### Stage 9.7: Launch from the bay
+
+**Goal:** a mission starts inside the mothership, and the lander flies through orbit lying down (section 5.1, D-45, D-46).
+
+- The launch timeline, its prompts and its sounds.
+- The bay: walls, cradle, door and signal. It replaces the outside of the ship in a mission.
+- The lander's orbit attitude, and the launch camera.
+- A short launch on restart, and a mission clock that starts with `ORBIT`.
+
+**Done when:** T-LAUNCH passes, `npm run ci` passes, and the owner has looked at a launch and at orbit on a real level.
+
 ### Stage 10: Release
 
 **Goal:** public version 1.0. This is the stage where `infra` gets built.
@@ -2665,6 +2697,8 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 | D-42 | `ui` reads an achievement's tier and a module's family from `content`, and the score viewmodel only adds the counts per tier | `ui` may import `content` (section 3.3), and it is data, not a calculation. It leaves `ToastView` and the summary as they are. |
 | D-43 | The visual reference is a development-only page that draws the real components, not a document with values or pictures, and proposal exports are not kept | Owner's decision on 2026-11-06. A copy of the values or a screenshot drifts from the code with no one noticing, and a page of real components cannot. T-LOOK makes it complete. |
 | D-44 | A radar pulse reads modules in three levels (weak, strong, located), with no distance or direction until located. `RADAR_STRONG_SIGNAL` is a separate export of `core/constants.ts`, and the new state and view fields for items are optional | Owner's decision on 2026-11-06, who chose three levels over a yes or no signal: from the landing point, 9 of 12 items are out of radar range, and a hot-or-cold reading makes the search a choice that spends fuel. Keeping these apart leaves the frozen constants and the locked fixtures as they are. The 100 m value is a first estimate until playtests. |
+| D-45 | A restart plays only the exit of the launch, and the mission clock starts with `ORBIT` | Owner's decision on 2026-11-06, who approved changing the test that counted the clock from `DEPARTURE`. A player restarts often, and 7 s each time would wear. Counting the launch would then reward restarting. |
+| D-46 | The launch's timings live in `content/launch.ts`, not in `core`, which only knows `DEPARTURE_TIME`. `TEST_CONSTANTS.DEPARTURE_TIME` stays 3 | Nothing in `core` depends on the steps, and a new field of `GameConstants` would change the frozen constants. ORB-01 still checks what it tests, that the phase changes at `DEPARTURE_TIME`. T-LAUNCH checks that the real value matches the timeline. |
 | D-29 | The automatic default of the quality setting only picks Low or Medium, and only on a first load with no save. It does not run under `--mode e2e` | High raises the pixel ratio above 1, which is what broke the 1% lows in section 10.1, so it stays the player's choice. Scenarios need a stable setting. |
 
 ### Open decisions, with the default used in this spec

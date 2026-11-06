@@ -49,7 +49,11 @@ export function IntroOverlay({ view, backdrop, onBegin, onSkip, onToggleMute }: 
       </button>
 
       {view.started ? (
-        <div className="intro__stage">
+        <div className="transmission">
+          <p className="transmission__sender">
+            <span className="transmission__dot" aria-hidden="true" />
+            {t('intro.sender')}
+          </p>
           {/* The key restarts the entrance each time the paragraph changes. */}
           <p
             key={view.paragraph}

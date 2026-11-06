@@ -247,6 +247,7 @@
   "intro": {
     "begin": "Comenzar",
     "skip": "Saltar",
+    "sender": "Transmisión · Comando Central",
     "mute": "Silenciar música",
     "unmute": "Activar música",
     "p1": "Hay en el futuro una época en que los avances tecnológicos han mejorado la vida de la humanidad de forma extraordinaria: hemos colonizado otros planetas y lunas del sistema solar, expandiendo nuestra civilización más allá de la Tierra.",

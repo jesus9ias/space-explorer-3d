@@ -14,15 +14,22 @@ const MAX_STEP_SECONDS = 0.1;
 export const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+export interface CinematicState {
+  player: CinematicPlayer | null;
+  /** It is still being built, so nothing should show yet (D-49). */
+  pending: boolean;
+}
+
 /**
- * Builds the player of a cinematic while it is wanted. It gives null until it is ready, and for
- * good if it cannot be built: the story then stays over its drawn scenes (spec 8).
+ * Builds the player of a cinematic while it is wanted. If it cannot be built, the player stays
+ * null and the story goes on over its drawn scenes (spec 8).
  */
 export function useCinematicPlayer(
   kind: CinematicKind,
   options: CinematicOptions | null,
-): CinematicPlayer | null {
+): CinematicState {
   const [player, setPlayer] = useState<CinematicPlayer | null>(null);
+  const [failed, setFailed] = useState(false);
   const wanted = options !== null;
   const reducedFlash = options?.reducedFlash ?? false;
   const maxPixelRatio = options?.maxPixelRatio ?? 1;
@@ -45,7 +52,7 @@ export function useCinematicPlayer(
         built = created;
         setPlayer(created);
       })
-      .catch(() => undefined);
+      .catch(() => setFailed(true));
     return () => {
       cancelled = true;
       built?.dispose();
@@ -53,7 +60,18 @@ export function useCinematicPlayer(
     };
   }, [kind, wanted, reducedFlash, maxPixelRatio, planetDetail]);
 
-  return player;
+  return { player, pending: wanted && !player && !failed };
+}
+
+interface CinematicBackdropProps {
+  cinematic: CinematicState;
+  shot: CinematicShot;
+}
+
+/** The picture behind the story: the shot, or a dark cover while it is being built. */
+export function CinematicBackdrop({ cinematic, shot }: CinematicBackdropProps) {
+  if (cinematic.player) return <CinematicCanvas player={cinematic.player} shot={shot} />;
+  return cinematic.pending ? <div className="cinematic" aria-hidden="true" /> : null;
 }
 
 interface CinematicCanvasProps {

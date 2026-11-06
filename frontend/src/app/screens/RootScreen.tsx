@@ -49,7 +49,7 @@ import { createSaveStore, type SaveStore } from '../save-store';
 import { briefingView, campaignView, dossierView, levelCards } from '../viewmodels/levels';
 import { achievementsView, completeSummaryView, leaderboardView } from '../viewmodels/score';
 import { loadoutView, ownedLoadout, resourcesWithLoadout } from '../viewmodels/storage';
-import { CinematicCanvas, prefersReducedMotion, useCinematicPlayer } from './cinematic';
+import { CinematicBackdrop, prefersReducedMotion, useCinematicPlayer } from './cinematic';
 import { IntroContainer } from './IntroContainer';
 import { OutroContainer } from './OutroContainer';
 import { StorageContainer } from './StorageContainer';
@@ -141,7 +141,7 @@ export function RootScreen({
     [cinematics, maxPixelRatio, planetDetail, reducedFlash],
   );
   // It lives here, because its canvas goes from the congratulations to the overlay of the ending.
-  const outroPlayer = useCinematicPlayer('outro', inEnding ? cinematicOptions : null);
+  const outroCinematic = useCinematicPlayer('outro', inEnding ? cinematicOptions : null);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -281,7 +281,7 @@ export function RootScreen({
           backdrop={
             <>
               <IntroScene paragraph={null} />
-              {outroPlayer && <CinematicCanvas player={outroPlayer} shot={OUTRO_APPROACH_SHOT} />}
+              <CinematicBackdrop cinematic={outroCinematic} shot={OUTRO_APPROACH_SHOT} />
             </>
           }
         />
@@ -312,7 +312,7 @@ export function RootScreen({
       {outro && (
         <OutroContainer
           replay={outro.replay}
-          player={outroPlayer}
+          cinematic={outroCinematic}
           reducedMotion={cinematics && prefersReducedMotion()}
           audio={audio}
           onClose={closeOutro}

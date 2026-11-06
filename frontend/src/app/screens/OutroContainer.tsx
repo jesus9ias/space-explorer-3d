@@ -1,10 +1,9 @@
 import { useEffect, useReducer, useState } from 'react';
 import { OUTRO_EXIT_DURATION_MS } from '../../content/cinematics';
 import { OutroOverlay } from '../../intro/OutroOverlay';
-import type { CinematicPlayer } from '../../render/cinematics/cinematic-player';
 import type { AudioDirector } from '../audio/audio-director';
 import { initialOutro, outroReducer, outroShot, outroStepMs } from '../outro-state';
-import { CinematicCanvas } from './cinematic';
+import { CinematicBackdrop, type CinematicState } from './cinematic';
 
 const TYPING_TICK_MS = 40;
 /** Long enough to show any line whole, when reduced motion leaves out the typing. */
@@ -13,7 +12,7 @@ const WHOLE_LINE_MS = 1e9;
 interface OutroContainerProps {
   /** Opened from the selector, so it starts with the approach. */
   replay: boolean;
-  player: CinematicPlayer | null;
+  cinematic: CinematicState;
   reducedMotion: boolean;
   audio?: AudioDirector | undefined;
   /** The exit has finished. Must keep its identity while the ending is open. */
@@ -23,7 +22,7 @@ interface OutroContainerProps {
 /** Runs the clock and the cues of the ending (spec 8.1). */
 export function OutroContainer({
   replay,
-  player,
+  cinematic,
   reducedMotion,
   audio,
   onClose,
@@ -70,7 +69,7 @@ export function OutroContainer({
     <OutroOverlay
       view={view}
       elapsedMs={reducedMotion ? WHOLE_LINE_MS : typedMs}
-      backdrop={player && <CinematicCanvas player={player} shot={outroShot(view)} />}
+      backdrop={<CinematicBackdrop cinematic={cinematic} shot={outroShot(view)} />}
       onSkip={() => dispatch({ type: 'skip' })}
     />
   );

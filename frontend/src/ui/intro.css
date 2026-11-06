@@ -581,7 +581,6 @@ html:has(.closing-story) {
 }
 
 /* A soft dark band keeps the text readable over bright windows and planets. */
-.intro .cinematic::after,
 .closing-story .cinematic::after {
   content: '';
   position: absolute;
@@ -596,7 +595,13 @@ html:has(.closing-story) {
   transition: visibility 0s linear 900ms;
 }
 
-/* The transmission of the ending. */
+/* The narration of the intro, in the box of the transmission. */
+.transmission .intro__paragraph {
+  font-size: 18px;
+  text-shadow: none;
+}
+
+/* The transmissions of Central Command, in the intro and the ending. */
 .transmission {
   position: absolute;
   left: 50%;

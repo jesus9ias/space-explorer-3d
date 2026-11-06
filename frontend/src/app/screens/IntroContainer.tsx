@@ -9,7 +9,7 @@ import { IntroOverlay } from '../../intro/IntroOverlay';
 import type { CinematicOptions } from '../../render/cinematics/cinematic-player';
 import { createIntroAudio } from '../intro-audio';
 import { INITIAL_INTRO, introReducer } from '../intro-state';
-import { CinematicCanvas, prefersReducedMotion, useCinematicPlayer } from './cinematic';
+import { CinematicBackdrop, prefersReducedMotion, useCinematicPlayer } from './cinematic';
 
 interface IntroContainerProps {
   /** How to draw the story in 3D. With none, it stays over its drawn scenes (D-47). */
@@ -33,7 +33,7 @@ export function IntroContainer({
   const [audio] = useState(() => createIntroAudio(() => new Audio(INTRO_AUDIO_SRC)));
   const { started, paragraph, exiting } = view;
   // Reduced motion keeps the drawn scenes, which have their own still pictures (spec 8).
-  const player = useCinematicPlayer(
+  const cinematic = useCinematicPlayer(
     'intro',
     cinematics && !prefersReducedMotion() ? cinematics : null,
   );
@@ -57,7 +57,7 @@ export function IntroContainer({
   return (
     <IntroOverlay
       view={view}
-      backdrop={player && <CinematicCanvas player={player} shot={shot} />}
+      backdrop={<CinematicBackdrop cinematic={cinematic} shot={shot} />}
       onBegin={() => {
         onBegin();
         audio.setMuted(view.muted || silent);

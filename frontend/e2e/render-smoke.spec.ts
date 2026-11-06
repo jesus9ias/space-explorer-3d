@@ -20,8 +20,9 @@ async function canvasHasPicture(page: Page): Promise<boolean> {
 }
 
 async function waitForSteps(page: Page): Promise<void> {
-  const before = await page.evaluate(() => window.dbg!.state().time);
-  await expect.poll(() => page.evaluate(() => window.dbg!.state().time)).toBeGreaterThan(before);
+  // The phase time moves on every step, while the mission clock waits for the launch to end.
+  const before = await page.evaluate(() => window.dbg!.state().phaseTime);
+  await expect.poll(() => page.evaluate(() => window.dbg!.state().phaseTime)).not.toBe(before);
 }
 
 test('a mission draws through every phase with no errors', async ({ page }) => {

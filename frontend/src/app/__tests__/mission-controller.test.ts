@@ -31,7 +31,7 @@ describe('mission controller', () => {
     const first = controller.state;
     controller.step(NO_INPUT, DT);
     expect(controller.previous).toBe(first);
-    expect(controller.state.time).toBeCloseTo(DT, 10);
+    expect(controller.state.phaseTime).toBeCloseTo(DT, 10);
   });
 
   it('hands events to its listener', () => {
@@ -58,7 +58,7 @@ describe('mission controller', () => {
       controller.pause();
       controller.resume();
       controller.step(NO_INPUT, DT);
-      expect(controller.state.time).toBeCloseTo(DT, 10);
+      expect(controller.state.phaseTime).toBeCloseTo(DT, 10);
     });
 
     it('toggles with the pause action', () => {

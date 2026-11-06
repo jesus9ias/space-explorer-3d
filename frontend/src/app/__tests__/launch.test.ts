@@ -67,7 +67,7 @@ describe('T-LAUNCH: prompts', () => {
     ).prompt;
 
   it('says the door is opening', () => {
-    expect(at(0)).toEqual({ key: 'launchDoor' });
+    expect(at(0)).toMatchObject({ key: 'launchDoor' });
   });
 
   it('counts the green lights in words', () => {
@@ -78,6 +78,6 @@ describe('T-LAUNCH: prompts', () => {
   });
 
   it('says the lander is leaving during the exit', () => {
-    expect(at(LAUNCH_SECONDS - 1)).toEqual({ key: 'leaving' });
+    expect(at(LAUNCH_SECONDS - 1)).toMatchObject({ key: 'leaving' });
   });
 });

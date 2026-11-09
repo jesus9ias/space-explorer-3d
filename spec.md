@@ -1,10 +1,10 @@
 # Space Explorer 3D: Product and Technical Spec
 
-Status: ready for Stage 0. Version 1.2, 2026-11-04.
+Status: Region II planned. Version 1.3, 2026-11-09.
 
 This document is the source of truth for the definitive game. Copy it into the new repository as `spec.md`. It stands alone: nothing here requires the proof of concept (POC) to be understood, but section 16 lists what to port from it and from the original 2D game.
 
-**How to read it:** sections 1 to 11 define behavior and design. Section 12 holds the Gherkin scenarios. Section 13 defines the unit tests. Section 14 defines the delivery stages. If a change contradicts this spec, update the spec first, then the code.
+**How to read it:** sections 1 to 11 define behavior and design. Section 12 holds the Gherkin scenarios. Section 13 defines the unit tests. Section 14 defines the delivery stages. Section 18 defines Region II, levels 13 to 24, and adds to sections 4 to 11 without changing what they say about Region I. If a change contradicts this spec, update the spec first, then the code.
 
 ## 1. Product overview
 
@@ -15,7 +15,7 @@ Space Explorer 3D is a physics-based mission game for the browser. The player is
 3. Hops between sites to collect every mineral, using radar and laser for buried ones and turbines for underwater ones.
 4. Climbs back to the edge of the atmosphere to escape, which only counts as success with every mineral on board.
 
-Around the missions sits a meta-game: 12 unlockable planets, a storage bay of minerals and modules, a pre-mission loadout, scores, a leaderboard and achievements.
+Around the missions sits a meta-game: 24 unlockable planets in two regions, a storage bay of minerals and modules, a pre-mission loadout, scores, a leaderboard and achievements.
 
 **Pillars**
 
@@ -42,6 +42,7 @@ Around the missions sits a meta-game: 12 unlockable planets, a storage bay of mi
 **In scope for v1**
 
 - 12 planets with unique data, lore, mechanics emphasis and a mission briefing.
+- Region II (section 18): 12 more planets, combat against the Xaugork, harsher weather, relics and a final boss.
 - Level selector with sequential unlocking, planet dossier, stars and best results.
 - All POC gameplay at parity, generalized to several minerals per level.
 - Storage, modules, loadout and cargo rules.
@@ -53,7 +54,7 @@ Around the missions sits a meta-game: 12 unlockable planets, a storage bay of mi
 
 **Out of scope for v1**
 
-Online leaderboard and accounts, cloud saves, any use for minerals beyond completing levels (shops, crafting, upgrades), combat, procedural levels for players, gamepad, key remapping, level editor, multiplayer. Section 15 records the decisions behind the larger ones.
+Online leaderboard and accounts, cloud saves, any use for minerals beyond completing levels (shops, crafting, upgrades), procedural levels for players, gamepad, key remapping, level editor, multiplayer. Section 15 records the decisions behind the larger ones.
 
 ## 3. Technical stack and architecture
 
@@ -255,9 +256,12 @@ MISSION -> MISSION (Restart from pause)
 MISSION -> LEVEL_SELECT (Exit from pause)
 RESULT -> MISSION (Restart from a failed or aborted mission)
 RESULT -> CONGRATULATIONS -> LEVEL_SELECT (first completion of level 12)
+RESULT -> FINAL ENDING -> LEVEL_SELECT (first commit of the wormhole key, Stage 12)
 ```
 
 Restart goes straight to a new mission with the same loadout and a new orbit seed. Replay from a completed mission goes through the briefing.
+
+On level 13 a transmission holds the mission between the launch and orbit, as a pause does (section 18.5).
 
 The intro is an overlay outside the mission state machine, as in the 2D game, and can be replayed from the top navigation when no mission is running.
 
@@ -536,6 +540,8 @@ Later levels may set a wider `siteRange`, since a wider range costs more fuel.
 
 ### 6.2 The 12 planets
 
+These are the planets of Region I. Region II is in section 18.9.
+
 Identity and physics come from the 2D game. Mineral counts are required minerals as surface / underwater / buried. Fuel values were calibrated with the reference pilot in Stage 5 (section 6.4). Battery, laser, wind and orbit values are the first-pass estimates until human playtests say otherwise.
 
 | #   | Name      | Code   | World          | Dist. (ly) | Gravity | Minerals S/U/B | Tools           | Liquid | Wind | Fuel | Batt. | Laser (s) | Orbit (s / asteroids / pirates) |
@@ -610,6 +616,7 @@ Calibration note from the POC: raising the escape altitude from 250 m to 700 m m
 - Completed levels can be replayed at any time.
 - Completing a level with tools in `level.tools` unlocks those tools everywhere.
 - Completing level 12 for the first time shows a congratulations screen, and its button leads into the ending (section 8.1).
+- Region II, its selector tabs and what makes the game complete are in section 18.
 
 ### 7.2 Level selector
 
@@ -705,7 +712,7 @@ The step before each mission shows:
 - The planet name and the one-line tip.
 - Required minerals by type.
 - Resources: fuel, battery, laser and HP, with the loadout already applied.
-- Three loadout slots filled from owned modules, with recommended modules marked.
+- Three loadout slots in Region I and five in Region II (section 18.1), filled from owned modules, with recommended modules marked.
 - Launch and Back buttons.
 
 The last loadout is remembered. The loadout cannot change once a mission starts. `applyLoadout(level, modules, unlockedTools, constants)` is a pure function in `meta` that returns the `MissionParams` for `createMission`, and modules of the same family stack (D-03). With no modules owned, the loadout section explains what modules are and that they are optional.
@@ -1061,7 +1068,7 @@ The 144 fps look like the monitor's refresh limit. The high part of the descent 
 
 ### 10.2 Persistence
 
-One `localStorage` key, `se3d_save`, validated with zod and versioned:
+One `localStorage` key, `se3d_save`, validated with zod and versioned. This is version 1. Version 2 adds the fields of section 18.12:
 
 ```json
 {
@@ -1151,6 +1158,8 @@ The escape reserve mark comes from a small simulation of a full-thrust climb fro
 - **Complete:** score breakdown, stars, new records, items and minerals committed, achievements earned, tools unlocked. Buttons: Next planet (or Back to missions on the last), Replay.
 - **Failed:** cause in words, what was lost from cargo, a contextual tip. Buttons: Restart, Back to missions.
 - **Aborted (early escape):** counts of minerals collected and required, a note that cargo was lost. Same buttons.
+
+Region II adds to the HUD, the prompts and the touch controls (section 18.11).
 
 The primary button gets the focus: Next planet, or Back to missions on the last planet. On a failed or aborted mission it is Restart.
 
@@ -2406,7 +2415,7 @@ Feature: Content integrity
 
   @CON-01
   Scenario: Every level is valid
-    Then all 12 levels pass the level schema
+    Then every level passes the level schema
     And each has text in both languages
 
   @CON-02
@@ -2427,7 +2436,7 @@ Feature: Content integrity
 
   @CON-05
   Scenario: Every item is reachable once the campaign is complete
-    Then no item in the campaign is unreachable once all 12 levels are complete
+    Then no item in the campaign is unreachable once every level is complete
 
   @CON-06
   Scenario: Text never mentions the rover or Roger
@@ -2435,7 +2444,7 @@ Feature: Content integrity
 
   @CON-08
   Scenario: Every mineral kind is unique
-    Then there are 12 mineral kinds, one for each planet
+    Then there is one mineral kind for each planet
     And no two kinds share a shape or a color
     And every kind has a name and lore in both languages
 
@@ -2625,6 +2634,431 @@ Feature: Cinematics
     Then the transmission line 1 shows
 ```
 
+### 12.17 Region II
+
+```gherkin
+Feature: Region II
+
+  @sim @REG-01
+  Scenario: Level 13 unlocks with the first completion of level 12
+    Given a save where level 12 has never been completed
+    When level 12 is completed
+    Then level 13 is unlocked
+    And level 14 is locked
+
+  @ui @REG-02
+  Scenario: The selector has no tabs before Region II
+    Given a save where level 12 has never been completed
+    When the level selector shows
+    Then there are no region tabs
+    And there are 12 level cards
+
+  @ui @REG-03
+  Scenario: The selector opens on the current region
+    Given a save where levels 1 to 14 are completed
+    When the level selector shows
+    Then the Region II tab is selected
+    And there are 12 level cards
+    And the level 15 card is current
+
+  @ui @REG-04
+  Scenario: Each region has its own summary
+    Given a save where levels 1 to 14 are completed
+    When the player selects the Region I tab
+    Then the summary reads 12 of 12 planets completed
+
+  @sim @REG-05
+  Scenario Outline: Loadout slots depend on the region
+    Given storage holds 6 modules, all equipped in order
+    When a mission starts on level <level>
+    Then the first <slots> modules apply
+
+    Examples:
+      | level | slots |
+      | 3     | 3     |
+      | 13    | 5     |
+
+  @ui @REG-06
+  Scenario: A Region II briefing has 5 slots
+    Given storage holds 6 modules
+    When the player opens the briefing of level 13
+    Then those modules can be equipped in 5 slots
+    And a sixth cannot be added
+
+  @sim @REG-07
+  Scenario: Completing level 24 without the key does not complete the game
+    Given a mission on level 24 that escapes without the wormhole key
+    When the mission reaches COMPLETE
+    Then level 24 is completed with its stars
+    And the game is not complete
+
+  @ui @REG-08
+  Scenario: The selector says whether the Warlord still stands
+    Given a save where level 24 is completed and the key is not in storage
+    When the Region II tab shows
+    Then the summary says that the Warlord still stands
+    And the level 24 card shows the Warlord marker
+
+  @sim @REG-09
+  Scenario: A version 1 save migrates
+    Given a version 1 save with 3 modules in the loadout
+    When it is loaded
+    Then it is a version 2 save with no relics, no key and no aliens destroyed
+    And the loadout is unchanged
+```
+
+### 12.18 Combat
+
+```gherkin
+Feature: Combat on the planet
+
+  @sim @CMB-01
+  Scenario: An alien charges before it fires
+    Given a sentinel with line of sight to a parked lander 40 metres away
+    When its cooldown ends
+    Then it locks the lander's position and charges for 1.2 seconds
+    And only then fires
+
+  @sim @CMB-02
+  Scenario: A shot hits the lander where it was locked
+    Given a sentinel charging at a parked lander
+    When the charge ends with the lander still there
+    Then the lander loses 1 HP and becomes invulnerable
+
+  @sim @CMB-03
+  Scenario: Hopping dodges a shot
+    Given a sentinel charging at a parked lander
+    When the lander hops at once
+    Then the shot misses
+
+  @sim @CMB-04
+  Scenario: Terrain blocks the line of sight
+    Given a sentinel behind a ridge from the lander
+    Then it does not charge
+
+  @sim @CMB-05
+  Scenario: Water hides the lander
+    Given a sentinel within sight of a lander under water
+    Then it does not charge
+
+  @sim @CMB-06
+  Scenario: The lander's laser locks the nearest alien
+    Given two sentinels at 30 and 40 metres with line of sight
+    When the player holds fire
+    Then the sentinel at 30 metres is the target
+    And it loses 2 HP per second while laser charge drains 1 second per second
+
+  @sim @CMB-07
+  Scenario: Firing with no target spends nothing
+    Given no alien within 45 metres
+    When the player holds fire for 2 seconds
+    Then laser charge is unchanged
+
+  @sim @CMB-08
+  Scenario: The laser does not fire under water
+    Given a lander under water with a sentinel 20 metres away
+    When the player holds fire
+    Then the sentinel loses no HP
+
+  @sim @CMB-09
+  Scenario: Destroying a carrier drops its mineral
+    Given a carrier holding a required mineral
+    When it is destroyed
+    Then the mineral lies on the ground below it
+    And it can be collected by contact
+
+  @sim @CMB-10
+  Scenario: The compass shows a carried mineral at its carrier
+    Given a carrier holding the only required mineral left
+    Then the compass points at the carrier
+    And says it is held by a carrier
+
+  @sim @CMB-11
+  Scenario: A drone circles its site
+    Given a drone guarding a site
+    When 2 seconds pass
+    Then it has moved along a circle of 20 metres around the site, 12 metres above the ground
+
+  @sim @CMB-12
+  Scenario: Aliens are there again on the next run
+    Given a mission where every alien was destroyed and the mission was completed
+    When a new mission starts on that level
+    Then every alien is alive
+
+  @sim @CMB-13
+  Scenario: Digging takes priority over firing
+    Given a parked lander over a buried mineral with a sentinel in range
+    When the player holds dig and fire
+    Then it digs
+    And the sentinel loses no HP
+
+  @sim @CMB-14
+  Scenario: Region I has no aliens
+    Given a mission on level 3
+    When the player holds fire
+    Then laser charge is unchanged
+```
+
+### 12.19 Weather
+
+```gherkin
+Feature: Weather
+
+  @sim @WEA-01
+  Scenario: Weather does not depend on the orbit seed
+    Given level 15 played twice with the same inputs on the planet and different orbit seeds
+    Then the lightning strikes fall at the same times and places
+
+  @sim @WEA-02
+  Scenario: Lightning warns before it strikes
+    Given a lightning strike chosen at the lander's position
+    Then a warning lasts 1.5 seconds before the bolt falls
+
+  @sim @WEA-03
+  Scenario: A strike damages the engines
+    Given a parked lander within 8 metres of a strike point
+    When the bolt falls
+    Then the engine fault lasts 6 seconds
+    And thrust is halved and sideways thrust does nothing
+
+  @sim @WEA-04
+  Scenario: A second strike during a fault removes HP
+    Given a lander with an engine fault
+    When another bolt falls within 8 metres
+    Then the lander loses 1 HP
+    And the fault starts again
+
+  @sim @WEA-05
+  Scenario: The water protects from lightning
+    Given a lander under water within 8 metres of a strike point
+    When the bolt falls
+    Then there is no engine fault
+
+  @sim @WEA-06
+  Scenario: A gust adds to the wind
+    Given a level with gusts of strength 6
+    When a gust is at its peak
+    Then the wind is 6 stronger along its direction
+
+  @sim @WEA-07
+  Scenario: An ion storm weakens the radar
+    Given a level with an ion storm
+    When the player pulses the radar out of range of a buried mineral 137 metres away
+    Then the radar radius is 30 metres
+    And the distance reads 150 metres
+
+  @sim @WEA-08
+  Scenario: The night side has no solar charge
+    Given a night level and a lander out of water with a half battery
+    When 10 seconds pass
+    Then the battery is unchanged
+
+  @sim @WEA-09
+  Scenario: A meteor makes a crater and hurts
+    Given a parked lander 4 metres from a meteor's point
+    When it lands
+    Then the lander loses 1 HP
+    And a crater 2 metres deep is at the point
+```
+
+### 12.20 The Xaugork in orbit and over the descent
+
+```gherkin
+Feature: The Xaugork
+
+  @sim @XAU-01
+  Scenario: A fighter charges and fires a bolt
+    Given an orbit with one fighter holding ahead of the lander
+    When its cooldown ends
+    Then it charges for 1 second
+    And fires a bolt at the lander's position at the start of the charge
+
+  @sim @XAU-02
+  Scenario: A bolt counts as an orbit collision
+    Given a bolt about to touch the lander
+    When it touches
+    Then the lander loses 1 HP, is knocked back and becomes invulnerable
+
+  @sim @XAU-03
+  Scenario: A shield absorbs a bolt
+    Given a mission with shield_1 and a bolt about to touch the lander
+    When it touches
+    Then a shield charge is spent and the HP are unchanged
+
+  @sim @XAU-04
+  Scenario: Interceptors fire during the descent
+    Given an interceptor at 400 metres with the descending lander within its sight
+    When its cooldown ends
+    Then it charges and fires at the lander
+
+  @ui @XAU-05
+  Scenario: The Xaugork interrupt the first launch on level 13
+    Given level 13 has never been launched
+    When the player launches level 13 and the launch ends
+    Then the transmission of the Xaugork Empire shows with no Skip
+    And then the transmission of Central Command
+    And the mission clock does not run until it ends
+
+  @ui @XAU-06
+  Scenario: The transmission can be skipped once seen
+    Given the transmission of level 13 has been seen
+    When the player launches level 13 and the launch ends
+    Then the transmission shows with Skip
+    And Esc ends it and orbit starts
+
+  @ui @XAU-07
+  Scenario: A restart does not repeat the transmission
+    Given a mission on level 13 after its transmission
+    When the player restarts from pause
+    Then orbit starts with no transmission
+```
+
+### 12.21 Relics
+
+```gherkin
+Feature: Relics
+
+  @sim @REL-01
+  Scenario: A relic's alien is optional
+    Given a mission on level 15 that destroys no optional alien
+    When the player collects every required mineral and escapes
+    Then the mission reaches COMPLETE
+    And no relic is committed
+
+  @sim @REL-02
+  Scenario: A relic drops and is committed on completion
+    Given a mission on level 15
+    When the shard's alien is destroyed and the shard is collected
+    And the mission reaches COMPLETE
+    Then storage holds the shard of level 15
+
+  @sim @REL-03
+  Scenario: A relic is lost without completion
+    Given a mission on level 15 with the shard in cargo
+    When the mission ends in FAILED
+    Then storage does not hold the shard of level 15
+
+  @sim @REL-04
+  Scenario: An owned relic does not drop again
+    Given storage holds the shard of level 15
+    When its alien is destroyed on a new run
+    Then it drops nothing
+
+  @ui @REL-05
+  Scenario: The briefing of level 24 names the missing relics
+    Given storage holds 2 shards and no lens
+    When the player opens the briefing of level 24
+    Then it says that the Warlord cannot be defeated
+    And it lists 1 missing shard and the missing lens
+
+  @sim @REL-06
+  Scenario: Power cells add laser charge on level 24 only
+    Given storage holds 3 power cells
+    Then a mission on level 24 has 12 more seconds of laser than the level's own
+    And a mission on level 23 has the level's own laser
+```
+
+### 12.22 The Warlord
+
+```gherkin
+Feature: The Warlord
+
+  @sim @BOS-01
+  Scenario: The Warlord arrives with the last required mineral
+    Given a mission on level 24 with one required mineral left
+    When it is collected
+    Then the Warlord arrives
+    And the mission is in ESCAPE
+
+  @sim @BOS-02
+  Scenario: The shield stops everything without the disruptor
+    Given storage holds 2 shards and the lens
+    When the player presses the radar within 70 metres of the Warlord
+    Then the shield stays up
+    And the HUD says 2 of 3 shards
+
+  @sim @BOS-03
+  Scenario: The disruptor lowers the shield
+    Given storage holds 3 shards
+    When the player presses the radar within 70 metres of the Warlord
+    Then the shield is down for 8 seconds
+
+  @sim @BOS-04
+  Scenario: Without the lens the beam scatters
+    Given storage holds 3 shards and no lens, and the shield is down
+    When the player fires at the Warlord
+    Then it loses no HP
+    And the HUD says the beam scatters
+
+  @sim @BOS-05
+  Scenario: With the lens the laser harms it
+    Given storage holds 3 shards and the lens, and the shield is down
+    When the player fires at the Warlord for 1 second
+    Then it loses 2 HP
+
+  @sim @BOS-06
+  Scenario: The Warlord drops the key
+    Given the Warlord with 1 HP left and its shield down
+    When it is destroyed
+    Then the wormhole key lies on the ground below it
+
+  @sim @BOS-07
+  Scenario: Escaping with the key completes the game
+    Given a mission on level 24 with the key in cargo
+    When the mission reaches COMPLETE
+    Then storage holds the wormhole key
+    And the game is complete
+
+  @sim @BOS-08
+  Scenario: The Warlord never blocks the escape
+    Given the Warlord has arrived
+    When the lander climbs to the escape altitude
+    Then the mission reaches COMPLETE
+
+  @sim @BOS-09
+  Scenario: Losing the mission loses the key
+    Given a mission on level 24 with the key in cargo
+    When the lander explodes
+    Then storage does not hold the wormhole key
+
+  @sim @BOS-10
+  Scenario: The Warlord fires volleys
+    Given the Warlord with its cooldown over and the lander moving sideways
+    When it fires
+    Then it locks 3 points: the lander, and 5 metres ahead of and behind it
+
+  @sim @BOS-11
+  Scenario: The Warlord appears only on its level
+    Given a mission on level 23
+    When the last required mineral is collected
+    Then no Warlord arrives
+```
+
+### 12.23 Content of Region II
+
+```gherkin
+@sim
+Feature: Content of Region II
+
+  @CON-09
+  Scenario: Region II has its relics
+    Then each level from 13 to 23 has exactly one relic, dropped by a sentinel or a drone
+    And there are 3 shards, 1 lens and 7 power cells
+
+  @CON-10
+  Scenario: Every carried mineral has a carrier
+    Then every carried mineral is held by exactly one carrier of its level
+    And every guard is within 15 metres of the site it guards
+
+  @CON-11
+  Scenario: Only level 24 has a boss
+    Then level 24 has the Warlord and no other level has a boss
+
+  @CON-12
+  Scenario: The reference pilot meets the balance rules of Region II
+    Then it meets every rule in section 18.10
+```
+
 ## 13. Unit tests
 
 Scenarios cover behavior end to end. Unit tests cover the pure functions directly. Each area below needs its tests before its code.
@@ -2636,7 +3070,7 @@ Scenarios cover behavior end to end. Unit tests cover the pure functions directl
 | T-ORB    | `core/orbit`                                                                   | Sphere collision. Field wrap on both axes. Spawn within limits. Same seed gives the same obstacles.                                                                                                                                                                                                                                    |
 | T-TOOL   | `core/tools`                                                                   | Radar range and rounding. Cooldown. Detection state. Digging rate and charge. Exposure rule.                                                                                                                                                                                                                                           |
 | T-MIS    | `core/mission`                                                                 | Every state transition, including illegal ones. Escape arming. Stranded timers, and their reset when conditions change. Event emission.                                                                                                                                                                                                |
-| T-LOAD   | `meta/loadout`                                                                 | `applyLoadout` for each module and for stacking. No mutation of level data. 3-slot limit.                                                                                                                                                                                                                                              |
+| T-LOAD   | `meta/loadout`                                                                 | `applyLoadout` for each module and for stacking. No mutation of level data. Slot limit by region.                                                                                                                                                                                                                                      |
 | T-PROG   | `meta/progress`                                                                | Unlocking. Tool unlocking. `commit` for each ending. Item removal. Mineral totals.                                                                                                                                                                                                                                                     |
 | T-SCORE  | `meta/score`                                                                   | Formula, floors, boundaries. Stars. Best-result rules. Top 10 ordering and ties (older run stays ahead). Campaign total.                                                                                                                                                                                                               |
 | T-ACH    | `meta/achievements`                                                            | Every achievement's true and false cases. Already-unlocked achievements stay unchanged.                                                                                                                                                                                                                                                |
@@ -2652,6 +3086,9 @@ Scenarios cover behavior end to end. Unit tests cover the pure functions directl
 | T-RENDER | `render` pure functions                                                        | Camera blend, fog curve, phase blending, color ramp. The bay's distance and the launch camera. The orbit attitude, with the lander's center on the collision sphere.                                                                                                                                                                   |
 | T-LAUNCH | `content/launch`, `app`                                                        | The steps of the timeline at each boundary, on the full and the short launch. The timeline adds up to `DEPARTURE_TIME`. A restart plays the short one. Sounds and prompts follow the steps.                                                                                                                                            |
 | T-CINEMA | `content/cinematics`, `render/calc/cinematic`, `render/models`, `app`, `intro` | A shot for every paragraph and line. The clock, fades and paths of a shot at their boundaries. The ship disappears at the end of the entry. The models of the ship and the wormhole. The ending's state machine, its montage and its music. The credits and the build settings they read. Its overlay and how `RootScreen` reaches it. |
+| T-CMB    | `core` combat                                                                  | Line of sight at its margins. Target choice and lock. Charge, shot radius, invulnerability and water. Fire drain and damage. Drops. Drone circle. Fighters and bolts.                                                                                                                                                                  |
+| T-WEA    | `core` weather                                                                 | Same level seed, same strikes. Warning, radius and fault at their boundaries. Gust envelope. Ion radar. Night. Meteor craters.                                                                                                                                                                                                         |
+| T-BOSS   | `core` boss                                                                    | Arrival, shield and disruptor with and without shards, lens, volleys, enraged cooldown, drones, defeat and key.                                                                                                                                                                                                                        |
 | T-TEST   | `features/support`                                                             | Active scenario filter. Every active ID exists in a `.feature` file.                                                                                                                                                                                                                                                                   |
 
 Coverage target: 90% lines in `core` and `meta`. No coverage target for meshes, materials and shaders in `render`.
@@ -2832,6 +3269,68 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 
 **Done when:** the game is live and every scenario passes on the production build.
 
+### Stage 11.0: Region II, the base
+
+**Goal:** the 12 planets of Region II can be selected and played with the rules of Region I, before any alien or storm (section 18, D-52 to D-55).
+
+- `region` on every level. The 12 Region II levels with their identity, physics, palettes, mineral kinds, dossier, tip and music, their surface, underwater and buried sites baked within their wider `siteRange`, and first-pass fuel, battery and laser from the reference pilot.
+- The selector by region, the Warlord marker left for Stage 11.5.
+- 5 loadout slots in Region II.
+- Save version 2 and its migration.
+
+**Done when:** scenarios REG-01 to REG-06 and REG-09, and CON-01 to CON-08 on all 24 levels, pass, `npm run ci` passes, and the owner has looked at the 12 new planets.
+
+### Stage 11.1: Combat on the planet
+
+**Goal:** the Xaugork guard the minerals, and the lander fights back (section 18.5).
+
+- Aliens in `core`, line of sight, charges and shots, the lander's fire on `F`, carriers and their minerals, drops.
+- Baked alien sites for levels 13 to 24, relics in data and in storage (section 18.6), the Relics tab.
+- Models, HUD, prompts, Fire button and sounds for all of it.
+- The reference pilot fights.
+
+**Done when:** scenarios CMB-*, REL-01 to REL-04, CON-09 and CON-10 pass, and CON-07 and CON-12 hold with aliens.
+
+### Stage 11.2: Weather
+
+**Goal:** lightning, gusts, ion storms, the night side and meteors (section 18.4).
+
+**Done when:** scenarios WEA-* pass, with their render and sound, and the balance rules still hold.
+
+### Stage 11.3: The Xaugork in orbit and over the descent
+
+**Goal:** fighters that shoot in orbit, interceptors over the descent and the transmission of level 13 (section 18.5).
+
+**Done when:** scenarios XAU-* pass, and the owner has watched the transmission in both languages.
+
+### Stage 11.4: Modules, score and achievements of Region II
+
+**Goal:** the 8 new modules, the score rows and the achievements of sections 18.7 and 18.11.
+
+**Done when:** their scenarios and T-LOAD, T-SCORE and T-ACH pass, and every new module is reachable (CON-04, CON-05).
+
+### Stage 11.5: The Warlord
+
+**Goal:** the final boss of level 24, the wormhole key and a complete game (section 18.8).
+
+- The Warlord in `core`: arrival, shield, disruptor, armor, volleys, drones, defeat and key.
+- Its model, HUD bar, sounds and `warlord` track. The briefing of level 24 and the Warlord marker.
+
+**Done when:** scenarios BOS-*, REL-05, REL-06, REG-07, REG-08 and CON-11 pass, and the reference pilot meets section 18.10 on level 24.
+
+### Stage 11.6: Balance and polish of Region II
+
+**Goal:** Region II is fair and runs within budget.
+
+- Human playtest of levels 13 to 24 by the owner, and retuning from it.
+- Performance budgets of section 10.1 on the busiest level, with aliens, bolts and weather on screen.
+
+**Done when:** every scenario passes, no budget regresses, and the owner has played through Region II.
+
+### Stage 12: The final ending
+
+To be defined with the owner. It plays after the first commit of the wormhole key (section 18.8).
+
 ## 15. Decisions
 
 ### Decisions made
@@ -2888,6 +3387,17 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 | D-51 | The false ending is a montage of the lander's return, Earth and the city lighting up again, over its own warm track. Credits roll over black, and only after 3 s of silence does "Wait…" interrupt. The author, the site and the repository of the credits come from the build's settings                   | Owner's decision on 2026-11-09, to make the closure believable before the surprise. A new track marks the new mission. The credits' values stay out of source, as D-15 asks of names and domains, and the workflow passes them from repository variables.                                                                                                     |
 | D-29 | The automatic default of the quality setting only picks Low or Medium, and only on a first load with no save. It does not run under `--mode e2e`                                                                                                                                                            | High raises the pixel ratio above 1, which is what broke the 1% lows in section 10.1, so it stays the player's choice. Scenarios need a stable setting.                                                                                                                                                                                                       |
 
+| D-52 | Region II adds 12 planets, levels 13 to 24, with combat against the Xaugork, harsher weather, relics and a final boss. Combat leaves the list of what is out of scope | Owner's decision on 2026-11-09. The ending already promised a farther region, with new dangers. |
+| D-53 | Levels 1 to 12 do not change, and their tests stay as they are, except those that counted 12 levels, 12 modules or 12 mineral kinds | Owner's decision on 2026-11-09, who approved changing those counting tests. The first region is calibrated and done. |
+| D-54 | 5 loadout slots in Region II, 3 in Region I, from one saved loadout of up to 5 modules | Owner's decision on 2026-11-09. Region I keeps its balance, and one saved list avoids a second loadout to manage. |
+| D-55 | Level 24 completes with stars without the Warlord, but the game is complete only with the wormhole key. Relic aliens on levels 13 to 23 are optional, so a player may learn at level 24 that they must go back | Owner's decision on 2026-11-09. It applies the pillar "going back pays off" to the whole region, and keeps every level completable by its own rules. |
+| D-56 | The values of Region II live in a `COMBAT` group of `core/constants.ts`, outside `GameConstants`, and `MissionOptions.combat` takes frozen values in tests | A new field of `GameConstants` would change the frozen constants of every existing test (D-46). |
+| D-57 | Relics take no loadout slot, and apply by themselves on level 24 | Owner's decision on 2026-11-09. The boss already asks for the relics, and asking for slots too would punish the player twice. |
+| D-58 | The lander fires on `F` with an automatic lock on the nearest alien in sight, and the shots spend the laser charge that digging uses | Owner's decision on 2026-11-09. Aiming by hand would fight with flying, and one charge keeps the laser the limited resource of D-11. |
+| D-59 | Alien shots are locked at the start of a charge and hit where they were aimed, with no projectile on the planet | A shot that can be dodged by moving or hopping fits a lander that cannot drive, and a hit at one point is exact to test and cheap to compute. |
+| D-60 | Weather draws from a generator seeded by the level, not by the orbit seed | The planet part of a mission stays learnable and the reference pilot's results stay the same on every orbit seed (section 6.4). |
+| D-61 | The transmission of level 13 plays after each Launch from the briefing, with no Skip the first time, and never after a restart | Owner's decision on 2026-11-09. Every player hears the threat once, and nobody hears it again on every retry. |
+
 ### Open decisions, with the default used in this spec
 
 The spec works as written with these defaults. Changing one later has the impact noted.
@@ -2932,3 +3442,314 @@ Each of these cost a debugging session. The scenarios named here exist so they d
 | The camera needs to clear hills, or a slope hides the lander.                                                         | Section 9.3                 |
 | Hidden browser panes run at about 1 fps, so real-time tests through them are meaningless. Test through `step()`.      | Section 3.4                 |
 | Flat shading shows triangles on large surfaces. It suits hard objects, not planets.                                   | Section 9.1                 |
+
+## 18. Region II: the Xaugork frontier
+
+The ending of section 8.1 sends the explorer through a wormhole into a farther region. Region II holds 12 more planets, levels 13 to 24. The mission rules of sections 4 to 7 still apply, and this section adds what changes: wider sites, harsher weather, the resistance of the Xaugork Empire, relics, and a final boss whose defeat opens the way home (D-52).
+
+### 18.1 Regions
+
+- `LevelConfig.region` is `1` for levels 1 to 12 and `2` for levels 13 to 24. Levels 1 to 12 do not change in any way (D-53).
+- Unlocking is unchanged: level 13 unlocks with the first completion of level 12, after the ending of section 8.1.
+- **Loadout slots.** 3 in Region I and 5 in Region II, from `LOADOUT_SLOTS_BY_REGION` in `content/modules.ts`. The saved loadout holds up to 5 modules. A Region I briefing and `applyLoadout` use only its first 3, in order (D-54).
+- **Tools.** Every Region II level provides turbines and the laser.
+- **Game complete** means that the wormhole key is in storage (section 18.8). Completing level 24 without it completes the level, with its score and stars, but not the game, and the final ending does not play (D-55).
+
+### 18.2 The selector by region
+
+- Until level 12 is first completed, the selector is exactly as in section 7.2, with no tabs.
+- After that it shows two tabs: "Region I · Known space" and "Region II · Xaugork frontier" (Spanish: "Región I · Espacio conocido", "Región II · Frontera Xaugork"). Each tab holds its own 12 cards, campaign summary ("n of 12 planets completed · s of 36 stars") and route strip.
+- It opens on the region of the current card. With no current card, it opens on Region II. The selected tab is kept for the session only, and is never saved.
+- The tabs are a `tablist`: arrow keys move between them, and the selected one has `aria-selected="true"`.
+- Region II's summary also says the state of the game: "The Warlord still stands" until the key is in storage, and "Game complete" after it.
+- Level 24's card shows a Warlord marker until the key is in storage.
+- The card marker for something left on a planet (section 7.2) also counts relics, and still does not say what it is.
+
+### 18.3 Wider sites and larger resources
+
+- `siteRange` grows from [100, 240] m on level 13 to [140, 320] m on level 24 (table in section 18.9). Any two sites stay at least 35 m apart, except a guard and the site it guards (section 18.5).
+- Fuel, battery and laser grow to match. First-pass values come from the formula of section 6.2 multiplied by `mean site distance / 75`, and are then set from the reference pilot (section 18.10).
+- Gravity runs from 1.3 on level 13 to 2.0 on level 24. Section 6.4's warning about gravity and burn rate applies: every change re-runs CON-07.
+
+### 18.4 Weather
+
+Weather is level data, `level.weather`, and it is deterministic. It draws from its own generator, seeded by `level.seed` and stored in the mission state, never from the orbit seed, so the planet part of a mission is the same on every orbit seed (section 6.4) and a player can learn it. Weather applies in `DESCENT`, `SURFACE` and `ESCAPE`, never in orbit and never under water.
+
+| Hazard       | Level data                                            | Effect                                                                                                                                                                                                                                                                                                                                                                                            |
+| ------------ | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lightning    | `lightning: { interval: [min, max] }` seconds         | After each interval a strike point is chosen: with chance `LIGHTNING_AIMED_CHANCE` the lander's position on the ground, otherwise a point within `LIGHTNING_SCATTER` of it. A warning lasts `LIGHTNING_WARNING`: a marker on the ground, a flash in the clouds and a sound. Then the bolt falls. A lander within `LIGHTNING_RADIUS` of the point, measured horizontally, gets an **engine fault** |
+| Engine fault | Caused by lightning                                   | Lasts `ENGINE_FAULT_TIME`. Main thrust is multiplied by `ENGINE_FAULT_THRUST`, and sideways thrust does nothing. Turbines, the hop, radar and laser still work. A strike during a fault removes 1 HP and starts the fault again                                                                                                                                                                   |
+| Gusts        | `gusts: { strength, interval: [min, max], duration }` | After each interval a gust adds `strength * sin(π * t / duration)` to the wind, along the wind's current direction, for `duration` seconds. The gyro halves gusts as it halves wind                                                                                                                                                                                                               |
+| Ion storm    | `ionStorm: true`                                      | The radar radius is multiplied by `ION_RADAR_FACTOR`, and out-of-range distances round to `ION_ROUNDING` instead of `RADAR_ROUNDING`                                                                                                                                                                                                                                                              |
+| Night side   | `night: true`                                         | No `SOLAR_CHARGE`. The planet is drawn with a darker light                                                                                                                                                                                                                                                                                                                                        |
+| Meteors      | `meteors: { interval: [min, max] }` seconds           | The point and the warning follow the rules of lightning. The impact removes 1 HP from a lander within `METEOR_RADIUS`, and leaves a crater of `METEOR_CRATER_DEPTH` at the point, under the crater rules of section 5.4                                                                                                                                                                           |
+
+- A strike never harms minerals, items, relics or aliens, and a meteor crater never exposes a buried mineral by itself unless the rules of section 5.4 say so.
+- Strike damage obeys `INVULNERABLE_TIME`, like every other hit.
+
+### 18.5 The Xaugork
+
+The Xaugork Empire claims this region. From level 13 on, its forces oppose the explorer on every planet: fighters in orbit, interceptors over the descent, and guards on the surface.
+
+**Fighters, in orbit.** `level.orbit.fighters` is the size of a fighter pool, which spawns and recycles with the pirates' delays.
+
+- A fighter enters ahead, between `FIGHTER_SPAWN_Z_MIN` and `FIGHTER_SPAWN_Z_MAX`, and holds `FIGHTER_HOLD_Z` ahead of the lander, drifting toward the lander's X and Y at `FIGHTER_TRACK_SPEED`.
+- Every `FIGHTER_COOLDOWN`, it charges for `FIGHTER_CHARGE`, glowing and with a sound, and locks the lander's position at the start of the charge. Then it fires a bolt at that point, at `FIGHTER_BOLT_SPEED` relative to the lander.
+- A bolt that touches the lander's hit sphere (with `BOLT_HIT_RADIUS`) counts as an orbit collision (section 5.1): 1 HP or a shield charge, knockback and invulnerability. A fighter that touches the lander counts as a pirate.
+- A fighter leaves after `FIGHTER_MAX_LIFE`. No new fighter appears after `PIRATE_SPAWN_END`. The lander cannot shoot in orbit.
+
+**Aliens on the planet.** `level.aliens` lists them, with fixed positions baked like the sites (section 6.1). They do not respawn during a mission, and they are there again on every run.
+
+| Kind          | Where                                                                 | HP  | Sight | Charge | Cooldown | Movement                                    |
+| ------------- | --------------------------------------------------------------------- | --- | ----- | ------ | -------- | ------------------------------------------- |
+| `sentinel`    | On the ground, within `ALIEN_GUARD_RADIUS` of the site it guards      | 2   | 60 m  | 1.2 s  | 2.5 s    | None                                        |
+| `carrier`     | On the ground. It holds a required mineral (below)                    | 4   | 60 m  | 1.2 s  | 3 s      | None                                        |
+| `drone`       | `DRONE_HEIGHT` above the ground, circling the site it guards          | 1   | 70 m  | 1 s    | 2 s      | `DRONE_ORBIT_RADIUS`, at `DRONE_ORBIT_RATE` |
+| `interceptor` | Hovering at its own altitude, 150 to 550 m, near the descent's column | 1   | 120 m | 1 s    | 2.5 s    | None                                        |
+
+These values live in `ALIEN_KINDS` in `core/constants.ts`.
+
+**How an alien fires.** An alien fires when its cooldown is over, the lander is within its sight, the lander is not in water, and it has line of sight to the lander's center.
+
+1. **Charge.** It locks the lander's center at that moment and glows for its charge time, with a sound.
+2. **Shot.** It fires a beam at the locked point. If the lander's center is within `ALIEN_SHOT_RADIUS` of that point, the lander is not in water, and the line is still clear, the lander loses 1 HP (or a deflector charge, section 18.7) and becomes invulnerable for `INVULNERABLE_TIME`.
+3. The cooldown starts again.
+
+So moving or hopping during the charge dodges the shot, and a parked lander that keeps digging does not.
+
+**Line of sight.** A segment is clear when the ground, craters included, stays below it at every sample `LOS_STEP` apart, ignoring `LOS_MARGIN` at each end.
+
+**The lander's laser fire.** `F` held, or the Fire button on touch (`fire` in `InputFrame`).
+
+- The target is the nearest living alien within `LASER_RANGE` of the lander's center with line of sight. It stays locked while it remains valid, and the lock moves to the next nearest when it dies or stops being valid.
+- Firing needs laser charge above 0, works in the air and parked, and never in water. It drains `LASER_FIRE_DRAIN` charge per second and deals `LASER_DPS` HP per second to the target. Digging with `E` takes priority while parked, so both never run at once.
+- With no valid target, firing does nothing and spends nothing, and the prompt says "No target in range".
+- On a level with no aliens, `F` does nothing. Region I levels have no aliens.
+
+**Drops.** An alien may drop a required mineral or a relic when destroyed.
+
+- A carrier holds a required mineral whose site type is `carried`. While the carrier lives, the mineral is known, and the compass points at the carrier with "held by a carrier". When it dies, the mineral falls to the ground below it, at `CRYSTAL_HEIGHT`, and is collected by contact like a surface mineral. Carriers are part of the required work.
+- A sentinel or drone may drop a relic (section 18.6). Those aliens are **optional**: the level can be completed without destroying them. Once the relic is in storage, the alien is still there, and drops nothing.
+- Destroying an alien raises the `AlienDestroyed` event, with its kind and its drop.
+
+**The transmission on level 13.** When the launch of level 13 ends, and before the player takes control, the Xaugork Empire interrupts:
+
+| #   | Sender          | English                                                                                                                                                                                                                          | Spanish                                                                                                                                                                                                                             |
+| --- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Xaugork Empire  | Human vessel. This region belongs to the Xaugork Empire, and so do its minerals. You were not invited. Turn back now, or we will do whatever it takes to stop you.                                                               | Nave humana. Esta región pertenece al Imperio Xaugork, y también sus minerales. Nadie te ha invitado. Da la vuelta ahora, o haremos lo que sea necesario para detenerte.                                                            |
+| 2   | Central Command | Explorer, this is Central Command. That was the Xaugork Empire, and they mean it. Expect them on every planet: fighters on the way down, guards beside the minerals. Your lander's laser can fire on them now. Do not turn back. | Explorador, aquí Comando Central. Ese era el Imperio Xaugork, y lo dicen en serio. Te esperarán en cada planeta: cazas en el descenso y guardias junto a los minerales. El láser de tu lander ya puede dispararles. No te detengas. |
+
+- The lines type out in the box of the ending (section 8.1), under "Transmission · Xaugork Empire" (Spanish: "Transmisión · Imperio Xaugork") in a hostile style, and then "Transmission · Central Command". Each line stays until the player continues or `TRANSMISSION_LINE_MS` passes.
+- The mission is held, as when paused: `app` does not call `step`, the clock does not run and nothing is spent. Orbit starts when the transmission ends.
+- It plays after a Launch from the briefing, never after a restart. The first time it has no Skip. Once seen, it has Skip and `Esc` skips it. `transmissionsSeen` is saved when it ends (section 18.12).
+- The lines live in `content/transmissions.ts` as i18n keys, by level, so another level could have one.
+
+### 18.6 Relics
+
+Relics are objects of Xaugork make that the Warlord's defenses answer to. Each Region II level from 13 to 23 holds exactly one, dropped by one optional alien.
+
+| Relic             | Count | Levels                     | Use on level 24                                                          |
+| ----------------- | ----- | -------------------------- | ------------------------------------------------------------------------ |
+| `disruptor_shard` | 3     | 15, 18, 21                 | The three together make the disruptor, which lowers the Warlord's shield |
+| `prism_lens`      | 1     | 20                         | The laser harms the Warlord's armor only with the lens                   |
+| `power_cell`      | 7     | 13, 14, 16, 17, 19, 22, 23 | Each adds `POWER_CELL_LASER` seconds of laser charge on level 24         |
+
+- A dropped relic is collected by contact, goes to cargo and is committed only on `COMPLETE`, like items (section 7.4).
+- Relics take no loadout slot. On level 24 the ones in storage apply by themselves (D-57).
+- Storage gets a third tab, **Relics**, with each relic's model, name, lore line, planet, and owned or not.
+- The briefing of level 24 lists the relics owned and those missing. Without all three shards or without the lens, it says plainly that the Warlord cannot be defeated, and that the missing relics lie on earlier planets. It names the relics, not the planets.
+
+### 18.7 New modules
+
+Region II hides 8 new modules, found as items like those of section 7.3. Modules belong to no region: once owned, they can be equipped anywhere.
+
+| ID                  | Name                  | Effect                                                     | Family  | Level       | Requires |
+| ------------------- | --------------------- | ---------------------------------------------------------- | ------- | ----------- | -------- |
+| `fuel_tank_3`       | Aux Fuel Tank Mk III  | +40 fuel                                                   | Fuel    | 13 Umbra    | None     |
+| `deflector`         | Deflector             | Absorbs 1 alien shot per mission                           | Shield  | 14 Pyra     | None     |
+| `storm_sensor`      | Storm Sensor          | `LIGHTNING_WARNING` and meteor warnings last twice as long | Flight  | 15 Nimbara  | Laser    |
+| `battery_3`         | Battery Cell Mk III   | +90 battery                                                | Battery | 16 Thalassa | Turbines |
+| `targeting`         | Targeting Computer    | `LASER_RANGE` 45 to 70 m, and `LASER_DPS` × 1.5            | Laser   | 17 Vitriola | None     |
+| `insulated_engines` | Insulated Engines     | `ENGINE_FAULT_TIME` × 0.5                                  | Flight  | 18 Fulgora  | Laser    |
+| `hull_plating_2`    | Hull Plating Mk II    | +1 HP                                                      | Hull    | 19 Glaciem  | Turbines |
+| `laser_cap_2`       | Laser Capacitor Mk II | +8 s laser                                                 | Laser   | 20 Spectra  | None     |
+
+Levels 21 to 24 hold no module. `full_bay` keeps its meaning, the 12 modules of Region I, and `full_bay_2` asks for all 20 (section 18.8).
+
+### 18.8 The Warlord
+
+The Warlord of the Xaugork guards Xaugor, level 24. It is the only boss in the game.
+
+**Arrival.** When the last required mineral of level 24 is collected and the mission enters `ESCAPE`, the Warlord arrives (`BossArrived`): it descends over `BOSS_ARRIVAL_TIME` to hover `BOSS_ALTITUDE` above the ground, `BOSS_DISTANCE` from the lander. Then it follows the lander horizontally at up to `BOSS_SPEED`, keeping that distance. Its hit radius is `BOSS_RADIUS`, and it has `BOSS_HP`.
+
+**Its defenses.**
+
+1. **The shield** is up when it arrives, and while it is up nothing harms the Warlord. With the three shards in storage, a radar press (`Q`) within `DISRUPTOR_RANGE` lowers it for `SHIELD_DOWN_TIME`. Then it rises again, and the disruptor needs `DISRUPTOR_COOLDOWN` before it can be used again. Without all three shards, `Q` near the Warlord only says that the disruptor is incomplete, with the shards owned, for example "2 of 3 shards".
+2. **The armor.** With the shield down, the laser harms the Warlord only with the lens in storage. Without it, the beam scatters, and the HUD says so.
+3. **The laser budget.** Level 24's own laser charge is set so that defeating the Warlord needs power cells (section 18.10).
+
+**Its attacks.** It fires like an alien, with a charge of `BOSS_CHARGE`, every `BOSS_COOLDOWN`, or every `BOSS_COOLDOWN_ENRAGED` below half of its HP. Each shot is a volley of `BOSS_VOLLEY` locked points: the lander's center, and points `BOSS_SPREAD` ahead of and behind it along its horizontal motion. Each point hits as an alien shot does. When it arrives and when it falls below half its HP, it releases `BOSS_DRONES` drones that guard the lander's position at that moment.
+
+**Its defeat.** At 0 HP the Warlord falls and explodes (`BossDefeated`) and drops the **wormhole key** on the ground below. The key is collected by contact and goes to cargo. A mission that reaches `COMPLETE` with the key commits `storage.wormholeKey`, and the game is complete.
+
+- The Warlord never blocks the escape. The player can climb out at any moment, and the mission ends in `COMPLETE` with score and stars as usual, without the key.
+- A failure or an abort loses the key with the rest of the cargo, and the player must defeat the Warlord again.
+- The Warlord appears on every run of level 24, also once the key is in storage. It drops the key again, and committing it again changes nothing.
+- **The final ending.** Committing the key for the first time leads into the final ending, which a later stage defines (Stage 12). Until then the result screen says that the wormhole is open and the way home is clear.
+
+### 18.9 The 12 planets of Region II
+
+Names, codes and values are first proposals, to be checked by the owner in Stage 11.0, and fuel, battery, laser and par times come from the reference pilot. Minerals are surface / underwater / buried / carried. Aliens are sentinels / drones / carriers / interceptors.
+
+| #   | Name      | Code   | World          | Dist. (ly) | Gravity | Minerals S/U/B/C | Liquid | Wind | Weather                     | Aliens S/D/C/I | Orbit (s / asteroids / pirates / fighters) | Site range | Relic              | Mineral      |
+| --- | --------- | ------ | -------------- | ---------- | ------- | ---------------- | ------ | ---- | --------------------------- | -------------- | ------------------------------------------ | ---------- | ------------------ | ------------ |
+| 13  | Umbra     | XG-01a | Barren 🌑      | 104.5      | 1.3     | 2/0/1/1          | None   | 3    | Night                       | 2/0/1/0        | 56 / 55 / 6 / 2                            | 100–240    | `power_cell`       | `umbrite`    |
+| 14  | Pyra      | XG-07c | Volcanic 🌋    | 118.2      | 1.4     | 3/0/0/1          | Lava   | 6    | Meteors                     | 3/1/1/0        | 57 / 58 / 6 / 2                            | 105–250    | `power_cell`       | `pyrrhite`   |
+| 15  | Nimbara   | XG-12f | Storm 🌩️       | 131.0      | 1.4     | 2/0/1/1          | None   | 10   | Lightning                   | 3/1/1/1        | 58 / 60 / 6 / 3                            | 110–255    | `disruptor_shard`  | `nimbite`    |
+| 16  | Thalassa  | XG-18b | Oceanic 🌊     | 146.4      | 1.3     | 1/2/0/1          | Water  | 7    | Gusts                       | 2/2/1/1        | 59 / 60 / 7 / 3                            | 110–260    | `power_cell`       | `thalassite` |
+| 17  | Vitriola  | XG-23d | Toxic ☣️       | 159.7      | 1.5     | 2/1/1/1          | Acid   | 6    | Ion storm                   | 3/2/1/1        | 60 / 62 / 7 / 3                            | 115–265    | `power_cell`       | `vitriolite` |
+| 18  | Fulgora   | XG-29k | Storm 🌩️       | 173.3      | 1.6     | 3/0/0/2          | None   | 12   | Lightning, gusts            | 3/2/2/2        | 61 / 64 / 7 / 4                            | 120–275    | `disruptor_shard`  | `fulgurite`  |
+| 19  | Glaciem   | XG-34e | Frozen ❄️      | 188.6      | 1.7     | 2/1/1/1          | Water  | 9    | Night, gusts                | 3/2/1/2        | 62 / 65 / 7 / 4                            | 120–280    | `power_cell`       | `glaciemite` |
+| 20  | Spectra   | XG-41h | Crystalline 💎 | 202.1      | 1.7     | 2/1/1/2          | Water  | 7    | Ion storm                   | 4/2/2/2        | 63 / 66 / 8 / 4                            | 125–290    | `prism_lens`       | `spectrite`  |
+| 21  | Tempestas | XG-47m | Storm 🌩️       | 219.8      | 1.8     | 2/0/1/2          | None   | 15   | Lightning, gusts, ion storm | 4/3/2/2        | 64 / 68 / 8 / 5                            | 130–300    | `disruptor_shard`  | `tempestite` |
+| 22  | Scoria    | XG-52j | Volcanic 🌋    | 236.0      | 1.9     | 2/0/1/2          | Lava   | 8    | Meteors, lightning          | 4/3/2/3        | 66 / 70 / 8 / 5                            | 130–305    | `power_cell`       | `scorite`    |
+| 23  | Mordrax   | XG-58p | Metallic ⚙️    | 251.4      | 1.9     | 2/1/1/2          | Acid   | 10   | Lightning, ion storm        | 5/3/2/3        | 68 / 72 / 8 / 6                            | 135–310    | `power_cell`       | `mordraxite` |
+| 24  | Xaugor    | XG-66x | Metallic ⚙️    | 270.9      | 2.0     | 2/1/1/2          | Water  | 11   | Lightning, gusts, meteors   | 5/3/2/3        | 70 / 75 / 8 / 6                            | 140–320    | None (the Warlord) | `xaugorite`  |
+
+Level 13's dossier and tip introduce the Xaugork. Level 24 is the Xaugork's own world, and its dossier says so.
+
+**Mineral kinds of Region II**, following the rules of section 7.10: no shape or color repeats across all 24 kinds.
+
+| Planet    | Kind         | Shape                        | Color                   |
+| --------- | ------------ | ---------------------------- | ----------------------- |
+| Umbra     | `umbrite`    | Ring of curved black blades  | Indigo `#6A4CFF`        |
+| Pyra      | `pyrrhite`   | Cluster of cones             | Orange `#FF8A1F`        |
+| Nimbara   | `nimbite`    | Two spheres on a rod         | Silver `#C3CCDA`        |
+| Thalassa  | `thalassite` | Spiral shell                 | Aquamarine `#6FFFD2`    |
+| Vitriola  | `vitriolite` | Cluster of bubbles           | Orchid `#B05CFF`        |
+| Fulgora   | `fulgurite`  | Branching glass tubes        | Pale yellow `#FFF27A`   |
+| Glaciem   | `glaciemite` | Flat six-pointed star        | Cerulean `#3FC8E8`      |
+| Spectra   | `spectrite`  | A cube turning inside a cube | Lavender `#D2B4FF`      |
+| Tempestas | `tempestite` | Torus knot                   | Coral `#FF7F6B`         |
+| Scoria    | `scorite`    | Hollow cinder sphere         | Bronze `#B8733A`        |
+| Mordrax   | `mordraxite` | Toothed disc, like a gear    | Teal `#3A9C9C`          |
+| Xaugor    | `xaugorite`  | Sphere in a cradle of spikes | Xaugork green `#39FF14` |
+
+### 18.10 Balance and solvability of Region II
+
+The reference pilot of section 6.4 learns to fight. It destroys every alien that can see its path before it lands near it, hops when a charge locks it while parked, waits out an engine fault on the ground, and on level 24 uses the disruptor and fires through each shield window. It plays with every damage on, except in orbit, where god mode stays on as in section 6.4.
+
+Each of these must hold for levels 13 to 24, in CI, besides the rules of section 6.4:
+
+- It completes the level on 20 of 20 orbit seeds, and finishes with at least 1 HP.
+- It finishes with at least 5% and at most 50% fuel.
+- Laser charge is at least 2 times the digging time of the level's buried minerals, plus the firing time needed for every alien on its path.
+- Every relic's alien can be reached and destroyed with no modules.
+- On level 24, with every relic, it defeats the Warlord and escapes with the key.
+- Level 24's laser without power cells is less than what the pilot spends to defeat the Warlord, and with 3 cells it is enough.
+
+### 18.11 Look, HUD and sound
+
+**Models**, built in code like the rest (section 9.1). The Xaugork have one shared look: dark purple carapace, angular plates and a sickly green emissive glow, so that they never read as pirates. Sentinel (a squat turret), carrier (larger, with its mineral visible in a cage), drone, interceptor, fighter, the Warlord (large, with a visible shield bubble), the relics (one shared look, a glyph-shaped object with a green glow, different from minerals and modules), the wormhole key, the strike marker, lightning bolts and meteors.
+
+**HUD additions**
+
+| Element                                                   | Shown in                                  |
+| --------------------------------------------------------- | ----------------------------------------- |
+| Target lock: the locked alien's outline, HP and distance  | Planet, while firing or a target is valid |
+| Charge warning on any alien locking the lander            | Planet                                    |
+| Engine fault, with the seconds left                       | Planet, during a fault                    |
+| Strike warning: direction and distance of the next strike | Planet, during a warning                  |
+| Relics in cargo                                           | Planet, Region II                         |
+| The Warlord: HP bar and shield state                      | Level 24, after its arrival               |
+
+New prompts: "F: fire at the target", "No target in range", "Engine damaged: thrust reduced", "Lightning incoming", "Q: disruptor", "The disruptor is incomplete", "The beam scatters on its armor". Touch gets a Fire button, shown when the mission has aliens.
+
+**Sound.** New cues: alien charge, alien shot, lander's laser fire (a loop), alien destroyed, lightning warning, thunder, engine fault, meteor impact, relic collected, the Warlord's arrival, shield down, the Warlord destroyed, and the hostile transmission. New tracks: `frontier` (13, 16, 19), `siege` (14, 17, 20, 23, 24) and `warlord`, which replaces the level's track when the Warlord arrives. Levels 15, 18, 21 and 22 use `storm`. All generated by `tools/make-audio.ts` (D-28).
+
+**Score**, in `content/scoring.ts`:
+
+```
+score += 50   * aliensDestroyed
+       + 1500 * (wormhole key in cargo ? 1 : 0)
+```
+
+**Achievements**
+
+| ID               | Name                | Tier   | Condition                                                      |
+| ---------------- | ------------------- | ------ | -------------------------------------------------------------- |
+| `beyond`         | Beyond the Wormhole | Bronze | Complete level 13                                              |
+| `xaugork_hunter` | Xaugork Hunter      | Silver | Destroy 50 aliens, counted in completed missions               |
+| `clean_sweep`    | Clean Sweep         | Silver | Complete a Region II level having destroyed every alien in it  |
+| `pacifist`       | Diplomat (hidden)   | Silver | Complete a Region II level destroying no alien except carriers |
+| `lightning_rod`  | Lightning Rod       | Bronze | Complete a mission after 3 engine faults                       |
+| `relic_hunter`   | Relic Hunter        | Gold   | Own every relic                                                |
+| `all_stars_2`    | Frontier Chart      | Gold   | Get 3 stars on all 12 levels of Region II                      |
+| `full_bay_2`     | Every Module        | Gold   | Own all 20 modules                                             |
+| `warlord`        | The Way Home        | Gold   | Defeat the Warlord and escape with the key                     |
+
+`stats.aliensDestroyed` counts aliens destroyed in completed missions.
+
+### 18.12 Data and persistence
+
+**Level data** gains these fields. Region I levels set `region: 1` and leave the rest out.
+
+```ts
+interface LevelConfig {
+  // ...section 6.1
+  region: 1 | 2;
+  weather?: {
+    lightning?: { interval: [number, number] };
+    gusts?: { strength: number; interval: [number, number]; duration: number };
+    ionStorm?: boolean;
+    night?: boolean;
+    meteors?: { interval: [number, number] };
+  };
+  orbit: { duration: number; asteroids: number; pirates: number; fighters?: number };
+  aliens?: AlienSite[]; // baked: { id, kind, x, z, y?, guards?, drop? }
+  boss?: 'warlord';
+}
+// MineralSite.type gains 'carried', with the carrier's id.
+// AlienSite.drop: { mineral: siteId } | { relic: relicDropId }
+```
+
+`MissionParams` gains `deflectorCharges`, `laserRange`, `laserDps`, `faultFactor`, `warningFactor`, `powerCells`, `hasDisruptor` and `hasLens`, all optional with the defaults of Region I, so that existing levels and tests are unchanged. `InputFrame` gains the optional `fire`. The values of this section live in a `COMBAT` group of `core/constants.ts`, outside the frozen `GameConstants`, and `MissionOptions.combat` lets tests pass frozen values of their own (D-56).
+
+| Constant                                                            | Value                                  |
+| ------------------------------------------------------------------- | -------------------------------------- |
+| `LIGHTNING_AIMED_CHANCE`, `LIGHTNING_SCATTER`                       | 0.35, 30 m                             |
+| `LIGHTNING_WARNING`, `LIGHTNING_RADIUS`                             | 1.5 s, 8 m                             |
+| `ENGINE_FAULT_TIME`, `ENGINE_FAULT_THRUST`                          | 6 s, 0.5                               |
+| `ION_RADAR_FACTOR`, `ION_ROUNDING`                                  | 0.6, 50 m                              |
+| `METEOR_RADIUS`, `METEOR_CRATER_DEPTH`                              | 6 m, 2 m                               |
+| `FIGHTER_SPAWN_Z_MIN`, `FIGHTER_SPAWN_Z_MAX`                        | 150 u, 250 u                           |
+| `FIGHTER_HOLD_Z`, `FIGHTER_TRACK_SPEED`                             | 90 u, 6 u/s                            |
+| `FIGHTER_COOLDOWN`, `FIGHTER_CHARGE`                                | 2.5 to 4 s, 1 s                        |
+| `FIGHTER_BOLT_SPEED`, `BOLT_HIT_RADIUS`                             | 120 u/s, 0.6 u                         |
+| `FIGHTER_MAX_LIFE`                                                  | 12 s                                   |
+| `ALIEN_GUARD_RADIUS`, `ALIEN_SHOT_RADIUS`                           | 15 m, 2 m                              |
+| `DRONE_HEIGHT`, `DRONE_ORBIT_RADIUS`, `DRONE_ORBIT_RATE`            | 12 m, 20 m, 0.4 rad/s                  |
+| `LOS_STEP`, `LOS_MARGIN`                                            | 2 m, 1.5 m                             |
+| `LASER_RANGE`, `LASER_DPS`, `LASER_FIRE_DRAIN`                      | 45 m, 2 HP/s, 1 s of charge per second |
+| `POWER_CELL_LASER`                                                  | 4 s                                    |
+| `BOSS_HP`, `BOSS_RADIUS`                                            | 40, 6 m                                |
+| `BOSS_ARRIVAL_TIME`, `BOSS_ALTITUDE`, `BOSS_DISTANCE`, `BOSS_SPEED` | 4 s, 35 m, 70 m, 4 m/s                 |
+| `DISRUPTOR_RANGE`, `SHIELD_DOWN_TIME`, `DISRUPTOR_COOLDOWN`         | 70 m, 8 s, 6 s                         |
+| `BOSS_CHARGE`, `BOSS_COOLDOWN`, `BOSS_COOLDOWN_ENRAGED`             | 1.2 s, 3 s, 1.8 s                      |
+| `BOSS_VOLLEY`, `BOSS_SPREAD`, `BOSS_DRONES`                         | 3, 5 m, 2                              |
+| `TRANSMISSION_LINE_MS` (in `content`)                               | 12 000 ms                              |
+
+**Save version 2.** A migration from version 1 adds:
+
+```json
+{
+  "version": 2,
+  "storage": { "relics": [], "wormholeKey": false },
+  "stats": { "explosions": 0, "aliensDestroyed": 0 },
+  "transmissionsSeen": []
+}
+```
+
+- `storage.relics` holds the ids of relic drops, such as `"umbra.power_cell"`, and the counts per relic come from them.
+- `loadout` may hold up to 5 modules.
+- Saving happens at the moments of section 10.2, plus the end of a transmission (`transmissionsSeen`).

@@ -1,5 +1,5 @@
 import { ACHIEVEMENT_RULES as RULES, type AchievementId } from '../content/achievements';
-import { LAST_LEVEL_ID, LEVELS } from '../content/levels';
+import { ENDING_LEVEL_ID, LEVELS, levelsOfRegion } from '../content/levels';
 import { MODULES } from '../content/modules';
 import type { GameEvent } from '../core/mission/events';
 import type { MissionState } from '../core/mission/types';
@@ -104,7 +104,8 @@ const AT_COMMIT: Partial<Record<AchievementId, Condition>> = {
   ),
   no_scratch: fromRun(({ result }) => result.hpLost === 0),
   three_stars: ({ after }) => LEVELS.some((level) => hasStars(after, level.id)),
-  all_stars: ({ after }) => LEVELS.every((level) => hasStars(after, level.id)),
+  // Region I's 12 levels, as the spec says (18.11 adds all_stars_2).
+  all_stars: ({ after }) => levelsOfRegion(1).every((level) => hasStars(after, level.id)),
   fumes: fromRun(({ result }) => result.fuelLeftPercent < RULES.FUMES_PERCENT),
   prospector_a: fromRun(({ stats }) => stats.mineralExposed),
   one_shot: fromRun(({ stats }) => stats.oneShot),
@@ -125,7 +126,7 @@ const AT_COMMIT: Partial<Record<AchievementId, Condition>> = {
     (_run, { after, levelId }) => levelId >= RULES.LATE_LEVEL_ID && after.loadout.length === 0,
   ),
   hopper: fromRun(({ stats }) => stats.hops >= RULES.HOPS),
-  last_world: ({ levelId }) => levelId === LAST_LEVEL_ID,
+  last_world: ({ levelId }) => levelId === ENDING_LEVEL_ID,
 };
 
 /** Every achievement whose condition this commit meets, unlocked already or not. */

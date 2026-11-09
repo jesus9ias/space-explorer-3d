@@ -26,6 +26,7 @@ describe('T-PROG: new save', () => {
       topRuns: [],
       achievements: {},
       stats: { explosions: 0 },
+      frontier: { relics: [], wormholeKey: false, aliensDestroyed: 0, transmissionsSeen: [] },
     });
   });
 });

@@ -340,6 +340,22 @@ export function StyleGuide() {
             onLanguageChange={noop}
           />
         </Stage>
+        <Stage label="LevelSelectScreen · Region II tabs (spec 18.2)" height={720}>
+          <LevelSelectScreen
+            cards={levelCards(save, 2).slice(0, 4)}
+            campaign={campaignView(save, 2)}
+            regions={[
+              { region: 1, selected: false },
+              { region: 2, selected: true },
+            ]}
+            onRegionChange={noop}
+            language={language}
+            onPlay={noop}
+            onInfo={noop}
+            onSettings={noop}
+            onLanguageChange={noop}
+          />
+        </Stage>
       </Section>
 
       <Section title="Briefing">

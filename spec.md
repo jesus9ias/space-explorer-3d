@@ -2680,7 +2680,7 @@ Feature: Region II
 
   @ui @REG-06
   Scenario: A Region II briefing has 5 slots
-    Given storage holds 6 modules
+    Given Region II is open and storage holds 6 modules
     When the player opens the briefing of level 13
     Then those modules can be equipped in 5 slots
     And a sixth cannot be added
@@ -3648,6 +3648,25 @@ Each of these must hold for levels 13 to 24, in CI, besides the rules of section
 - Every relic's alien can be reached and destroyed with no modules.
 - On level 24, with every relic, it defeats the Warlord and escapes with the key.
 - Level 24's laser without power cells is less than what the pilot spends to defeat the Warlord, and with 3 cells it is enough.
+
+**Results of the Stage 11.0 calibration**, before aliens and weather (reference pilot, no modules, 20 orbit seeds). The fuel left falls from about 32% to 17% across the region. The battery is about 1.6 times what the pilot used under water, and at least 100 on a level with water. Combat and weather will change these values in Stages 11.1 to 11.5, which re-run the calibration.
+
+| #   | Level     | Fuel used | Fuel | Fuel left | Battery | Pilot time | Par   |
+| --- | --------- | --------- | ---- | --------- | ------- | ---------- | ----- |
+| 13  | Umbra     | 109       | 160  | 32%       | 60      | 177 s      | 230 s |
+| 14  | Pyra      | 98        | 145  | 32%       | 60      | 150 s      | 195 s |
+| 15  | Nimbara   | 91        | 130  | 30%       | 60      | 151 s      | 195 s |
+| 16  | Thalassa  | 82        | 115  | 29%       | 240     | 173 s      | 225 s |
+| 17  | Vitriola  | 79        | 110  | 28%       | 470     | 167 s      | 215 s |
+| 18  | Fulgora   | 137       | 185  | 26%       | 60      | 175 s      | 230 s |
+| 19  | Glaciem   | 178       | 235  | 24%       | 100     | 223 s      | 290 s |
+| 20  | Spectra   | 150       | 195  | 23%       | 240     | 222 s      | 290 s |
+| 21  | Tempestas | 167       | 215  | 22%       | 60      | 200 s      | 260 s |
+| 22  | Scoria    | 151       | 190  | 20%       | 60      | 184 s      | 240 s |
+| 23  | Mordrax   | 201       | 250  | 20%       | 100     | 232 s      | 300 s |
+| 24  | Xaugor    | 190       | 230  | 17%       | 100     | 219 s      | 285 s |
+
+The pilot uses less fuel on the watery levels than on the dry ones, because it sinks to the sea bed and swims there on the battery. Region II's mean fuel, 180, is about 1.7 times Region I's.
 
 ### 18.11 Look, HUD and sound
 

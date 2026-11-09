@@ -42,6 +42,7 @@ const itemSite = z.object({
 /** Spec 6.1. Tests check every level against this. */
 export const levelSchema = z.object({
   id: z.number().int().positive(),
+  region: z.union([z.literal(1), z.literal(2)]).optional(),
   slug: z.string().regex(/^[a-z]+$/),
   name: z.string().min(1),
   designation: z.string().min(1),
@@ -84,6 +85,17 @@ export const levelSchema = z.object({
   minerals: z.array(mineralSite).min(1),
   items: z.array(itemSite),
   parTime: z.number().positive(),
-  music: z.enum(['menu', 'discovery', 'heat', 'ice', 'dust', 'hazard', 'wonder', 'storm']),
+  music: z.enum([
+    'menu',
+    'discovery',
+    'heat',
+    'ice',
+    'dust',
+    'hazard',
+    'wonder',
+    'storm',
+    'frontier',
+    'siege',
+  ]),
   recommended: z.array(moduleId),
 });

@@ -374,4 +374,281 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
     ],
     items: [],
   },
+  umbra: {
+    landingDir: [0.34, -0.35, 0.27],
+    minerals: [
+      {
+        type: 'buried',
+        x: -132.78,
+        z: -25.68,
+      },
+      {
+        type: 'surface',
+        x: 104.84,
+        z: 210.75,
+      },
+      {
+        type: 'surface',
+        x: 121.65,
+        z: 23.12,
+      },
+    ],
+    items: [],
+  },
+  pyra: {
+    landingDir: [0.46, -0.35, 0.43],
+    minerals: [
+      {
+        type: 'surface',
+        x: -142.41,
+        z: -59.63,
+      },
+      {
+        type: 'surface',
+        x: -102.71,
+        z: -58.75,
+      },
+      {
+        type: 'surface',
+        x: -72.56,
+        z: 111.25,
+      },
+    ],
+    items: [],
+  },
+  nimbara: {
+    landingDir: [-0.34, -0.22, 0.38],
+    minerals: [
+      {
+        type: 'buried',
+        x: 164.36,
+        z: 20.89,
+      },
+      {
+        type: 'surface',
+        x: 151.05,
+        z: 197.21,
+      },
+      {
+        type: 'surface',
+        x: 232.97,
+        z: 33.74,
+      },
+    ],
+    items: [],
+  },
+  thalassa: {
+    landingDir: [0.25, 0.32, -0.11],
+    minerals: [
+      {
+        type: 'underwater',
+        x: 109.87,
+        z: 159.94,
+      },
+      {
+        type: 'underwater',
+        x: 121.47,
+        z: -5.81,
+      },
+      {
+        type: 'surface',
+        x: -50.13,
+        z: -201.39,
+      },
+    ],
+    items: [],
+  },
+  vitriola: {
+    landingDir: [0.35, -0.13, -0.28],
+    minerals: [
+      {
+        type: 'underwater',
+        x: -116.17,
+        z: -74.41,
+      },
+      {
+        type: 'buried',
+        x: 74.2,
+        z: 227.16,
+      },
+      {
+        type: 'surface',
+        x: 69.79,
+        z: 168.33,
+      },
+      {
+        type: 'surface',
+        x: -68.46,
+        z: 150.01,
+      },
+    ],
+    items: [],
+  },
+  fulgora: {
+    landingDir: [-0.05, 0.08, -0.46],
+    minerals: [
+      {
+        type: 'surface',
+        x: 13.18,
+        z: -269.03,
+      },
+      {
+        type: 'surface',
+        x: 140.56,
+        z: 19.26,
+      },
+      {
+        type: 'surface',
+        x: 123.21,
+        z: 182.13,
+      },
+    ],
+    items: [],
+  },
+  glaciem: {
+    landingDir: [-0.18, -0.08, -0.39],
+    minerals: [
+      {
+        type: 'underwater',
+        x: 171.58,
+        z: -126.45,
+      },
+      {
+        type: 'buried',
+        x: 118.35,
+        z: -180.92,
+      },
+      {
+        type: 'surface',
+        x: -179.68,
+        z: 101.07,
+      },
+      {
+        type: 'surface',
+        x: -240.85,
+        z: 97.78,
+      },
+    ],
+    items: [],
+  },
+  spectra: {
+    landingDir: [0.01, -0.49, -0.45],
+    minerals: [
+      {
+        type: 'underwater',
+        x: -239.18,
+        z: -8.56,
+      },
+      {
+        type: 'buried',
+        x: 168.66,
+        z: -34.88,
+      },
+      {
+        type: 'surface',
+        x: 142.06,
+        z: -221.4,
+      },
+      {
+        type: 'surface',
+        x: 157.29,
+        z: -167.55,
+      },
+    ],
+    items: [],
+  },
+  tempestas: {
+    landingDir: [-0.06, -0.13, -0.44],
+    minerals: [
+      {
+        type: 'buried',
+        x: -128.49,
+        z: -68.62,
+      },
+      {
+        type: 'surface',
+        x: -251.01,
+        z: -108.66,
+      },
+      {
+        type: 'surface',
+        x: 162.03,
+        z: 220.32,
+      },
+    ],
+    items: [],
+  },
+  scoria: {
+    landingDir: [0, -0.11, 0.2],
+    minerals: [
+      {
+        type: 'buried',
+        x: -10.26,
+        z: 217.94,
+      },
+      {
+        type: 'surface',
+        x: -31.19,
+        z: 130.58,
+      },
+      {
+        type: 'surface',
+        x: 193.68,
+        z: -31.08,
+      },
+    ],
+    items: [],
+  },
+  mordrax: {
+    landingDir: [-0.1, 0.19, -0.03],
+    minerals: [
+      {
+        type: 'underwater',
+        x: 72.12,
+        z: -291.68,
+      },
+      {
+        type: 'buried',
+        x: 254.17,
+        z: -152.05,
+      },
+      {
+        type: 'surface',
+        x: -190.49,
+        z: -83.99,
+      },
+      {
+        type: 'surface',
+        x: 112.26,
+        z: 137.89,
+      },
+    ],
+    items: [],
+  },
+  xaugor: {
+    landingDir: [0.09, 0.1, 0],
+    minerals: [
+      {
+        type: 'underwater',
+        x: -107.31,
+        z: -160.7,
+      },
+      {
+        type: 'buried',
+        x: 216.44,
+        z: -199.43,
+      },
+      {
+        type: 'surface',
+        x: -108.5,
+        z: 149.59,
+      },
+      {
+        type: 'surface',
+        x: 249.53,
+        z: -78.16,
+      },
+    ],
+    items: [],
+  },
 };

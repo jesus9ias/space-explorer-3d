@@ -101,6 +101,117 @@ const BUILDERS: Record<MineralShape, (add: Add) => void> = {
   icosahedron(add) {
     add(new THREE.IcosahedronGeometry(1.15));
   },
+  // Region II, spec 18.9
+  'blade-ring'(add) {
+    // Curved black blades standing in a ring, leaning outward.
+    const blade = new THREE.TorusGeometry(0.7, 0.07, 4, 10, Math.PI * 0.6);
+    for (let i = 0; i < 6; i++) {
+      const angle = (i / 6) * Math.PI * 2;
+      const mesh = add(blade, Math.cos(angle) * 0.45, -0.3, Math.sin(angle) * 0.45);
+      mesh.rotation.set(0, -angle, 0.3);
+    }
+  },
+  cones(add) {
+    const cone = new THREE.ConeGeometry(0.32, 1.3, 10);
+    add(cone, 0, 0.15, 0).scale.y = 1.4;
+    for (let i = 0; i < 4; i++) {
+      const angle = (i / 4) * Math.PI * 2 + 0.3;
+      const mesh = add(cone, Math.cos(angle) * 0.5, -0.35, Math.sin(angle) * 0.5);
+      mesh.rotation.set(Math.sin(angle) * 0.35, 0, -Math.cos(angle) * 0.35);
+      mesh.scale.setScalar(0.7);
+    }
+  },
+  dumbbell(add) {
+    add(new THREE.SphereGeometry(0.45, 14, 10), 0, 0.75, 0);
+    add(new THREE.SphereGeometry(0.45, 14, 10), 0, -0.55, 0);
+    add(new THREE.CylinderGeometry(0.1, 0.1, 1.3, 8), 0, 0.1, 0);
+  },
+  'spiral-shell'(add) {
+    // Spheres that shrink as they climb a spiral, like a shell.
+    for (let i = 0; i < 9; i++) {
+      const t = i / 8;
+      const angle = t * Math.PI * 3;
+      const radius = 0.6 * (1 - t) + 0.08;
+      add(
+        new THREE.SphereGeometry(0.42 * (1 - t * 0.7), 12, 8),
+        Math.cos(angle) * radius,
+        -0.5 + t * 1.5,
+        Math.sin(angle) * radius,
+      );
+    }
+  },
+  bubbles(add) {
+    const bubble = (radius: number) => new THREE.IcosahedronGeometry(radius, 1);
+    add(bubble(0.5), 0, 0, 0);
+    add(bubble(0.32), 0.5, 0.35, 0.1);
+    add(bubble(0.28), -0.45, 0.4, -0.15);
+    add(bubble(0.36), -0.2, -0.45, 0.4);
+    add(bubble(0.22), 0.25, 0.85, -0.25);
+    add(bubble(0.24), 0.45, -0.4, -0.35);
+  },
+  'glass-tubes'(add) {
+    // A trunk that forks twice, like glass fused by lightning.
+    const tube = (length: number) => new THREE.CylinderGeometry(0.11, 0.14, length, 7, 1, true);
+    add(tube(1.4), 0, -0.2, 0);
+    add(tube(0.9), 0.3, 0.75, 0).rotation.z = -0.6;
+    add(tube(0.8), -0.28, 0.7, 0.1).rotation.z = 0.55;
+    add(tube(0.6), -0.32, -0.1, -0.2).rotation.set(0.5, 0, 0.9);
+  },
+  star(add) {
+    // A flat six-pointed star, standing up.
+    const point = new THREE.ConeGeometry(0.22, 0.8, 4);
+    for (let i = 0; i < 6; i++) {
+      const angle = (i / 6) * Math.PI * 2;
+      const mesh = add(point, Math.cos(angle) * 0.5, Math.sin(angle) * 0.5, 0);
+      mesh.rotation.z = angle - Math.PI / 2;
+      mesh.scale.z = 0.35;
+    }
+    add(new THREE.CylinderGeometry(0.35, 0.35, 0.16, 6), 0, 0, 0).rotation.x = Math.PI / 2;
+  },
+  'nested-cubes'(add) {
+    // Only the edges of the outer cube, so that the turned inner cube shows through.
+    const half = 0.7;
+    const edge = new THREE.BoxGeometry(0.1, half * 2, 0.1);
+    for (const a of [-half, half]) {
+      for (const b of [-half, half]) {
+        add(edge, a, 0, b);
+        add(edge, a, b, 0).rotation.x = Math.PI / 2;
+        add(edge, 0, a, b).rotation.z = Math.PI / 2;
+      }
+    }
+    add(new THREE.BoxGeometry(0.75, 0.75, 0.75)).rotation.set(0.6, 0.8, 0.3);
+  },
+  'torus-knot'(add) {
+    add(new THREE.TorusKnotGeometry(0.6, 0.16, 64, 8));
+  },
+  'cinder-sphere'(add) {
+    // A hollow sphere of rough lumps, with gaps between them.
+    const lump = new THREE.DodecahedronGeometry(0.28);
+    for (let i = 0; i < 14; i++) {
+      const y = 1 - (i / 13) * 2;
+      const ring = Math.sqrt(1 - y * y);
+      const angle = i * 2.4;
+      add(lump, Math.cos(angle) * ring * 0.8, y * 0.8, Math.sin(angle) * ring * 0.8);
+    }
+  },
+  gear(add) {
+    add(new THREE.CylinderGeometry(0.75, 0.75, 0.25, 20), 0, 0, 0).rotation.x = Math.PI / 2;
+    const tooth = new THREE.BoxGeometry(0.22, 0.3, 0.25);
+    for (let i = 0; i < 10; i++) {
+      const angle = (i / 10) * Math.PI * 2;
+      const mesh = add(tooth, Math.cos(angle) * 0.88, Math.sin(angle) * 0.88, 0);
+      mesh.rotation.z = angle;
+    }
+  },
+  'spiked-cradle'(add) {
+    add(new THREE.SphereGeometry(0.5, 18, 14), 0, 0.25, 0);
+    const spike = new THREE.ConeGeometry(0.12, 1.1, 5);
+    for (let i = 0; i < 7; i++) {
+      const angle = (i / 7) * Math.PI * 2;
+      const mesh = add(spike, Math.cos(angle) * 0.62, -0.1, Math.sin(angle) * 0.62);
+      mesh.rotation.set(Math.sin(angle) * 0.5, 0, -Math.cos(angle) * 0.5);
+    }
+  },
 };
 
 /** A mineral with the shape and color of its kind, so that color is never the only clue (spec 7.10). */

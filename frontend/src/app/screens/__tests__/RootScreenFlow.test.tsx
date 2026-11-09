@@ -108,8 +108,9 @@ describe('RootScreen: flow (spec 4.1)', () => {
   });
 
   it('has no next planet on the last level', async () => {
-    const { user } = setup(completedUpTo(11));
-    await launch(user, 'Terminus');
+    // Level 24 is the last since Region II (spec 18).
+    const { user } = setup(completedUpTo(23));
+    await launch(user, 'Xaugor');
     expect(screen.queryByRole('button', { name: 'go to next planet' })).not.toBeInTheDocument();
   });
 
@@ -125,6 +126,8 @@ describe('RootScreen: flow (spec 4.1)', () => {
 
   it('does not congratulate twice', async () => {
     const { user } = setup(completedUpTo(12));
+    // With level 12 done, the selector opens on Region II (spec 18.2).
+    await user.click(screen.getByRole('tab', { name: /Known space/ }));
     await launch(user, 'Terminus');
     await user.click(screen.getByRole('button', { name: 'complete mission' }));
     await user.click(screen.getByRole('button', { name: 'leave mission' }));

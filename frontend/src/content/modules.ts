@@ -1,7 +1,11 @@
 import { LEVELS } from './levels';
 import type { LevelConfig, ModuleId, ToolId } from './types';
 
-export const LOADOUT_SLOTS = 3;
+/** Slots per region (spec 18.1, D-54). */
+export const LOADOUT_SLOTS_BY_REGION = { 1: 3, 2: 5 } as const;
+
+/** The slots of Region I, the only ones before Region II. */
+export const LOADOUT_SLOTS = LOADOUT_SLOTS_BY_REGION[1];
 
 export type ModuleFamily = 'fuel' | 'battery' | 'laser' | 'radar' | 'hull' | 'shield' | 'flight';
 

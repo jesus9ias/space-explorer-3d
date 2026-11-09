@@ -19,12 +19,12 @@ import {
 } from '../../content/cinematics';
 import type { CreditEntry } from '../../content/credits';
 import { QUALITY_PRESETS, type QualityLevel } from '../../content/quality';
-import { LAST_LEVEL_ID, levelById, nextLevel } from '../../content/levels';
-import type { LevelConfig, ModuleId, ToolId } from '../../content/types';
+import { ENDING_LEVEL_ID, levelById, nextLevel } from '../../content/levels';
+import type { LevelConfig, ModuleId, Region, ToolId } from '../../content/types';
 import { CONSTANTS } from '../../core/constants';
 import { IntroScene } from '../../intro/IntroScene';
 import { newAchievements, recordExplosion, type CompletedRun } from '../../meta/achievements';
-import { toggleLoadout } from '../../meta/loadout';
+import { slotsFor, toggleLoadout } from '../../meta/loadout';
 import {
   commitMission,
   markIntroSeen,
@@ -51,7 +51,14 @@ import { localDate } from '../local-date';
 import { createSaveStorage } from '../persistence/save-storage';
 import { INITIAL_ROUTE, route, type Route } from '../router';
 import { createSaveStore, type SaveStore } from '../save-store';
-import { briefingView, campaignView, dossierView, levelCards } from '../viewmodels/levels';
+import {
+  briefingView,
+  campaignView,
+  defaultRegion,
+  dossierView,
+  levelCards,
+  regionTabs,
+} from '../viewmodels/levels';
 import { achievementsView, completeSummaryView, leaderboardView } from '../viewmodels/score';
 import { loadoutView, ownedLoadout, resourcesWithLoadout } from '../viewmodels/storage';
 import { CinematicBackdrop, prefersReducedMotion, useCinematicPlayer } from './cinematic';
@@ -132,6 +139,7 @@ export function RootScreen({
   const congratulationsDue = useRef(false);
   // The loadout being chosen in the briefing. It is saved on Launch (spec 10.2).
   const [draftLoadout, setDraftLoadout] = useState(save.loadout);
+  const [selectedRegion, setSelectedRegion] = useState<Region | null>(null);
   const [summary, setSummary] = useState<CompleteSummaryView | null>(null);
   const { toasts, announce } = useAchievementToasts();
   const [introOpen, setIntroOpen] = useState(
@@ -236,7 +244,7 @@ export function RootScreen({
           }}
           worldType={level.worldType}
           loadout={loadoutView(save, level, equipped)}
-          onToggleModule={(id) => setDraftLoadout(toggleLoadout(equipped, id))}
+          onToggleModule={(id) => setDraftLoadout(toggleLoadout(equipped, id, slotsFor(level)))}
           onLaunch={() => {
             store.update((previous) => ({ ...previous, loadout: equipped }));
             dispatch({ type: 'launch' });
@@ -255,7 +263,7 @@ export function RootScreen({
       run?: CompletedRun,
     ) => {
       const first = !store.getSnapshot().levels[levelId]?.completions;
-      if (ending === 'COMPLETE' && levelId === LAST_LEVEL_ID && first) {
+      if (ending === 'COMPLETE' && levelId === ENDING_LEVEL_ID && first) {
         congratulationsDue.current = true;
       }
       const date = localDate();
@@ -315,15 +323,19 @@ export function RootScreen({
     );
   }
 
-  const lastLevelDone = (save.levels[LAST_LEVEL_ID]?.completions ?? 0) > 0;
+  const lastLevelDone = (save.levels[ENDING_LEVEL_ID]?.completions ?? 0) > 0;
+  // The tab chosen in this session, never saved (spec 18.2).
+  const shownRegion = selectedRegion ?? defaultRegion(save);
+  const tabs = regionTabs(save, shownRegion);
 
   return (
     <>
       {notices}
       {toastLayer}
       <LevelSelectScreen
-        cards={levelCards(save)}
-        campaign={campaignView(save)}
+        cards={levelCards(save, tabs ? shownRegion : 1)}
+        campaign={campaignView(save, tabs ? shownRegion : 1)}
+        {...(tabs && { regions: tabs, onRegionChange: setSelectedRegion })}
         language={language}
         onPlay={(levelId) => dispatch({ type: 'openBriefing', levelId })}
         onInfo={(levelId) => dispatch({ type: 'openDossier', levelId })}

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { LEVELS } from '../src/content/levels';
+import { REGION_SIZE } from '../src/content/levels';
 
 // The build that `npm run test:ui` has just made, served as it would be in production.
 const PRODUCTION_URL = 'http://localhost:4174';
@@ -30,7 +30,8 @@ test('production ignores the address and opens the game', async ({ page }) => {
     .getByRole('button', { name: /Skip|Saltar/ })
     .click({ timeout: 30000 })
     .catch(() => undefined);
-  await expect(page.getByRole('article')).toHaveCount(LEVELS.length);
+  // One region's cards show at a time (spec 18.2).
+  await expect(page.getByRole('article')).toHaveCount(REGION_SIZE);
 });
 
 test('no part of the guide reaches the production build', () => {

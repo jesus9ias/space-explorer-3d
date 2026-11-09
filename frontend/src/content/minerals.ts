@@ -12,7 +12,19 @@ export type MineralShape =
   | 'prism-fan'
   | 'shards'
   | 'rings'
-  | 'icosahedron';
+  | 'icosahedron'
+  | 'blade-ring'
+  | 'cones'
+  | 'dumbbell'
+  | 'spiral-shell'
+  | 'bubbles'
+  | 'glass-tubes'
+  | 'star'
+  | 'nested-cubes'
+  | 'torus-knot'
+  | 'cinder-sphere'
+  | 'gear'
+  | 'spiked-cradle';
 
 export interface MineralDefinition {
   kind: MineralKind;
@@ -35,6 +47,19 @@ export const MINERALS: MineralDefinition[] = [
   { kind: 'stormite', levelId: 10, shape: 'shards', color: '#3F7BFF' },
   { kind: 'ferroxite', levelId: 11, shape: 'rings', color: '#D9B23A' },
   { kind: 'terminite', levelId: 12, shape: 'icosahedron', color: '#F3F0FF' },
+  // Region II, spec 18.9
+  { kind: 'umbrite', levelId: 13, shape: 'blade-ring', color: '#6A4CFF' },
+  { kind: 'pyrrhite', levelId: 14, shape: 'cones', color: '#FF8A1F' },
+  { kind: 'nimbite', levelId: 15, shape: 'dumbbell', color: '#C3CCDA' },
+  { kind: 'thalassite', levelId: 16, shape: 'spiral-shell', color: '#6FFFD2' },
+  { kind: 'vitriolite', levelId: 17, shape: 'bubbles', color: '#B05CFF' },
+  { kind: 'fulgurite', levelId: 18, shape: 'glass-tubes', color: '#FFF27A' },
+  { kind: 'glaciemite', levelId: 19, shape: 'star', color: '#3FC8E8' },
+  { kind: 'spectrite', levelId: 20, shape: 'nested-cubes', color: '#D2B4FF' },
+  { kind: 'tempestite', levelId: 21, shape: 'torus-knot', color: '#FF7F6B' },
+  { kind: 'scorite', levelId: 22, shape: 'cinder-sphere', color: '#B8733A' },
+  { kind: 'mordraxite', levelId: 23, shape: 'gear', color: '#3A9C9C' },
+  { kind: 'xaugorite', levelId: 24, shape: 'spiked-cradle', color: '#39FF14' },
 ];
 
 export function mineralByKind(kind: MineralKind): MineralDefinition {

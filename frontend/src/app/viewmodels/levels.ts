@@ -1,6 +1,6 @@
 import { ACHIEVEMENT_RULES } from '../../content/achievements';
-import { LEVELS, levelById } from '../../content/levels';
-import type { LevelConfig, ToolId } from '../../content/types';
+import { ENDING_LEVEL_ID, LEVELS, levelById, levelsOfRegion, regionOf } from '../../content/levels';
+import type { LevelConfig, Region, ToolId } from '../../content/types';
 import { WORLD_ICONS } from '../../content/worlds';
 import type { GameConstants } from '../../core/constants';
 import { applyLoadout } from '../../meta/loadout';
@@ -12,6 +12,7 @@ import type {
   DossierView,
   LevelCardView,
   LevelHint,
+  RegionTabView,
 } from '../../ui/view-types';
 
 const orNull = (value: number | undefined, round = false) => {
@@ -34,22 +35,36 @@ export function itemHint(save: Save, level: LevelConfig): LevelHint {
 const isCompleted = (save: Save, levelId: number) => (save.levels[levelId]?.completions ?? 0) > 0;
 
 /** The first unlocked planet with no completion, or null once all are complete. */
-function nextLevelId(save: Save): number | null {
-  const next = LEVELS.find(
+function nextLevelId(save: Save, levels: readonly LevelConfig[] = LEVELS): number | null {
+  const next = levels.find(
     (level) => isLevelUnlocked(save, level.id) && !isCompleted(save, level.id),
   );
   return next?.id ?? null;
 }
 
-export function campaignView(save: Save): CampaignView {
+/** The region of the current card, or Region II once every card is complete (spec 18.2). */
+export function defaultRegion(save: Save): Region {
   const next = nextLevelId(save);
+  return next === null ? 2 : regionOf(levelById(next));
+}
+
+/** No tabs until the first completion of level 12 (spec 18.2). */
+export function regionTabs(save: Save, selected: Region): RegionTabView[] | null {
+  if (!isCompleted(save, ENDING_LEVEL_ID)) return null;
+  return ([1, 2] as const).map((region) => ({ region, selected: region === selected }));
+}
+
+export function campaignView(save: Save, region: Region = 1): CampaignView {
+  const levels = levelsOfRegion(region);
+  const next = nextLevelId(save, levels);
   return {
-    done: LEVELS.filter((level) => isCompleted(save, level.id)).length,
-    total: LEVELS.length,
-    stars: LEVELS.reduce((sum, level) => sum + (save.levels[level.id]?.stars ?? 0), 0),
-    maxStars: LEVELS.length * ACHIEVEMENT_RULES.MAX_STARS,
+    done: levels.filter((level) => isCompleted(save, level.id)).length,
+    total: levels.length,
+    stars: levels.reduce((sum, level) => sum + (save.levels[level.id]?.stars ?? 0), 0),
+    maxStars: levels.length * ACHIEVEMENT_RULES.MAX_STARS,
     nextLevelId: next,
-    route: LEVELS.map((level) => ({
+    ...(region === 2 && { game: save.frontier.wormholeKey ? 'complete' : 'warlord' }),
+    route: levels.map((level) => ({
       levelId: level.id,
       name: level.name,
       state: isCompleted(save, level.id) ? 'done' : level.id === next ? 'current' : 'upcoming',
@@ -57,9 +72,9 @@ export function campaignView(save: Save): CampaignView {
   };
 }
 
-export function levelCards(save: Save): LevelCardView[] {
+export function levelCards(save: Save, region: Region = 1): LevelCardView[] {
   const next = nextLevelId(save);
-  return LEVELS.map((level) => {
+  return levelsOfRegion(region).map((level) => {
     const record = save.levels[level.id];
     const locked = !isLevelUnlocked(save, level.id);
     return {

@@ -10,7 +10,10 @@ const fresh = () => createNewSave({ language: 'en', theme: 'dark' });
 
 describe('T-VM: levelCards', () => {
   it('has one card per level, in order', () => {
-    expect(levelCards(fresh()).map((card) => card.name)).toEqual(LEVELS.map((level) => level.name));
+    // Region I's cards: one region shows at a time (spec 18.2).
+    expect(levelCards(fresh()).map((card) => card.name)).toEqual(
+      LEVELS.filter((level) => level.region === 1).map((level) => level.name),
+    );
   });
 
   it('shows the identity of the planet', () => {

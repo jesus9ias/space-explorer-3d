@@ -3,7 +3,8 @@ import { LANGUAGES, type Language } from '../content/language';
 import { Icon, type IconName } from './Icon';
 import { PlanetOrb } from './PlanetOrb';
 import { Stars } from './Stars';
-import type { CampaignView, LevelCardView } from './view-types';
+import type { KeyboardEvent } from 'react';
+import type { CampaignView, LevelCardView, RegionTabView } from './view-types';
 
 const ORB_SIZE = 84;
 const PERCENT = 100;
@@ -23,6 +24,9 @@ interface LevelSelectScreenProps {
   /** Only once the last level has been completed. */
   onReplayOutro?: () => void;
   onLanguageChange(language: Language): void;
+  /** Only once Region II is open (spec 18.2). */
+  regions?: readonly RegionTabView[];
+  onRegionChange?: (region: 1 | 2) => void;
 }
 
 function LevelCard({
@@ -101,6 +105,42 @@ function LevelCard({
   );
 }
 
+function RegionTabs({
+  regions,
+  onRegionChange,
+}: {
+  regions: readonly RegionTabView[];
+  onRegionChange(region: 1 | 2): void;
+}) {
+  const { t } = useTranslation();
+  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+    if (step === 0) return;
+    event.preventDefault();
+    const nextIndex = (index + step + regions.length) % regions.length;
+    (event.currentTarget.parentElement?.children[nextIndex] as HTMLElement | undefined)?.focus();
+    onRegionChange(regions[nextIndex]!.region);
+  };
+  return (
+    <div className="region-tabs" role="tablist" aria-label={t('select.regionsLabel')}>
+      {regions.map((tab, index) => (
+        <button
+          key={tab.region}
+          type="button"
+          role="tab"
+          className="region-tabs__tab"
+          aria-selected={tab.selected}
+          tabIndex={tab.selected ? 0 : -1}
+          onClick={() => onRegionChange(tab.region)}
+          onKeyDown={(event) => onKeyDown(event, index)}
+        >
+          {t(`select.region${tab.region}`)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function CampaignSummary({ campaign }: { campaign: CampaignView }) {
   const { t } = useTranslation();
   return (
@@ -124,6 +164,11 @@ function CampaignSummary({ campaign }: { campaign: CampaignView }) {
             maxStars: campaign.maxStars,
           })}
         </p>
+        {campaign.game && (
+          <p className="campaign__game" data-game={campaign.game}>
+            {t(`select.game.${campaign.game}`)}
+          </p>
+        )}
       </div>
       <ol className="campaign__route" aria-label={t('select.routeLabel')}>
         {campaign.route.map((step) => (
@@ -153,6 +198,8 @@ export function LevelSelectScreen({
   onReplayIntro,
   onReplayOutro,
   onLanguageChange,
+  regions,
+  onRegionChange,
 }: LevelSelectScreenProps) {
   const { t } = useTranslation();
   return (
@@ -213,6 +260,9 @@ export function LevelSelectScreen({
           </button>
         </nav>
       </header>
+      {regions && onRegionChange && (
+        <RegionTabs regions={regions} onRegionChange={onRegionChange} />
+      )}
       {campaign && <CampaignSummary campaign={campaign} />}
       <div className="level-grid">
         {cards.map((card) => (

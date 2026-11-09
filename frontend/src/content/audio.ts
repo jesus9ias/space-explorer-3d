@@ -11,6 +11,9 @@ export const TRACK_IDS: readonly TrackId[] = [
   'storm',
   'outro',
   'farewell',
+  // Region II, last so that the seeds of the earlier tracks stay the same.
+  'frontier',
+  'siege',
 ];
 
 export const STING_IDS = ['complete', 'failure'] as const;

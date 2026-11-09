@@ -219,6 +219,66 @@
         "p1": "Terminus is the edge of the map — the farthest world in reach, a frozen expanse where observations suggest even the methane lies locked as ice under a black, star-strewn sky.",
         "p2": "It asks everything at once: the harshest gravity yet, cryogenic cold, buried seams for the laser and sunken lakes for the turbines. Nothing about the lander is spared here at the end of the line.",
         "p3": "We came to Terminus because it holds the last and greatest reserve our probes ever found — the reason the whole expedition reaches this far. Beyond it there is nothing charted, and no fuel to go looking."
+      },
+      "umbra": {
+        "p1": "Umbra is the first world beyond the wormhole, a dark rock that turns its face away from its dim star. Its plains lie in a permanent dusk, lit only by the faint glow of the minerals in its crust.",
+        "p2": "There is no sunlight to recharge the battery here, and the sites lie far apart across broken ground. Every hop must be planned, because the long way back to orbit starts from wherever the last mineral is.",
+        "p3": "Umbra is where Central Command first heard the signal of a reserve beyond the wormhole. It is also where the explorer learns that this region is not empty: the Xaugork Empire claims it as its own."
+      },
+      "pyra": {
+        "p1": "Pyra is a young world still forming, its crust split by rivers of lava and its sky lit red from below. Stones fall from its upper atmosphere in a steady rain of fire.",
+        "p2": "Meteors strike near the lander without mercy, and the lava below forgives nothing. The minerals sit on high, scorched ledges, far from where a careful pilot would want to land.",
+        "p3": "Pyra holds a mineral forged in its heat, dense with energy. The Xaugork guard it closely, which only confirms its value."
+      },
+      "nimbara": {
+        "p1": "Nimbara is wrapped in endless thunderclouds. Its plains are scarred by glassy streaks where lightning has struck the same ground for millennia.",
+        "p2": "Lightning is the danger here: a bolt that falls close to the lander can damage its engines and cut its thrust in half. Strong winds push the lander between the strikes.",
+        "p3": "Nimbara charges its minerals with the storm itself. Xaugork records found later suggest that it also hides a piece of something they would rather keep."
+      },
+      "thalassa": {
+        "p1": "Thalassa is almost all ocean, with a few rocky islands rising out of warm, shallow seas. Gusts sweep across the water without warning.",
+        "p2": "Most of its minerals lie on the sea bed, far apart, so the battery matters as much as the fuel. Sudden gusts can throw the lander off its course just before touchdown.",
+        "p3": "Its sea beds hold the richest deposits ever found under water. The Xaugork patrol its islands with drones that circle the sites."
+      },
+      "vitriola": {
+        "p1": "Vitriola is drowned in acid. Its lakes steam under a violet sky, and its air is charged by ion storms that blur every instrument.",
+        "p2": "Acid doubles the battery the turbines need, and the ion storms shrink the radar and make its readings rough. Buried minerals must be found with patience.",
+        "p3": "The acid has concentrated rare elements in Vitriola's lakes and crust, and the Xaugork mine them for themselves."
+      },
+      "fulgora": {
+        "p1": "Fulgora is a world of glass. Lightning has struck its sands so often that whole fields are made of fused, branching tubes.",
+        "p2": "Constant lightning and violent gusts make every flight a risk. The engines can fail at the worst moment, and the minerals lie at the edge of the lander's reach.",
+        "p3": "The fused glass of Fulgora holds energy like a battery. The Xaugork keep another piece of their secret here."
+      },
+      "glaciem": {
+        "p1": "Glaciem is a frozen world on the night side of its star. Its ice lakes never see the sun, and its cold reaches deep into the lander's systems.",
+        "p2": "With no sunlight to recharge the battery and heavy gravity, every dive and every climb has to be measured. Gusts tumble down from its frozen ridges.",
+        "p3": "Under Glaciem's ice lies a mineral that keeps its charge at any temperature, and the Xaugork defend it in force."
+      },
+      "spectra": {
+        "p1": "Spectra shines. Its crystal fields split the light of its star into every color, and its lakes glitter beneath a lavender sky.",
+        "p2": "Ion storms weaken the radar, and the minerals hide far apart, on land, under water and underground. The crystals make the terrain sharp and uneven.",
+        "p3": "Spectra's crystals focus energy as no other material does. The Xaugork carved one of them into an object they guard above all others."
+      },
+      "tempestas": {
+        "p1": "Tempestas is the stormiest world ever charted, a planet where wind, lightning and ion storms never stop.",
+        "p2": "Everything at once: the strongest winds of the region, lightning that damages the engines, and a radar dulled by ion storms. Every landing is a fight.",
+        "p3": "At the heart of the storm lies a mineral of immense power, and the last piece of what the Xaugork are hiding."
+      },
+      "scoria": {
+        "p1": "Scoria is a world of ash and cinders, where volcanoes erupt under a sky that rains meteors and lightning alike.",
+        "p2": "Lava below, fire above and gravity nearly twice that of Verdania. The lander has little room for mistakes, and every hop costs dearly.",
+        "p3": "Scoria's cinders hide a mineral that only forms under that heat and pressure. The Xaugork defend it as if their empire depended on it."
+      },
+      "mordrax": {
+        "p1": "Mordrax is a metallic world with acid seas, a forge of the Xaugork Empire. Its surface is covered with the remains of their machines.",
+        "p2": "Acid, lightning, ion storms and heavy gravity make Mordrax the hardest test before the end. The Xaugork guards here are many and well armed.",
+        "p3": "Mordrax supplies the Xaugork war machine. Taking its minerals weakens them before the final world."
+      },
+      "xaugor": {
+        "p1": "Xaugor is the world of the Xaugork Empire itself, a planet of metal and black water under a green sky.",
+        "p2": "The heaviest gravity of all, storms, meteors and the strongest guards. Here the Warlord of the Xaugork waits for anyone who takes what is theirs.",
+        "p3": "Xaugor holds the last mineral of the region, and the key that can open the wormhole home. To bring it back, the explorer must defeat the Warlord."
       }
     }
   },
@@ -242,7 +302,14 @@
     "progress": "{{done}} of {{total}} planets completed · {{stars}} of {{maxStars}} stars",
     "progressShort": "{{done}} / {{total}}",
     "routeLabel": "Campaign route",
-    "navLabel": "Menu"
+    "navLabel": "Menu",
+    "regionsLabel": "Regions",
+    "region1": "Region I · Known space",
+    "region2": "Region II · Xaugork frontier",
+    "game": {
+      "warlord": "The Warlord still stands",
+      "complete": "Game complete"
+    }
   },
   "intro": {
     "begin": "Begin",
@@ -561,6 +628,54 @@
     "terminite": {
       "name": "Terminite",
       "lore": "The last and greatest reserve our probes ever found."
+    },
+    "umbrite": {
+      "name": "Umbrite",
+      "lore": "A dark mineral that glows only in the dark of Umbra."
+    },
+    "pyrrhite": {
+      "name": "Pyrrhite",
+      "lore": "Forged in the lava of Pyra, it stays warm for years."
+    },
+    "nimbite": {
+      "name": "Nimbite",
+      "lore": "It holds the charge of Nimbara's storms."
+    },
+    "thalassite": {
+      "name": "Thalassite",
+      "lore": "Grown on the sea beds of Thalassa like a shell."
+    },
+    "vitriolite": {
+      "name": "Vitriolite",
+      "lore": "Rare elements, concentrated by Vitriola's acid."
+    },
+    "fulgurite": {
+      "name": "Fulgurite",
+      "lore": "Glass fused by lightning, storing its energy."
+    },
+    "glaciemite": {
+      "name": "Glaciemite",
+      "lore": "It keeps its charge at any temperature."
+    },
+    "spectrite": {
+      "name": "Spectrite",
+      "lore": "A crystal that focuses energy like no other."
+    },
+    "tempestite": {
+      "name": "Tempestite",
+      "lore": "Formed at the heart of the endless storm."
+    },
+    "scorite": {
+      "name": "Scorite",
+      "lore": "Born from Scoria's heat and pressure."
+    },
+    "mordraxite": {
+      "name": "Mordraxite",
+      "lore": "The metal of the Xaugork war machine."
+    },
+    "xaugorite": {
+      "name": "Xaugorite",
+      "lore": "The last mineral of the region, from the Xaugork homeworld."
     }
   },
   "storage": {
@@ -597,7 +712,19 @@
     "crystalis": "Heavy gravity and all three kinds of site. Plan your route before the first hop.",
     "procella": "The strongest wind of the campaign, under heavy gravity. Keep your hops short and your landings early.",
     "ferrox": "Two dives and a dig on a tight fuel budget. Take the nearest minerals first.",
-    "terminus": "Everything at once, under the harshest gravity. Watch the mark on the fuel gauge: it is what the climb needs."
+    "terminus": "Everything at once, under the harshest gravity. Watch the mark on the fuel gauge: it is what the climb needs.",
+    "umbra": "The sites are far apart and there is no sunlight. Plan each hop, and keep the guards in sight.",
+    "pyra": "Watch the warning marks on the ground: a meteor falls where they glow.",
+    "nimbara": "Move away from a lightning warning. A strike nearby damages the engines.",
+    "thalassa": "Most minerals are under the sea. Save battery for the long dives.",
+    "vitriola": "Acid drains the battery twice as fast, and the ion storm shrinks the radar.",
+    "fulgora": "Lightning and gusts together. Land early and wait out an engine fault on the ground.",
+    "glaciem": "No sunlight here. Every second of turbine counts.",
+    "spectra": "The radar reaches less in the ion storm. Pulse often.",
+    "tempestas": "Everything at once. Keep a margin of fuel for the climb.",
+    "scoria": "Lava below and meteors above. Never park near a warning mark.",
+    "mordrax": "Acid, lightning and ion storms. Clear the guards before you land.",
+    "xaugor": "The heaviest gravity of all. Watch the mark on the fuel gauge."
   },
   "touch": {
     "pad": "Movement",

@@ -198,6 +198,40 @@ const COMPOSITIONS: Record<TrackId, Composition> = {
     snare: { beats: [1, 3], gain: 0.22 },
     hat: { every: 0.5, gain: 0.06 },
   },
+  // Region II, spec 18.11. Far from home: wide, uneasy and slow to resolve.
+  // A minor with a raised fourth, i-iv#-VI-v.
+  frontier: {
+    bpm: 84,
+    bars: 16,
+    chords: [
+      [45, 52, 60, 64],
+      [51, 57, 60, 63],
+      [41, 53, 57, 60],
+      [40, 52, 59, 64],
+    ],
+    pad: { gain: 0.55, cutoff: 900 },
+    arp: { every: 0.75, pattern: [0, 3, 2, 1, 3, 2], octave: 12, gain: 0.2, voice: 'glass' },
+    bass: { beats: [0, 2.5], gain: 0.35, octave: -12 },
+    hat: { every: 1, gain: 0.04 },
+    air: { gain: 0.06, cutoff: 1500 },
+  },
+  // The Xaugork close in: low, insistent, martial. E Phrygian, i-II-i-VII.
+  siege: {
+    bpm: 112,
+    bars: 16,
+    chords: [
+      [40, 47, 52, 55],
+      [41, 48, 53, 57],
+      [40, 47, 52, 55],
+      [38, 45, 50, 53],
+    ],
+    pad: { gain: 0.35, cutoff: 800 },
+    arp: { every: 0.5, pattern: [0, 0, 2, 1, 0, 0, 3, 2], octave: 12, gain: 0.16, voice: 'pluck' },
+    bass: { beats: [0, 0.75, 1.5, 2, 2.75, 3.5], gain: 0.45, octave: -12 },
+    kick: { beats: [0, 0.75, 1.5, 2, 3], gain: 0.55 },
+    snare: { beats: [1, 3], gain: 0.18 },
+    hat: { every: 0.25, gain: 0.04 },
+  },
 };
 
 function padNote(note: number, seconds: number, cutoff: number): Sound {

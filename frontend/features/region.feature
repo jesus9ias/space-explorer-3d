@@ -41,7 +41,7 @@ Feature: Region II
 
   @ui @REG-06
   Scenario: A Region II briefing has 5 slots
-    Given storage holds 6 modules
+    Given Region II is open and storage holds 6 modules
     When the player opens the briefing of level 13
     Then those modules can be equipped in 5 slots
     And a sixth cannot be added

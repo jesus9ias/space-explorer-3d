@@ -101,6 +101,13 @@ export interface CampaignView {
   maxStars: number;
   nextLevelId: number | null;
   route: { levelId: number; name: string; state: 'done' | 'current' | 'upcoming' }[];
+  /** Region II only: whether the Warlord still stands (spec 18.2). */
+  game?: 'warlord' | 'complete';
+}
+
+export interface RegionTabView {
+  region: 1 | 2;
+  selected: boolean;
 }
 
 export interface DossierView {

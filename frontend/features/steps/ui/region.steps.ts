@@ -105,7 +105,7 @@ Then('the summary reads {int} of {int} planets completed', async ({ page }, done
 
 // REG-06
 
-Given('storage holds 6 modules', async ({ page }) => {
+Given('Region II is open and storage holds 6 modules', async ({ page }) => {
   const save = completedUpTo(12, newSave());
   await seed(page, { ...save, storage: { ...save.storage, modules: SIX_MODULES } });
 });

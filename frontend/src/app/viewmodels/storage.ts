@@ -1,9 +1,9 @@
 import { levelById } from '../../content/levels';
 import { MINERALS } from '../../content/minerals';
-import { LOADOUT_SLOTS, moduleById, MODULES, originOfModule } from '../../content/modules';
+import { moduleById, MODULES, originOfModule } from '../../content/modules';
 import type { LevelConfig, ModuleId, ToolId } from '../../content/types';
 import type { GameConstants } from '../../core/constants';
-import { applyLoadout } from '../../meta/loadout';
+import { applyLoadout, slotsFor } from '../../meta/loadout';
 import type { Save } from '../../meta/save';
 import type { LoadoutView, StorageView } from '../../ui/view-types';
 
@@ -35,13 +35,15 @@ export function loadoutView(
   level: LevelConfig,
   loadout: readonly ModuleId[],
 ): LoadoutView {
-  const equipped = ownedLoadout(save, loadout);
+  const slots = slotsFor(level);
+  // Region I uses only the first 3 of a loadout saved in Region II (spec 18.1).
+  const equipped = ownedLoadout(save, loadout).slice(0, slots);
   const tools = new Set<ToolId>([...level.tools, ...save.tools]);
-  const full = equipped.length >= LOADOUT_SLOTS;
+  const full = equipped.length >= slots;
   return {
     isEmpty: save.storage.modules.length === 0,
     used: equipped.length,
-    slots: LOADOUT_SLOTS,
+    slots,
     modules: save.storage.modules.map((id) => {
       const { needsTool } = moduleById(id);
       const isEquipped = equipped.includes(id);

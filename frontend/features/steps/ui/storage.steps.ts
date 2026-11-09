@@ -2,6 +2,7 @@ import { expect, type Page } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
 import '../../../src/app/debug';
 import { levelById } from '../../../src/content/levels';
+import { MINERALS } from '../../../src/content/minerals';
 import type { ModuleId } from '../../../src/content/types';
 import { createNewSave, type Save } from '../../../src/meta/save';
 
@@ -118,7 +119,8 @@ Then('fuel_tank_1 shows with its effect and origin planet', async ({ page }) => 
 Then('things not found show as silhouettes', async ({ page }) => {
   await expect(page.getByRole('listitem', { name: 'Unknown' })).toHaveCount(11);
   await page.getByRole('tab', { name: 'Minerals' }).click();
-  await expect(page.getByRole('listitem', { name: 'Unknown' })).toHaveCount(11);
+  // Every kind but verdanite, Region II's included (spec 18.9).
+  await expect(page.getByRole('listitem', { name: 'Unknown' })).toHaveCount(MINERALS.length - 1);
 });
 
 // The loadout

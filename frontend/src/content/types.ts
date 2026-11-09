@@ -40,7 +40,19 @@ export type MineralKind =
   | 'prismatite'
   | 'stormite'
   | 'ferroxite'
-  | 'terminite';
+  | 'terminite'
+  | 'umbrite'
+  | 'pyrrhite'
+  | 'nimbite'
+  | 'thalassite'
+  | 'vitriolite'
+  | 'fulgurite'
+  | 'glaciemite'
+  | 'spectrite'
+  | 'tempestite'
+  | 'scorite'
+  | 'mordraxite'
+  | 'xaugorite';
 
 export type TrackId =
   | 'menu'
@@ -51,6 +63,8 @@ export type TrackId =
   | 'hazard'
   | 'wonder'
   | 'storm'
+  | 'frontier'
+  | 'siege'
   | 'outro'
   | 'farewell';
 
@@ -75,8 +89,12 @@ export interface ItemSite {
   requires: ToolId[];
 }
 
+export type Region = 1 | 2;
+
 export interface LevelConfig {
   id: number;
+  /** Region I when left out (spec 18.1). */
+  region?: Region;
   slug: string;
   name: string;
   designation: string;

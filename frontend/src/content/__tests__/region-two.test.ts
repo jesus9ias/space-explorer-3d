@@ -243,9 +243,10 @@ describe('T-CON: the 12 planets of spec 18.9', () => {
     }
   });
 
-  it('gives Region II more fuel than any level of Region I', () => {
-    const most = Math.max(...levelsOfRegion(1).map((level) => level.fuel));
-    for (const level of levelsOfRegion(2)) expect(level.fuel).toBeGreaterThan(most);
+  it('gives Region II more fuel than Region I, on average (spec 18.3)', () => {
+    const mean = (region: 1 | 2) =>
+      levelsOfRegion(region).reduce((sum, level) => sum + level.fuel, 0) / 12;
+    expect(mean(2)).toBeGreaterThan(mean(1) * 1.5);
   });
 
   it('has a par time on every level', () => {

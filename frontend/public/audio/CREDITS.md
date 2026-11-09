@@ -19,6 +19,8 @@ Written by `tools/make-audio.ts` (`npm run audio -w frontend`), with no outside 
 - music/storm.wav
 - music/outro.wav
 - music/farewell.wav
+- music/frontier.wav
+- music/siege.wav
 - music/sting_complete.wav
 - music/sting_failure.wav
 - sfx/crash.wav

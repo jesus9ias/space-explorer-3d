@@ -67,6 +67,14 @@ const SECTIONS = {
   ),
   achievements: z.record(z.string(), z.string()),
   stats: z.object({ explosions: count }),
+  frontier: z.object({
+    relics: z.array(z.string()),
+    wormholeKey: z.boolean(),
+    aliensDestroyed: count,
+    transmissionsSeen: z
+      .array(z.number().int())
+      .refine((ids) => ids.every((id) => levelIds.has(String(id)))),
+  }),
 };
 
 type RawSave = Record<string, unknown>;

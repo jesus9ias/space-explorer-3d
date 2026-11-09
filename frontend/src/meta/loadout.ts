@@ -1,4 +1,5 @@
-import { LOADOUT_SLOTS, moduleById } from '../content/modules';
+import { regionOf } from '../content/levels';
+import { LOADOUT_SLOTS, LOADOUT_SLOTS_BY_REGION, moduleById } from '../content/modules';
 import type { LevelConfig, ModuleId, ToolId } from '../content/types';
 import type { GameConstants } from '../core/constants';
 import type { MissionParams } from '../core/mission/params';
@@ -30,7 +31,7 @@ export function applyLoadout(
     allMineralsDetected: false,
   };
 
-  for (const id of modules.slice(0, LOADOUT_SLOTS)) {
+  for (const id of modules.slice(0, slotsFor(level))) {
     const { effect, needsTool } = moduleById(id);
     if (needsTool && !tools.includes(needsTool)) continue;
     // Amounts add up, so that modules of a family stack (D-03).
@@ -50,9 +51,18 @@ export function applyLoadout(
   return params;
 }
 
+/** 3 slots in Region I and 5 in Region II (spec 18.1). */
+export function slotsFor(level: LevelConfig): number {
+  return LOADOUT_SLOTS_BY_REGION[regionOf(level)];
+}
+
 /** Equips or takes off a module. A full loadout adds nothing. */
-export function toggleLoadout(loadout: readonly ModuleId[], id: ModuleId): ModuleId[] {
+export function toggleLoadout(
+  loadout: readonly ModuleId[],
+  id: ModuleId,
+  slots: number = LOADOUT_SLOTS,
+): ModuleId[] {
   if (loadout.includes(id)) return loadout.filter((module) => module !== id);
-  if (loadout.length >= LOADOUT_SLOTS) return [...loadout];
+  if (loadout.length >= slots) return [...loadout];
   return [...loadout, id];
 }

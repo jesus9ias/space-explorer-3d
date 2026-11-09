@@ -48,6 +48,16 @@ export interface Save {
   topRuns: TopRun[];
   achievements: Record<string, string>;
   stats: { explosions: number };
+  /** Region II (spec 18.12). */
+  frontier: Frontier;
+}
+
+export interface Frontier {
+  /** Ids of relic drops, such as umbra.power_cell. */
+  relics: string[];
+  wormholeKey: boolean;
+  aliensDestroyed: number;
+  transmissionsSeen: number[];
 }
 
 export function createNewSave(defaults: { language: Language; theme: Theme }): Save {
@@ -70,5 +80,6 @@ export function createNewSave(defaults: { language: Language; theme: Theme }): S
     topRuns: [],
     achievements: {},
     stats: { explosions: 0 },
+    frontier: { relics: [], wormholeKey: false, aliensDestroyed: 0, transmissionsSeen: [] },
   };
 }

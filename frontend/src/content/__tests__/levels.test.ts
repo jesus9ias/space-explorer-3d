@@ -106,8 +106,8 @@ const TABLE = [
 ] as const;
 
 describe('T-CON: the 12 planets of spec 6.2', () => {
-  it('has 12 levels in order, with ids from 1', () => {
-    expect(LEVELS.map((level) => level.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+  it('has 24 levels in order, with ids from 1 (spec 18)', () => {
+    expect(LEVELS.map((level) => level.id)).toEqual(Array.from({ length: 24 }, (_, i) => i + 1));
   });
 
   it.each(TABLE.map((row, i) => [row[0], i, row] as const))(
@@ -154,7 +154,7 @@ describe('T-CON: the 12 planets of spec 6.2', () => {
       expect(own.size).toBe(1);
       return [...own][0];
     });
-    expect(new Set(kinds).size).toBe(12);
+    expect(new Set(kinds).size).toBe(24);
   });
 
   it('gives every mineral a unique id', () => {
@@ -176,6 +176,19 @@ describe('T-CON: the 12 planets of spec 6.2', () => {
       'storm',
       'hazard',
       'ice',
+      // Region II, spec 18.11
+      'frontier',
+      'siege',
+      'storm',
+      'frontier',
+      'siege',
+      'storm',
+      'frontier',
+      'siege',
+      'storm',
+      'storm',
+      'siege',
+      'siege',
     ]);
   });
 
@@ -226,7 +239,8 @@ describe('T-CON: helpers', () => {
 
   it('gives the next level, and none after the last', () => {
     expect(nextLevel(3)?.id).toBe(4);
-    expect(nextLevel(12)).toBe(null);
+    expect(nextLevel(12)?.id).toBe(13);
+    expect(nextLevel(24)).toBe(null);
   });
 });
 

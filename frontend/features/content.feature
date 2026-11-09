@@ -3,7 +3,7 @@ Feature: Content integrity
 
   @CON-01
   Scenario: Every level is valid
-    Then all 12 levels pass the level schema
+    Then every level passes the level schema
     And each has text in both languages
 
   @CON-02
@@ -24,7 +24,7 @@ Feature: Content integrity
 
   @CON-05
   Scenario: Every item is reachable once the campaign is complete
-    Then no item in the campaign is unreachable once all 12 levels are complete
+    Then no item in the campaign is unreachable once every level is complete
 
   @CON-06
   Scenario: Text never mentions the rover or Roger
@@ -32,7 +32,7 @@ Feature: Content integrity
 
   @CON-08
   Scenario: Every mineral kind is unique
-    Then there are 12 mineral kinds, one for each planet
+    Then there is one mineral kind for each planet
     And no two kinds share a shape or a color
     And every kind has a name and lore in both languages
 

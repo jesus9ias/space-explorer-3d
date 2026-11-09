@@ -15,7 +15,7 @@ const owning = (...modules: Save['storage']['modules']): Save => ({
 describe('T-VM: storageView', () => {
   it('lists every mineral kind, unknown until recovered', () => {
     const { minerals } = storageView(fresh());
-    expect(minerals).toHaveLength(12);
+    expect(minerals).toHaveLength(24);
     expect(minerals[0]).toEqual({
       kind: 'verdanite',
       planet: 'Verdania',

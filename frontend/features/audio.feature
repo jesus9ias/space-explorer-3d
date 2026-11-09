@@ -53,7 +53,7 @@ Feature: Music and sound
   @sim @AUD-06
   Scenario: The campaign has varied music
     Then every level names a track that exists in the catalog
-    And at least 5 different tracks are used across the 12 levels
+    And at least 5 different tracks are used across the 24 levels
 
   @ui @AUD-07
   Scenario: The level's track plays in the mission

@@ -135,7 +135,10 @@ Then('every level names a track that exists in the catalog', function () {
   for (const level of LEVELS) assert.ok(TRACK_IDS.includes(level.music), level.name);
 });
 
-Then('at least {int} different tracks are used across the 12 levels', function (minimum: number) {
-  assert.equal(LEVELS.length, 12);
-  assert.ok(new Set(LEVELS.map((level) => level.music)).size >= minimum);
-});
+Then(
+  'at least {int} different tracks are used across the {int} levels',
+  function (minimum: number, count: number) {
+    assert.equal(LEVELS.length, count);
+    assert.ok(new Set(LEVELS.map((level) => level.music)).size >= minimum);
+  },
+);

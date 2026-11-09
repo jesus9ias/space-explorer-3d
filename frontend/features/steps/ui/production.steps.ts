@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
 import '../../../src/app/debug';
-import { LEVELS } from '../../../src/content/levels';
+import { REGION_SIZE } from '../../../src/content/levels';
 import { createNewSave } from '../../../src/meta/save';
 
 const { Given, When, Then } = createBdd();
@@ -27,7 +27,7 @@ Then('the game behaves normally', async ({ page }) => {
   for (const path of openedUrls.get(page)!) {
     await page.goto(PRODUCTION_URL + path);
     // The level selector, and not a mission that the address asked for.
-    await expect(page.getByRole('article')).toHaveCount(LEVELS.length);
+    await expect(page.getByRole('article')).toHaveCount(REGION_SIZE);
     await expect(page.locator('canvas')).toHaveCount(0);
   }
 });

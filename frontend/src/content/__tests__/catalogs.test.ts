@@ -85,8 +85,8 @@ describe('T-CON: mineral catalog (spec 7.10)', () => {
   });
 
   it('never repeats a shape or a color', () => {
-    expect(new Set(MINERALS.map((mineral) => mineral.shape)).size).toBe(12);
-    expect(new Set(MINERALS.map((mineral) => mineral.color)).size).toBe(12);
+    expect(new Set(MINERALS.map((mineral) => mineral.shape)).size).toBe(24);
+    expect(new Set(MINERALS.map((mineral) => mineral.color)).size).toBe(24);
   });
 
   it('uses the colors of the table', () => {

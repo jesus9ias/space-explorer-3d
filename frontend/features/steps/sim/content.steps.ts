@@ -10,8 +10,8 @@ import { TEST_CONSTANTS as C } from '../../support/test-constants';
 type Lore = Record<string, { p1?: string; p2?: string; p3?: string }>;
 const loreOf = (catalog: unknown) => (catalog as { planet: { info: Lore } }).planet.info;
 
-Then('all 12 levels pass the level schema', function () {
-  assert.equal(LEVELS.length, 12);
+Then('every level passes the level schema', function () {
+  assert.equal(LEVELS.length, 24);
   for (const level of LEVELS) {
     const result = levelSchema.safeParse(level);
     assert.ok(result.success, `${level.name}: ${result.error?.message}`);

@@ -38,7 +38,9 @@ describe('T-VM: campaignView', () => {
 
   it('names every planet on the route, in order, with its state', () => {
     const { route } = campaignView(completed(fresh(), 3));
-    expect(route.map((step) => step.name)).toEqual(LEVELS.map((level) => level.name));
+    expect(route.map((step) => step.name)).toEqual(
+      LEVELS.filter((level) => level.region === 1).map((level) => level.name),
+    );
     expect(route.slice(0, 3).map((step) => step.state)).toEqual(['done', 'current', 'upcoming']);
   });
 

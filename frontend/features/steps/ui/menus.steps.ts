@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
 import '../../../src/app/debug';
-import { LEVELS, levelById } from '../../../src/content/levels';
+import { levelById, REGION_SIZE } from '../../../src/content/levels';
 import { createNewSave, type Save } from '../../../src/meta/save';
 
 const { Given, When, Then } = createBdd();
@@ -77,7 +77,8 @@ When('the player chooses Exit to missions', async ({ page }) => {
 // Used as a When on a fresh page, and as a Then after leaving a mission.
 Then('the level selector shows', async ({ page }) => {
   if (page.url() === 'about:blank') await page.goto('/');
-  await expect(page.getByRole('article')).toHaveCount(LEVELS.length);
+  // One region's 12 cards show at a time (spec 18.2).
+  await expect(page.getByRole('article')).toHaveCount(REGION_SIZE);
 });
 
 Then('storage has not changed', async ({ page }) => {

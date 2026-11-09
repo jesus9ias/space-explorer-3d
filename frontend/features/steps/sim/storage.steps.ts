@@ -376,7 +376,7 @@ Then('every module appears in exactly one level', function () {
   }
 });
 
-Then('no item in the campaign is unreachable once all 12 levels are complete', function () {
+Then('no item in the campaign is unreachable once every level is complete', function () {
   const allTools = new Set(LEVELS.flatMap((level) => level.tools));
   for (const level of LEVELS) {
     for (const item of level.items) {
@@ -389,8 +389,8 @@ Then('no item in the campaign is unreachable once all 12 levels are complete', f
   }
 });
 
-Then('there are {int} mineral kinds, one for each planet', function (count: number) {
-  assert.equal(MINERALS.length, count);
+Then('there is one mineral kind for each planet', function () {
+  assert.equal(MINERALS.length, LEVELS.length);
   const kinds = LEVELS.map((level) => level.minerals[0]!.mineralKind);
   assert.deepEqual(
     MINERALS.map((mineral) => mineral.kind),

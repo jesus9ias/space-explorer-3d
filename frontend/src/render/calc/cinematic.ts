@@ -10,10 +10,11 @@ export function shotProgress(elapsedMs: number, durationMs: number): number {
 /** How much of the picture is covered in black, at the start and at the end of a shot. */
 export function shotBlackness(
   elapsedMs: number,
-  timing: { durationMs: number; fadeOut: boolean; fadeIn?: boolean },
+  timing: { durationMs: number; fadeOut: boolean; fadeIn?: boolean; blackMs?: number },
   fadeMs: number,
 ): number {
-  const entering = timing.fadeIn === false ? 0 : 1 - clamp01(elapsedMs / fadeMs);
+  const shown = elapsedMs - (timing.blackMs ?? 0);
+  const entering = timing.fadeIn === false ? 0 : 1 - clamp01(shown / fadeMs);
   if (!timing.fadeOut) return entering;
   const leaving = clamp01((elapsedMs - (timing.durationMs - fadeMs)) / fadeMs);
   return Math.max(entering, leaving);
@@ -54,6 +55,25 @@ export function wormholeEntry(progress: number): WormholeEntry {
 /** How much of the city has gone dark, over the blackout. */
 export function blackoutAt(progress: number): number {
   return smoothstep(progress, 0.05, 0.95);
+}
+
+/** How much of the city is still dark, as it lights up again at the end of the story. */
+export function relightDarkness(progress: number): number {
+  return 1 - smoothstep(progress, 0.08, 0.85);
+}
+
+const LIGHTS_FROM = 0.08;
+const LIGHTS_TO = 0.8;
+/** How long one light takes to come on, as a share of the shot. */
+const LIGHT_RISE = 0.08;
+
+/**
+ * How bright one of Earth's lights is. Its threshold, from 0 to 1, says when its turn comes, and
+ * once on it stays on.
+ */
+export function lightLevel(progress: number, threshold: number): number {
+  const turn = LIGHTS_FROM + clamp01(threshold) * (LIGHTS_TO - LIGHTS_FROM);
+  return clamp01((progress - turn) / LIGHT_RISE);
 }
 
 const SIGNAL_LIGHTS = 3;

@@ -20,7 +20,6 @@ export function CongratulationsScreen({ onContinue, backdrop }: CongratulationsS
         </p>
         <h1>{t('congratulations.title')}</h1>
         <p>{t('congratulations.body')}</p>
-        <p>{t('congratulations.story')}</p>
         <div className="dialog__actions">
           <button type="button" className="primary-button" autoFocus onClick={onContinue}>
             {t('congratulations.back')}

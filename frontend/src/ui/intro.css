@@ -662,9 +662,109 @@ html:has(.closing-story) {
   }
 }
 
+/* The black of the credits and the pause, over everything drawn behind. */
+.outro__black {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: #000;
+}
+
+.intro:has(.outro__black) .intro-scene {
+  visibility: hidden;
+}
+
+/* The credits rise from below the screen until they have left it at the top (spec 8.1). */
+.credits {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  color: #e8eef8;
+  text-align: center;
+}
+
+.credits__roll {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: min(560px, calc(100% - 32px));
+  transform: translateX(-50%);
+  animation: credits-roll var(--credits-ms, 30s) linear forwards;
+}
+
+.credits__title {
+  margin: 0 0 56px;
+  font-size: 32px;
+  letter-spacing: 0.04em;
+}
+
+.credits__list {
+  margin: 0;
+}
+
+.credits__entry {
+  margin: 0 0 32px;
+}
+
+.credits__entry dt {
+  margin: 0 0 6px;
+  color: #8fc9ff;
+  font-family: var(--font-mono, monospace);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.credits__entry dd {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.credits__note {
+  margin: 0 0 72px;
+  color: #b8c4d6;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.credits__thanks {
+  margin: 0;
+  font-size: 24px;
+}
+
+@keyframes credits-roll {
+  to {
+    top: 0;
+    transform: translate(-50%, -100%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .transmission__dot,
   .cinematic {
     animation: none;
+  }
+
+  /* Still and whole, in the middle of the screen. */
+  .credits__roll {
+    top: 50%;
+    max-height: 100%;
+    transform: translate(-50%, -50%);
+    animation: none;
+  }
+
+  .credits__title {
+    margin-bottom: 24px;
+  }
+
+  .credits__entry {
+    margin-bottom: 14px;
+  }
+
+  .credits__note {
+    margin-bottom: 20px;
   }
 }

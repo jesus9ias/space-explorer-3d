@@ -13,6 +13,7 @@ import {
 import { levelById } from '../../content/levels';
 import { shotBlackness, shotProgress } from '../calc/cinematic';
 import { createCitySet } from './city-set';
+import { createEarthSet } from './earth-set';
 import { createDepartureSet, createMineralSet, createSleepSet } from './intro-sets';
 import { createOrbitSet } from './orbit-set';
 import { createBeyondSet, createWormholeSet } from './outro-sets';
@@ -56,11 +57,13 @@ const BUILDERS: Record<CinematicKind, readonly Builder[]> = {
   ],
   outro: [
     [
-      ['outro-approach', 'outro-wait', 'outro-dock'],
+      ['outro-approach', 'outro-near', 'outro-dock', 'outro-wait'],
       (detail) => createOrbitSet(levelById(TERMINUS_LEVEL_ID), detail),
     ],
+    [['outro-earth'], (detail) => createEarthSet(worldFrom(EARTH_LOOK), detail)],
+    [['outro-relight'], () => createCitySet()],
     [
-      ['outro-wormhole', 'outro-turn', 'outro-entry'],
+      ['outro-wormhole', 'outro-ready', 'outro-turn', 'outro-entry'],
       (detail) => createWormholeSet(levelById(TERMINUS_LEVEL_ID), detail),
     ],
     [['outro-beyond'], (detail) => createBeyondSet(worldFrom(BEYOND_LOOK), detail)],

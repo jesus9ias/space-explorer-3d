@@ -17,6 +17,7 @@ import {
   OUTRO_CONGRATULATIONS_MS,
   type CinematicKind,
 } from '../../content/cinematics';
+import type { CreditEntry } from '../../content/credits';
 import { QUALITY_PRESETS, type QualityLevel } from '../../content/quality';
 import { LAST_LEVEL_ID, levelById, nextLevel } from '../../content/levels';
 import type { LevelConfig, ModuleId, ToolId } from '../../content/types';
@@ -55,6 +56,7 @@ import { achievementsView, completeSummaryView, leaderboardView } from '../viewm
 import { loadoutView, ownedLoadout, resourcesWithLoadout } from '../viewmodels/storage';
 import { CinematicBackdrop, prefersReducedMotion, useCinematicPlayer } from './cinematic';
 import { IntroContainer } from './IntroContainer';
+import type { OutroStart } from '../outro-state';
 import { OutroContainer } from './OutroContainer';
 import { StorageContainer } from './StorageContainer';
 import { useAchievementToasts } from './use-achievement-toasts';
@@ -95,7 +97,11 @@ interface RootScreenProps {
   cinematics?: boolean;
   /** Development only: open a cinematic directly. */
   startCinematic?: CinematicKind | undefined;
+  /** The lines of the credits of the ending, from the build's settings (spec 8.1). */
+  credits?: readonly CreditEntry[];
 }
+
+const NO_CREDITS: readonly CreditEntry[] = [];
 
 export function RootScreen({
   webgl2,
@@ -106,6 +112,7 @@ export function RootScreen({
   audio,
   cinematics = false,
   startCinematic,
+  credits = NO_CREDITS,
 }: RootScreenProps) {
   const { i18n, t } = useTranslation();
   const language = defaultLanguage(i18n.language);
@@ -133,8 +140,8 @@ export function RootScreen({
       (autoIntro && !startLevelId && !startCinematic && !store.getSnapshot().introSeen),
   );
   const closeIntro = useCallback(() => setIntroOpen(false), []);
-  // The ending, over the selector. A replay starts with the approach (spec 8.1).
-  const [outro, setOutro] = useState<{ replay: boolean } | null>(null);
+  // The ending, over the selector, from where it starts (spec 8.1).
+  const [outro, setOutro] = useState<OutroStart | null>(null);
   const closeOutro = useCallback(() => setOutro(null), []);
   const inEnding = current.screen === 'congratulations' || outro !== null;
 
@@ -147,17 +154,17 @@ export function RootScreen({
   // It lives here, because its canvas goes from the congratulations to the overlay of the ending.
   const outroCinematic = useCinematicPlayer('outro', inEnding ? cinematicOptions : null);
 
-  // The button and the clock lead to the same place, so that no player misses the surprise.
-  const interruptEnding = useCallback(() => {
-    setOutro({ replay: false });
+  // The clock goes on with the montage, and the button goes to the credits. Neither skips the surprise.
+  const leaveCongratulations = useCallback((start: OutroStart) => {
+    setOutro(start);
     dispatch({ type: 'back' });
   }, []);
   const congratulating = current.screen === 'congratulations' && !outroCinematic.pending;
   useEffect(() => {
     if (!congratulating) return undefined;
-    const timer = setTimeout(interruptEnding, OUTRO_CONGRATULATIONS_MS);
+    const timer = setTimeout(() => leaveCongratulations('montage'), OUTRO_CONGRATULATIONS_MS);
     return () => clearTimeout(timer);
-  }, [congratulating, interruptEnding]);
+  }, [congratulating, leaveCongratulations]);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -171,12 +178,14 @@ export function RootScreen({
     audio?.setVolumes(save.settings.musicVolume, save.settings.sfxVolume);
   }, [audio, save.settings.musicVolume, save.settings.sfxVolume]);
 
-  // A mission plays its own track, and the intro and the transmission keep their own (spec 9.4).
+  // A mission plays its own track, the intro keeps its own, and the ending leads its own (spec 9.4).
   const inMission = current.screen === 'mission';
   const outroOpen = outro !== null;
+  const congratulationsOpen = current.screen === 'congratulations';
   useEffect(() => {
-    if (!inMission) audio?.playTrack(introOpen ? null : outroOpen ? 'outro' : 'menu');
-  }, [audio, inMission, introOpen, outroOpen]);
+    if (inMission || outroOpen) return;
+    audio?.playTrack(introOpen ? null : congratulationsOpen ? 'farewell' : 'menu');
+  }, [audio, inMission, introOpen, outroOpen, congratulationsOpen]);
 
   if (!webgl2) return <NoWebGLMessage />;
 
@@ -293,7 +302,7 @@ export function RootScreen({
         <CongratulationsScreen
           onContinue={() => {
             audio?.uiBack();
-            interruptEnding();
+            leaveCongratulations('credits');
           }}
           backdrop={
             <>
@@ -323,13 +332,14 @@ export function RootScreen({
         onLeaderboard={() => dispatch({ type: 'openLeaderboard' })}
         onAchievements={() => dispatch({ type: 'openAchievements' })}
         onReplayIntro={() => setIntroOpen(true)}
-        {...(lastLevelDone && { onReplayOutro: () => setOutro({ replay: true }) })}
+        {...(lastLevelDone && { onReplayOutro: () => setOutro('replay') })}
         onLanguageChange={changeLanguage}
       />
       {outro && (
         <OutroContainer
-          replay={outro.replay}
+          start={outro}
           cinematic={outroCinematic}
+          credits={credits}
           reducedMotion={cinematics && prefersReducedMotion()}
           audio={audio}
           onClose={closeOutro}

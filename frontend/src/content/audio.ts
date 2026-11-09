@@ -10,6 +10,7 @@ export const TRACK_IDS: readonly TrackId[] = [
   'wonder',
   'storm',
   'outro',
+  'farewell',
 ];
 
 export const STING_IDS = ['complete', 'failure'] as const;

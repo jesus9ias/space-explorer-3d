@@ -14,7 +14,7 @@ const HOLE_RADIUS = 620;
 const SIDEWAYS = 1.35;
 const WAY_UP = 40;
 
-/** The wormhole by the ship, for its opening, the turn and the entry. */
+/** The wormhole by the ship, for its opening, the pass along the ship, the turn and the entry. */
 export function createWormholeSet(world: LevelConfig, planetDetail: number): CinematicSet {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x000000);
@@ -52,6 +52,19 @@ export function createWormholeSet(world: LevelConfig, planetDetail: number): Cin
             WAY_UP,
             900,
           ]);
+          return 0;
+        }
+        case 'outro-ready': {
+          // Along the ship, from its tail to its nose, with the open wormhole waiting ahead.
+          hole.setOpen(1);
+          ship.group.position.set(0, 0, 0);
+          ship.group.scale.setScalar(1);
+          ship.group.rotation.y = SIDEWAYS;
+          aim(
+            camera,
+            between([-230, 130, -170], [190, 110, -150], smoothstep(progress, 0, 1)),
+            between([0, 0, 0], [0, WAY_UP, 900], smoothstep(progress, 0.3, 1)),
+          );
           return 0;
         }
         case 'outro-turn': {

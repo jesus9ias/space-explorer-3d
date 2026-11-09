@@ -34,24 +34,52 @@ interface Composition {
   snare?: { beats: readonly number[]; gain: number };
   hat?: { every: number; gain: number };
   air?: { gain: number; cutoff: number };
+  /** The bar where each layer comes in, so that a track can grow. Every layer plays from bar 0 otherwise. */
+  enter?: Partial<Record<Layer, number>>;
 }
+
+type Layer = 'arp' | 'bass' | 'kick' | 'snare' | 'hat';
 
 // C4 is 60. Chords are written out, so that each mood is plain to read.
 const COMPOSITIONS: Record<TrackId, Composition> = {
-  // Vast and unresolved: an ending that is not one.
+  // The new mission: a low, tense pulse that grows, one layer at a time, until the wormhole.
+  // D minor, i-VI-III-VII, and long enough to last the whole transmission before it loops.
   outro: {
-    bpm: 60,
+    bpm: 96,
+    bars: 24,
+    chords: [
+      [50, 57, 62, 65],
+      [46, 53, 62, 65],
+      [41, 53, 57, 65],
+      [48, 55, 60, 64],
+    ],
+    pad: { gain: 0.6, cutoff: 900 },
+    arp: { every: 0.5, pattern: [0, 2, 1, 3, 2, 1, 3, 2], octave: 12, gain: 0.24, voice: 'pluck' },
+    bass: { beats: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5], gain: 0.42, octave: -12 },
+    kick: { beats: [0, 1, 2, 3], gain: 0.55 },
+    snare: { beats: [1, 3], gain: 0.2 },
+    hat: { every: 0.5, gain: 0.05 },
+    air: { gain: 0.05, cutoff: 1200 },
+    enter: { hat: 4, arp: 8, kick: 8, snare: 16 },
+  },
+  // Warm and resolved: the story seems to end well. C major, closing on the dominant each time.
+  farewell: {
+    bpm: 66,
     bars: 8,
     chords: [
-      [45, 52, 59, 64],
-      [41, 48, 57, 64],
-      [48, 55, 62, 67],
-      [43, 50, 59, 66],
+      [48, 55, 64, 67],
+      [47, 55, 62, 67],
+      [45, 52, 60, 64],
+      [43, 52, 59, 64],
+      [41, 53, 60, 65],
+      [40, 55, 60, 67],
+      [38, 53, 57, 62],
+      [43, 50, 59, 65],
     ],
-    pad: { gain: 0.7, cutoff: 800 },
-    arp: { every: 2, pattern: [3, 1, 2, 3], octave: 12, gain: 0.26, voice: 'glass' },
-    bass: { beats: [0], gain: 0.4, octave: -12 },
-    air: { gain: 0.06, cutoff: 1400 },
+    pad: { gain: 0.65, cutoff: 1000 },
+    arp: { every: 1, pattern: [0, 2, 3, 2], octave: 12, gain: 0.3, voice: 'bell' },
+    bass: { beats: [0, 2], gain: 0.34, octave: -12 },
+    air: { gain: 0.03, cutoff: 1600 },
   },
   // Calm, wide, hopeful.
   menu: {
@@ -231,6 +259,8 @@ function renderTrack(music: Composition, seed: number): Sound {
   const snareSound = snare(seed + 1);
   const hatSound = hat(seed + 2);
 
+  const plays = (layer: Layer, b: number) => b >= (music.enter?.[layer] ?? 0);
+
   for (let b = 0; b < music.bars; b++) {
     const start = b * bar;
     const chord = music.chords[b % music.chords.length]!;
@@ -239,7 +269,7 @@ function renderTrack(music: Composition, seed: number): Sound {
       addAt(padNote(note, bar * 1.25, music.pad.cutoff), start, music.pad.gain * 0.3);
     }
 
-    if (music.arp) {
+    if (music.arp && plays('arp', b)) {
       const { every, pattern, octave, gain, voice } = music.arp;
       const steps = Math.round(BEATS_PER_BAR / every);
       for (let s = 0; s < steps; s++) {
@@ -249,7 +279,7 @@ function renderTrack(music: Composition, seed: number): Sound {
       }
     }
 
-    if (music.bass) {
+    if (music.bass && plays('bass', b)) {
       const root = chord[0]! + music.bass.octave;
       for (const at of music.bass.beats) {
         const body = lowPass(decay(tone(beat, midiToHz(root), [1, 0.4]), 0.005, 0.25), 500);
@@ -257,13 +287,13 @@ function renderTrack(music: Composition, seed: number): Sound {
       }
     }
 
-    for (const at of music.kick?.beats ?? []) {
+    for (const at of plays('kick', b) ? (music.kick?.beats ?? []) : []) {
       addAt(kickSound, start + at * beat, music.kick!.gain);
     }
-    for (const at of music.snare?.beats ?? []) {
+    for (const at of plays('snare', b) ? (music.snare?.beats ?? []) : []) {
       addAt(snareSound, start + at * beat, music.snare!.gain);
     }
-    if (music.hat) {
+    if (music.hat && plays('hat', b)) {
       for (let at = 0; at < BEATS_PER_BAR; at += music.hat.every) {
         addAt(hatSound, start + at * beat, music.hat.gain);
       }

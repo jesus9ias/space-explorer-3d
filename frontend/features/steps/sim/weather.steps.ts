@@ -4,7 +4,6 @@ import { levelById } from '../../../src/content/levels';
 import { windAt } from '../../../src/core/flight/flight';
 import { createMission, step } from '../../../src/core/mission/mission';
 import type { MissionState } from '../../../src/core/mission/types';
-import { effectiveRadarRadius } from '../../../src/core/weather/weather';
 import { applyLoadout } from '../../../src/meta/loadout';
 import { createNewSave } from '../../../src/meta/save';
 import { TEST_COMBAT } from '../../support/combat-builder';
@@ -102,15 +101,18 @@ Then(
 
 // WEA-03
 
-Given('a parked lander within {int} metres of a strike point', function (this: SimWorld) {
-  const base = parkedAt(newWeatherMission({ lightning: { interval: [10, 16] } }));
-  strikePoint = { x: base.lander.x + 4, z: base.lander.z };
-  this.begin(
-    withWeather(base, {
-      lightning: { nextIn: 999, warning: warningAt(strikePoint.x, strikePoint.z, DT) },
-    }),
-  );
-});
+Given(
+  'a parked lander within {int} metres of a strike point',
+  function (this: SimWorld, metres: number) {
+    const base = parkedAt(newWeatherMission({ lightning: { interval: [10, 16] } }));
+    strikePoint = { x: base.lander.x + metres / 2, z: base.lander.z };
+    this.begin(
+      withWeather(base, {
+        lightning: { nextIn: 999, warning: warningAt(strikePoint.x, strikePoint.z, DT) },
+      }),
+    );
+  },
+);
 
 When('the bolt falls', function (this: SimWorld) {
   this.stepOnce();
@@ -147,18 +149,14 @@ Given('a lander with an engine fault', function (this: SimWorld) {
   this.begin(withWeather(base, { faultTime: 3, lightning: { nextIn: 999, warning: null } }));
 });
 
-When('another bolt falls within {int} metres', function (this: SimWorld) {
+When('another bolt falls within {int} metres', function (this: SimWorld, metres: number) {
   const { lander } = this.state;
   this.begin(
     withWeather(this.state, {
-      lightning: { nextIn: 999, warning: warningAt(lander.x + 4, lander.z, DT) },
+      lightning: { nextIn: 999, warning: warningAt(lander.x + metres / 2, lander.z, DT) },
     }),
   );
   this.stepOnce();
-});
-
-Then('the lander loses 1 HP', function (this: SimWorld) {
-  assert.equal(this.state.hp, C.START_HP - 1);
 });
 
 Then('the fault starts again', function (this: SimWorld) {
@@ -167,15 +165,18 @@ Then('the fault starts again', function (this: SimWorld) {
 
 // WEA-05
 
-Given('a lander under water within {int} metres of a strike point', function (this: SimWorld) {
-  const lake = inLake(newWeatherMission({ lightning: { interval: [10, 16] } }), 1);
-  const { lander } = lake;
-  this.begin(
-    withWeather(lake, {
-      lightning: { nextIn: 999, warning: warningAt(lander.x + 4, lander.z, DT) },
-    }),
-  );
-});
+Given(
+  'a lander under water within {int} metres of a strike point',
+  function (this: SimWorld, metres: number) {
+    const lake = inLake(newWeatherMission({ lightning: { interval: [10, 16] } }), 1);
+    const { lander } = lake;
+    this.begin(
+      withWeather(lake, {
+        lightning: { nextIn: 999, warning: warningAt(lander.x + metres / 2, lander.z, DT) },
+      }),
+    );
+  },
+);
 
 Then('there is no engine fault', function (this: SimWorld) {
   assert.equal(this.state.weather.faultTime, 0);
@@ -219,10 +220,6 @@ When(
     this.stepOnce(input({ radarPressed: true }));
   },
 );
-
-Then('the radar radius is {int} metres', function (this: SimWorld, metres: number) {
-  assert.equal(effectiveRadarRadius(this.state), metres);
-});
 
 Then('the distance reads {int} metres', function (this: SimWorld, metres: number) {
   const pulses = eventsOfType(this.events, 'RadarPulse');

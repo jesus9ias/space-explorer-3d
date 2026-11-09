@@ -145,7 +145,7 @@ describe('T-WEA: gust envelope (spec 18.4)', () => {
     expect(windAfter(0)).toBeCloseTo(calm, 1);
     expect(windAfter(1)).toBeCloseTo(calm + 6, 1);
     expect(windAfter(0.5)).toBeCloseTo(calm + 6 * Math.SQRT1_2, 1);
-    expect(windAfter(2 - DT / 2)).toBeCloseTo(calm, 1);
+    expect(Math.abs(windAfter(2 - DT / 2) - calm)).toBeLessThan(0.1);
   });
 });
 

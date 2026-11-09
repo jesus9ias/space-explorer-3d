@@ -191,6 +191,17 @@ export function MissionHud({ view }: { view: HudView }) {
               {t('hud.lockedOn')}
             </div>
           )}
+          {planet.weather?.strike && (
+            <div className="hud-box hud-box--warning" role="alert">
+              <Arrow degrees={planet.weather.strike.angleDegrees} />
+              <div>{t('hud.strikeWarning', { distance: planet.weather.strike.distance })}</div>
+            </div>
+          )}
+          {planet.weather?.faultSeconds !== null && planet.weather?.faultSeconds !== undefined && (
+            <div className="hud-box hud-box--warning" role="alert">
+              {t('hud.engineFault', { seconds: planet.weather.faultSeconds })}
+            </div>
+          )}
         </div>
       )}
       {prompt && <div className="hud-prompt">{t(`prompt.${prompt.key}`, prompt.params)}</div>}

@@ -28,6 +28,25 @@ export function windAt(level: LevelConfig, time: number, factor: number): { x: n
   return { x: Math.cos(angle) * strength, z: Math.sin(angle) * strength };
 }
 
+/**
+ * A gust adds its envelope to the wind, along the wind's current direction. The gyro
+ * halves gusts as it halves wind, through the same factor (spec 18.4).
+ */
+function addGust(state: MissionState): void {
+  const config = state.params.level.weather?.gusts;
+  const gust = state.weather.gust;
+  if (!config || !gust?.active) return;
+  const extra =
+    config.strength *
+    Math.sin((Math.PI * gust.elapsed) / config.duration) *
+    state.params.windFactor;
+  const { wind } = state;
+  const strength = Math.hypot(wind.x, wind.z);
+  if (extra <= 0 || strength <= 0) return;
+  wind.x += (wind.x / strength) * extra;
+  wind.z += (wind.z / strength) * extra;
+}
+
 function stepInWater(state: MissionState, input: InputFrame, dt: number): void {
   const c = state.constants;
   const { lander } = state;
@@ -53,7 +72,10 @@ function stepInAir(state: MissionState, input: InputFrame, dt: number): void {
   const { lander, wind } = state;
   const gravity = c.BASE_GRAVITY * state.params.level.gravity;
   const thrust = input.thrust && state.fuel > 0;
-  const side = (input.moveX !== 0 || input.moveY !== 0) && state.fuel > 0;
+  // During an engine fault, main thrust weakens and sideways thrust does nothing (spec 18.4).
+  const faulty = state.weather.faultTime > 0;
+  const thrustForce = c.THRUST * (faulty ? state.combat.ENGINE_FAULT_THRUST : 1);
+  const side = !faulty && (input.moveX !== 0 || input.moveY !== 0) && state.fuel > 0;
 
   state.fuel = Math.max(
     0,
@@ -62,7 +84,7 @@ function stepInAir(state: MissionState, input: InputFrame, dt: number): void {
   if (thrust || side) state.propulsion = 'thrusters';
 
   const force = side ? c.H_ACCEL : 0;
-  lander.vy += (-gravity + (thrust ? c.THRUST : 0) - c.V_DRAG * lander.vy) * dt;
+  lander.vy += (-gravity + (thrust ? thrustForce : 0) - c.V_DRAG * lander.vy) * dt;
   lander.vx += (wind.x + input.moveX * force - c.H_DRAG * lander.vx) * dt;
   lander.vz += (wind.z - input.moveY * force - c.H_DRAG * lander.vz) * dt;
 }
@@ -154,13 +176,17 @@ export function stepFlight(
   const { level } = state.params;
   const { lander } = state;
   state.wind = windAt(level, state.time, state.params.windFactor);
+  addGust(state);
   state.propulsion = null;
 
   const wasInWater = isInWater(level, lander.y, c);
   if (wasInWater) {
     stepInWater(state, input, dt);
   } else {
-    state.battery = Math.min(state.params.battery, state.battery + c.SOLAR_CHARGE * dt);
+    // The night side has no solar charge (spec 18.4).
+    if (!level.weather?.night) {
+      state.battery = Math.min(state.params.battery, state.battery + c.SOLAR_CHARGE * dt);
+    }
     const hopped = lander.parked && stepParked(state, input, events);
     if (!lander.parked && !hopped) stepInAir(state, input, dt);
   }

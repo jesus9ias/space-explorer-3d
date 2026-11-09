@@ -467,6 +467,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     laser: 8,
     tools: ['turbines', 'laser'],
     orbit: { duration: 56, asteroids: 55, pirates: 6 },
+    weather: { night: true },
     siteRange: [100, 240],
     counts: { surface: 2, underwater: 0, buried: 1, carried: 1 },
     xaugork: {
@@ -504,6 +505,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     laser: 8,
     tools: ['turbines', 'laser'],
     orbit: { duration: 57, asteroids: 58, pirates: 6 },
+    weather: { meteors: { interval: [12, 18] } },
     siteRange: [105, 250],
     counts: { surface: 3, underwater: 0, buried: 0, carried: 1 },
     xaugork: {
@@ -541,6 +543,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     laser: 11,
     tools: ['turbines', 'laser'],
     orbit: { duration: 58, asteroids: 60, pirates: 6 },
+    weather: { lightning: { interval: [10, 16] } },
     siteRange: [110, 255],
     counts: { surface: 2, underwater: 0, buried: 1, carried: 1 },
     xaugork: {
@@ -578,6 +581,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     laser: 8,
     tools: ['turbines', 'laser'],
     orbit: { duration: 59, asteroids: 60, pirates: 7 },
+    weather: { gusts: { strength: 4, interval: [8, 14], duration: 3 } },
     siteRange: [110, 260],
     counts: { surface: 1, underwater: 2, buried: 0, carried: 1 },
     xaugork: {
@@ -615,6 +619,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     laser: 13,
     tools: ['turbines', 'laser'],
     orbit: { duration: 60, asteroids: 62, pirates: 7 },
+    weather: { ionStorm: true },
     siteRange: [115, 265],
     counts: { surface: 2, underwater: 1, buried: 1, carried: 1 },
     xaugork: {
@@ -652,6 +657,10 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     laser: 13,
     tools: ['turbines', 'laser'],
     orbit: { duration: 61, asteroids: 64, pirates: 7 },
+    weather: {
+      lightning: { interval: [9, 14] },
+      gusts: { strength: 6, interval: [7, 12], duration: 3 },
+    },
     siteRange: [120, 275],
     counts: { surface: 3, underwater: 0, buried: 0, carried: 2 },
     xaugork: {
@@ -689,6 +698,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     laser: 12,
     tools: ['turbines', 'laser'],
     orbit: { duration: 62, asteroids: 65, pirates: 7 },
+    weather: { night: true, gusts: { strength: 5, interval: [8, 13], duration: 3 } },
     siteRange: [120, 280],
     counts: { surface: 2, underwater: 1, buried: 1, carried: 1 },
     xaugork: {
@@ -726,6 +736,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     laser: 16,
     tools: ['turbines', 'laser'],
     orbit: { duration: 63, asteroids: 66, pirates: 8 },
+    weather: { ionStorm: true },
     siteRange: [125, 290],
     counts: { surface: 2, underwater: 1, buried: 1, carried: 2 },
     xaugork: {
@@ -763,6 +774,11 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     laser: 19,
     tools: ['turbines', 'laser'],
     orbit: { duration: 64, asteroids: 68, pirates: 8 },
+    weather: {
+      lightning: { interval: [8, 13] },
+      gusts: { strength: 7, interval: [6, 11], duration: 3 },
+      ionStorm: true,
+    },
     siteRange: [130, 300],
     counts: { surface: 2, underwater: 0, buried: 1, carried: 2 },
     xaugork: {
@@ -800,6 +816,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     laser: 19,
     tools: ['turbines', 'laser'],
     orbit: { duration: 66, asteroids: 70, pirates: 8 },
+    weather: { meteors: { interval: [10, 16] }, lightning: { interval: [9, 15] } },
     siteRange: [130, 305],
     counts: { surface: 2, underwater: 0, buried: 1, carried: 2 },
     xaugork: {
@@ -837,6 +854,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     laser: 20,
     tools: ['turbines', 'laser'],
     orbit: { duration: 68, asteroids: 72, pirates: 8 },
+    weather: { lightning: { interval: [8, 14] }, ionStorm: true },
     siteRange: [135, 310],
     counts: { surface: 2, underwater: 1, buried: 1, carried: 2 },
     xaugork: {
@@ -874,6 +892,11 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     laser: 19,
     tools: ['turbines', 'laser'],
     orbit: { duration: 70, asteroids: 75, pirates: 8 },
+    weather: {
+      lightning: { interval: [8, 13] },
+      gusts: { strength: 6, interval: [7, 12], duration: 3 },
+      meteors: { interval: [11, 17] },
+    },
     siteRange: [140, 320],
     counts: { surface: 2, underwater: 1, buried: 1, carried: 2 },
     xaugork: { sentinels: 5, drones: 3, interceptors: 3 },

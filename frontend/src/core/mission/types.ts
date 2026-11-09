@@ -37,9 +37,19 @@ export type MissionPhase =
   | 'ABORTED';
 
 export type FailureCause =
-  'collision' | 'crash' | 'hard-landing' | 'lake-bed' | 'lava' | 'stranded' | 'battery' | 'shot';
+  | 'collision'
+  | 'crash'
+  | 'hard-landing'
+  | 'lake-bed'
+  | 'lava'
+  | 'stranded'
+  | 'battery'
+  | 'shot'
+  | 'lightning'
+  | 'meteor';
 
-export type DamageSource = 'asteroid' | 'pirate' | 'landing' | 'lake-bed' | 'alien';
+export type DamageSource =
+  'asteroid' | 'pirate' | 'landing' | 'lake-bed' | 'alien' | 'lightning' | 'meteor';
 
 /** What an alien leaves when destroyed: the id of a mineral, or of a relic drop. */
 export type AlienDrop = { kind: 'mineral'; id: string } | { kind: 'relic'; id: string };
@@ -81,6 +91,24 @@ export interface RelicState {
   z: number;
   dropped: boolean;
   collected: boolean;
+}
+
+/** One hazard that warns and then strikes a point (spec 18.4). */
+export interface StrikeTimer {
+  /** Seconds until the next strike point is chosen. */
+  nextIn: number;
+  /** The chosen point, from the warning to the bolt. */
+  warning: { x: number; z: number; timeLeft: number } | null;
+}
+
+/** The deterministic weather of a mission, drawn from its own generator (spec 18.4). */
+export interface WeatherState {
+  rng: RandomState;
+  lightning: StrikeTimer | null;
+  meteors: StrikeTimer | null;
+  gust: { nextIn: number; elapsed: number; active: boolean } | null;
+  /** Engine fault seconds left. 0 when the engines are sound. */
+  faultTime: number;
 }
 
 export type Propulsion = 'thrusters' | 'turbines';
@@ -183,6 +211,7 @@ export interface MissionState {
   escapeArmed: boolean;
   escapeWarnCooldown: number;
   failure: FailureCause | null;
+  weather: WeatherState;
   aliens: AlienState[];
   relics: RelicState[];
   /** The alien the lander's fire is locked on. */

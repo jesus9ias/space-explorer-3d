@@ -44,8 +44,11 @@ function cueForEvent(event: GameEvent): Cue | null {
   switch (event.type) {
     case 'Damaged':
       if (event.source === 'lake-bed') return plain('lake_bed');
-      // A hard landing has its own sound, from the Landed event of the same step.
-      if (event.source === 'landing') return null;
+      // A hard landing has its own sound, from the Landed event of the same step,
+      // and so do a strike during a fault and a meteor hit (spec 18.11).
+      if (event.source === 'landing' || event.source === 'lightning' || event.source === 'meteor') {
+        return null;
+      }
       return { id: 'crash', rate: CRASH_RATE[event.source] };
     case 'ShieldAbsorbed':
       return plain('deflect');
@@ -87,6 +90,14 @@ function cueForEvent(event: GameEvent): Cue | null {
       return plain('alien_destroyed');
     case 'RelicCollected':
       return plain('relic');
+    case 'StrikeWarning':
+      return plain('lightning_warning');
+    case 'LightningStrike':
+      return plain('thunder');
+    case 'EngineFault':
+      return plain('engine_fault');
+    case 'MeteorImpact':
+      return plain('meteor_impact');
     default:
       return null;
   }

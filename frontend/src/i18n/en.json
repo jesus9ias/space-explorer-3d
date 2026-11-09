@@ -57,7 +57,9 @@
     "heldByCarrier": "held by a carrier: destroy it",
     "relics": "Relics in cargo: {{count}} (unconfirmed)",
     "target": "Target: {{kind}} · {{percent}}% · {{distance}} m",
-    "lockedOn": "Locked on: move!"
+    "lockedOn": "Locked on: move!",
+    "strikeWarning": "Strike incoming: {{distance}} m",
+    "engineFault": "Engine fault: {{seconds}} s"
   },
   "site": {
     "surface": "surface",
@@ -106,7 +108,9 @@
     "touch_radarFound": "Buried mineral located! Land on the beacon and dig with Laser",
     "fire": "F: fire at the target",
     "noTarget": "No target in range",
-    "touch_fire": "Fire: shoot the target"
+    "touch_fire": "Fire: shoot the target",
+    "engineFault": "Engine damaged: thrust reduced",
+    "lightningIncoming": "Lightning incoming"
   },
   "pause": {
     "title": "Paused",
@@ -156,7 +160,9 @@
     "lava": "The lander touched the lava and was destroyed.",
     "stranded": "The lander ran out of fuel and is stranded on the planet.",
     "battery": "The battery died underwater, and the turbines can't lift the lander out.",
-    "shot": "Shot down by the Xaugork."
+    "shot": "Shot down by the Xaugork.",
+    "lightning": "Struck by lightning once too often.",
+    "meteor": "A meteor landed on the lander."
   },
   "tip": {
     "collision": "Tip: keep moving, and watch for asteroids coming straight at you.",
@@ -166,7 +172,9 @@
     "lava": "Tip: stay above the lava. It destroys the lander on contact, whatever its HP.",
     "stranded": "Tip: the mark on the fuel gauge is what the escape needs. Stay above it.",
     "battery": "Tip: watch the battery, and leave the water before it runs out.",
-    "shot": "Tip: move or hop while an alien charges. Its shot lands where it aimed."
+    "shot": "Tip: move or hop while an alien charges. Its shot lands where it aimed.",
+    "lightning": "Tip: a strike during an engine fault removes HP. Move away from the marker.",
+    "meteor": "Tip: the marker shows where the meteor will land. Give it a wide berth."
   },
   "planet": {
     "info": {

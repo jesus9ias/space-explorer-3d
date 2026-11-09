@@ -4,6 +4,7 @@ import { isInWater } from '../src/core/flight/flight';
 import { createMission, step } from '../src/core/mission/mission';
 import type { InputFrame, ItemState, MineralState, MissionState } from '../src/core/mission/types';
 import { groundY } from '../src/core/terrain/terrain';
+import { effectiveRadarRadius } from '../src/core/weather/weather';
 import { applyLoadout } from '../src/meta/loadout';
 
 const DT = 1 / 60;
@@ -13,6 +14,10 @@ const FINE_STEER_DISTANCE = 5;
 const FINE_STEER_DEADBAND = 0.25;
 /** Seconds of an alien's charge left when a parked pilot hops out of its aim. */
 const HOP_BEFORE_SHOT = 0.6;
+/** Metres beyond a strike's radius that the pilot keeps from a warning point. */
+const STRIKE_MARGIN = 4;
+/** Margin inside the radar radius, so a pulse is never wasted at the edge. */
+const RADAR_MARGIN = 5;
 
 const IDLE: InputFrame = {
   moveX: 0,
@@ -46,7 +51,27 @@ function altitude(state: MissionState): number {
 }
 
 function brake(state: MissionState): InputFrame {
-  return { ...IDLE, thrust: state.lander.vy < -Math.max(5, altitude(state) * 0.25), fire: true };
+  // With a faulty engine the thrust is halved, so the braking starts earlier (spec 18.4).
+  const faulty = state.weather.faultTime > 0;
+  const floor = faulty ? 3 : 5;
+  const slope = faulty ? 0.12 : 0.25;
+  return {
+    ...IDLE,
+    thrust: state.lander.vy < -Math.max(floor, altitude(state) * slope),
+    fire: true,
+  };
+}
+
+/** A warning point whose strike would reach the lander where it is now. */
+function strikeThreat(state: MissionState): { x: number; z: number } | null {
+  const { lander, weather, combat } = state;
+  const danger = combat.LIGHTNING_RADIUS + STRIKE_MARGIN;
+  for (const warning of [weather.lightning?.warning, weather.meteors?.warning]) {
+    if (warning && Math.hypot(warning.x - lander.x, warning.z - lander.z) < danger) {
+      return warning;
+    }
+  }
+  return null;
 }
 
 /** An alien about to fire at where the lander is now. */
@@ -85,15 +110,29 @@ function fly(state: MissionState, target: MineralState | ItemState): InputFrame 
   const dz = target.z - lander.z;
   const distance = Math.hypot(dx, dz);
   const radarPressed =
-    'detected' in target && target.type === 'buried' && !target.detected && distance < 45;
+    'detected' in target &&
+    target.type === 'buried' &&
+    !target.detected &&
+    distance < effectiveRadarRadius(state) - RADAR_MARGIN;
+  const threat = strikeThreat(state);
 
   if (lander.parked) {
-    // Fight first: a hop dodges a shot, and a target in sight is fired at before digging.
-    if (aboutToBeHit(state)) return { ...IDLE, thrust: true, thrustPressed: true };
+    // Fight first: a hop dodges a shot or a marked strike, then fire, then dig.
+    if (aboutToBeHit(state) || threat) return { ...IDLE, thrust: true, thrustPressed: true };
+    // It waits out an engine fault on the ground (spec 18.10).
+    if (state.weather.faultTime > 0) return { ...IDLE, fire: true };
     if (state.target !== null) return { ...IDLE, fire: true };
     const onSite = target.type === 'buried' && distance < 1.5 && !target.exposed;
     if (onSite) return { ...IDLE, laser: true };
     return { ...IDLE, thrust: true, thrustPressed: true, radarPressed };
+  }
+
+  if (threat) {
+    // Flies straight away from the marked point until it is out of the strike's reach.
+    const awayX = lander.x - threat.x || 1;
+    const awayZ = lander.z - threat.z;
+    const climb = state.lander.vy < 2;
+    return { ...IDLE, ...steer(state, awayX * 20, awayZ * 20), thrust: climb, fire: true };
   }
 
   const height = altitude(state);

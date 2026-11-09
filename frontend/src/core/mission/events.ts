@@ -37,6 +37,12 @@ export type GameEvent =
   | { type: 'AlienFired'; id: string; hit: boolean; at?: Point }
   | { type: 'AlienDestroyed'; id: string; kind: AlienKind; drop: AlienDrop | null }
   | { type: 'RelicCollected'; id: string; relicId: RelicId }
+  /** A strike point was chosen: marker, flash and sound (spec 18.4). */
+  | { type: 'StrikeWarning'; kind: 'lightning' | 'meteor'; x: number; z: number }
+  | { type: 'LightningStrike'; x: number; z: number; hit: boolean }
+  | { type: 'MeteorImpact'; x: number; z: number; hit: boolean }
+  /** An engine fault started or restarted. */
+  | { type: 'EngineFault' }
   | { type: 'MissionCompleted' }
   | { type: 'MissionFailed'; cause: FailureCause }
   | { type: 'MissionAborted'; collected: number; required: number };

@@ -77,6 +77,14 @@ export interface PlanetHudView {
   mineralEcho?: MineralEchoView | null;
   /** Region II only (spec 18.11). */
   combat?: CombatHudView | null;
+  weather?: WeatherHudView | null;
+}
+
+export interface WeatherHudView {
+  /** Whole seconds of engine fault left, or null with sound engines. */
+  faultSeconds: number | null;
+  /** The next strike's warning: where it will fall, from the lander. */
+  strike: { kind: 'lightning' | 'meteor'; distance: number; angleDegrees: number } | null;
 }
 
 export interface CombatHudView {

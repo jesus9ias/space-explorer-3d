@@ -47,6 +47,10 @@ export const CUE_IDS = [
   'alien_shot',
   'alien_destroyed',
   'relic',
+  'lightning_warning',
+  'thunder',
+  'engine_fault',
+  'meteor_impact',
 ] as const;
 export type CueId = (typeof CUE_IDS)[number];
 

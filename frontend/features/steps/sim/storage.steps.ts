@@ -8,6 +8,7 @@ import type { LevelConfig, ModuleId } from '../../../src/content/types';
 import { itemsInCargo } from '../../../src/core/mission/escape';
 import type { MissionState } from '../../../src/core/mission/types';
 import { compass } from '../../../src/core/tools/tools';
+import { effectiveRadarRadius } from '../../../src/core/weather/weather';
 import { commitMission } from '../../../src/meta/progress';
 import { createNewSave, type Save } from '../../../src/meta/save';
 import en from '../../../src/i18n/en.json' with { type: 'json' };
@@ -227,8 +228,9 @@ Then('the safe impact is {int} m\\/s', function (this: SimWorld, impact: number)
   assert.equal(this.state.params.safeImpact, impact);
 });
 
+// The radius the player experiences: the module's, shrunk under an ion storm (spec 18.4).
 Then('the radar radius is {int} metres', function (this: SimWorld, radius: number) {
-  assert.equal(this.state.params.radarRadius, radius);
+  assert.equal(effectiveRadarRadius(this.state), radius);
 });
 
 Then('all minerals are detected from the start', function (this: SimWorld) {

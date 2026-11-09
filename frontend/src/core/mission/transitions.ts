@@ -22,6 +22,8 @@ const CAUSE_OF_DAMAGE: Record<DamageSource, FailureCause> = {
   landing: 'hard-landing',
   'lake-bed': 'lake-bed',
   alien: 'shot',
+  lightning: 'lightning',
+  meteor: 'meteor',
 };
 
 /** Removes 1 HP, and destroys the lander when none remain. */

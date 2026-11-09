@@ -24,6 +24,7 @@ const SIGNAL_GREEN = 0x35ff6a;
 const SIGNAL_RED_LEVEL = 0.8;
 const SIGNAL_GREEN_LEVEL = 2.5;
 const SIGNAL_GREEN_SIZE = 1.15;
+const NIGHT_LIGHT = 0.45;
 
 /** The planet: far away in orbit, then under the terrain patch (spec 9.3). */
 export function createPlanetView(
@@ -80,10 +81,16 @@ export function createSkyView(level: LevelConfig, scene: THREE.Scene, camera: TH
   scene.add(stars);
 
   const look = WORLD_LOOKS[level.worldType];
+  // The night side is drawn with a darker light (spec 18.4).
+  const night = level.weather?.night ? NIGHT_LIGHT : 1;
   scene.add(
-    new THREE.HemisphereLight(look.ambient.sky, look.ambient.ground, look.ambient.intensity),
+    new THREE.HemisphereLight(
+      look.ambient.sky,
+      look.ambient.ground,
+      look.ambient.intensity * night,
+    ),
   );
-  const sun = new THREE.DirectionalLight(look.sun.color, look.sun.intensity);
+  const sun = new THREE.DirectionalLight(look.sun.color, look.sun.intensity * night);
   sun.position.set(100, 80, 60);
   scene.add(sun);
 

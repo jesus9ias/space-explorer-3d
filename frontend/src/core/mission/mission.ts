@@ -4,6 +4,7 @@ import { stepFlight } from '../flight/flight';
 import { spawnAsteroid, stepOrbit, waitingPirate } from '../orbit/orbit';
 import { groundY } from '../terrain/terrain';
 import { stepTools } from '../tools/tools';
+import { createWeather, stepWeather } from '../weather/weather';
 import { stepEscape } from './escape';
 import type { GameEvent } from './events';
 import type { MissionOptions, MissionParams } from './params';
@@ -108,6 +109,7 @@ export function createMission(params: MissionParams, options: MissionOptions): M
     escapeArmed: false,
     escapeWarnCooldown: 0,
     failure: null,
+    weather: createWeather(level),
     ...createCombat(level, combat, options.ownedRelics ?? []),
     target: null,
     firing: false,
@@ -123,6 +125,13 @@ function copyForStep(state: MissionState): MissionState {
     lander: { ...state.lander },
     orbit: { ...state.orbit },
     wind: { ...state.wind },
+    weather: {
+      ...state.weather,
+      rng: { ...state.weather.rng },
+      lightning: state.weather.lightning && { ...state.weather.lightning },
+      meteors: state.weather.meteors && { ...state.weather.meteors },
+      gust: state.weather.gust && { ...state.weather.gust },
+    },
     minerals: state.minerals.map((mineral) => ({ ...mineral })),
     items: state.items.map((item) => ({ ...item })),
     aliens: state.aliens.map((alien) => ({ ...alien })),
@@ -167,7 +176,8 @@ export function step(
       if (next.phase === 'DESCENT' || next.phase === 'SURFACE' || next.phase === 'ESCAPE') {
         stepTools(next, input, dt, events);
         stepCombat(next, input, dt, events);
-        // A shot can destroy the lander in this step.
+        // A shot or a strike can destroy the lander in this step.
+        if ((next.phase as string) !== 'EXPLODING') stepWeather(next, dt, events);
         if ((next.phase as string) !== 'EXPLODING') stepEscape(next, dt, events);
       }
       break;

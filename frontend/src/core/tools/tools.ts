@@ -4,6 +4,7 @@ import type { GameEvent, ModuleSignal, RadarResult } from '../mission/events';
 import { setPhase } from '../mission/transitions';
 import type { InputFrame, ItemState, MineralState, MissionState } from '../mission/types';
 import { digCrater, groundY } from '../terrain/terrain';
+import { effectiveRadarRadius, radarRounding } from '../weather/weather';
 
 export type CompassReading =
   | {
@@ -55,7 +56,8 @@ function directionTo(state: MissionState, site: { x: number; z: number }, distan
 
 /** Marks the items in range, and reads the nearest one still out of reach (spec 7.3). */
 function readModules(state: MissionState): ModuleSignal | undefined {
-  const { radarRadius, radarShowsDirection } = state.params;
+  const { radarShowsDirection } = state.params;
+  const radarRadius = effectiveRadarRadius(state);
   const remaining = state.items
     .filter((item) => !item.collected)
     .map((item) => ({ item, distance: horizontalDistance(state, item) }));
@@ -78,7 +80,9 @@ function readModules(state: MissionState): ModuleSignal | undefined {
 
 function readMinerals(state: MissionState): RadarResult {
   const c = state.constants;
-  const { radarRadius, radarShowsDirection } = state.params;
+  const { radarShowsDirection } = state.params;
+  // An ion storm shrinks the radius and coarsens the rounding (spec 18.4).
+  const radarRadius = effectiveRadarRadius(state);
   const hidden = state.minerals
     .filter((mineral) => mineral.type === 'buried' && !mineral.exposed && !mineral.collected)
     .map((mineral) => ({ mineral, distance: horizontalDistance(state, mineral) }))
@@ -97,7 +101,7 @@ function readMinerals(state: MissionState): RadarResult {
   if (!nearest) return { result: 'no-signal' };
   return {
     result: 'distance',
-    distance: roundDistance(nearest.distance, c.RADAR_ROUNDING),
+    distance: roundDistance(nearest.distance, radarRounding(state)),
     ...(radarShowsDirection && {
       direction: directionTo(state, nearest.mineral, nearest.distance),
     }),

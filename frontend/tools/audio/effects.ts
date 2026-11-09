@@ -73,6 +73,74 @@ const CUES: Record<CueId, () => Sound> = {
     ),
   // A relic: a strange, glassy chord, unlike the mineral's chime.
   relic: () => chime([392, 554, 740, 1047], 0.09, 0.35),
+  // A storm about to strike: a crackling fizz under two urgent beeps.
+  lightning_warning: () => {
+    const out = silence(0.9);
+    mix(out, scaled(decay(highPass(noise(0.9, 53), 3500), 0.01, 0.25), 0.4), 0);
+    mix(out, beep(1320, 0.09), 0.05);
+    mix(out, beep(1320, 0.09), 0.35);
+    return out;
+  },
+  // The bolt lands: a snap, then a long low roll.
+  thunder: () =>
+    add(
+      scaled(decay(highPass(noise(2.2, 54), 2500), 0.001, 0.03), 0.9),
+      decay(
+        lowPass(noise(2.2, 55), (t) => 900 * 0.5 ** (t / 0.4) + 70),
+        0.004,
+        0.5,
+      ),
+      scaled(
+        decay(
+          tone(2, (t) => 48 + 60 * 0.5 ** (t / 0.2)),
+          0.004,
+          0.45,
+        ),
+        0.7,
+      ),
+    ),
+  // The engines misfire: a stalling sputter that winds down.
+  engine_fault: () =>
+    clean(
+      lowPass(
+        noise(1, 56).map((value, i) => {
+          const t = i / SAMPLE_RATE;
+          return value * (0.4 + 0.6 * Math.abs(Math.sin(t * 34))) * 0.5 ** (t / 0.4);
+        }),
+        (t) => 1400 - 900 * Math.min(1, t),
+      ),
+      0.02,
+    ),
+  // A meteor lands: a whistle cut short by a deep thud.
+  meteor_impact: () => {
+    const out = silence(1.4);
+    mix(
+      out,
+      scaled(
+        decay(
+          tone(0.35, (t) => 2200 - 3200 * t, [1, 0.3]),
+          0.01,
+          0.12,
+        ),
+        0.3,
+      ),
+      0,
+    );
+    mix(out, burst(1, 57, 1600, 0.16), 0.3);
+    mix(
+      out,
+      scaled(
+        decay(
+          tone(1, (t) => 42 + 90 * 0.5 ** (t / 0.06)),
+          0.001,
+          0.3,
+        ),
+        0.9,
+      ),
+      0.3,
+    );
+    return out;
+  },
   // A radio opening a channel: static and three beeps.
   transmission: () => {
     const out = scaled(highPass(noise(1.2, 41), 1800), 0.12);

@@ -20,6 +20,7 @@ import type {
   PlanetHudView,
   PromptView,
   SignalView,
+  WeatherHudView,
 } from '../../ui/view-types';
 
 const TINT_OFFSET = 1.5;
@@ -78,6 +79,28 @@ function combatView(state: MissionState): CombatHudView | null {
     lockedOn: state.aliens.some((alien) => alien.alive && alien.charge > 0),
     relics: state.relics.filter((relic) => relic.collected).length,
   };
+}
+
+/** The engine fault and the next strike's warning (spec 18.11). */
+function weatherView(state: MissionState): WeatherHudView | null {
+  const { lander, weather } = state;
+  const warnings = [
+    { kind: 'lightning' as const, warning: weather.lightning?.warning },
+    { kind: 'meteor' as const, warning: weather.meteors?.warning },
+  ].filter((entry) => entry.warning);
+  const next = warnings.sort(
+    (a, b) => (a.warning?.timeLeft ?? Infinity) - (b.warning?.timeLeft ?? Infinity),
+  )[0];
+  const faultSeconds = weather.faultTime > 0 ? Math.ceil(weather.faultTime) : null;
+  const strike = next?.warning
+    ? {
+        kind: next.kind,
+        distance: Math.round(Math.hypot(next.warning.x - lander.x, next.warning.z - lander.z)),
+        angleDegrees: angleOf(next.warning.x - lander.x, next.warning.z - lander.z),
+      }
+    : null;
+  if (faultSeconds === null && !strike) return null;
+  return { faultSeconds, strike };
 }
 
 function signalView(state: MissionState): SignalView | null {
@@ -147,6 +170,7 @@ function planetView(state: MissionState): PlanetHudView {
     signal: signalView(state),
     mineralEcho: mineralEchoView(state),
     combat: combatView(state),
+    weather: weatherView(state),
   };
 }
 
@@ -286,6 +310,13 @@ export function messageForEvent(event: GameEvent): TimedMessage | null {
       return message('radarNoSignal', MESSAGE_SECONDS.short);
     case 'SignalLeftBehind':
       return message('escapeSignalLeft', MESSAGE_SECONDS.long);
+    case 'EngineFault':
+      return message('engineFault', MESSAGE_SECONDS.long);
+    case 'StrikeWarning':
+      // A meteor has the HUD warning; only lightning has a prompt (spec 18.11).
+      return event.kind === 'lightning'
+        ? message('lightningIncoming', MESSAGE_SECONDS.short)
+        : null;
     default:
       return null;
   }

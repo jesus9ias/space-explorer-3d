@@ -54,10 +54,24 @@ const itemSite = z.object({
   requires: z.array(tool),
 });
 
+const interval = z.tuple([z.number().positive(), z.number().positive()]);
+
+/** Spec 18.4. */
+const weather = z.object({
+  lightning: z.object({ interval }).optional(),
+  gusts: z
+    .object({ strength: z.number().positive(), interval, duration: z.number().positive() })
+    .optional(),
+  ionStorm: z.boolean().optional(),
+  night: z.boolean().optional(),
+  meteors: z.object({ interval }).optional(),
+});
+
 /** Spec 6.1. Tests check every level against this. */
 export const levelSchema = z.object({
   id: z.number().int().positive(),
   region: z.union([z.literal(1), z.literal(2)]).optional(),
+  weather: weather.optional(),
   slug: z.string().regex(/^[a-z]+$/),
   name: z.string().min(1),
   designation: z.string().min(1),

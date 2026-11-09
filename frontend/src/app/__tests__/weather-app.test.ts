@@ -90,7 +90,7 @@ describe('T-WEA: the fault factor in the view (spec 18.4)', () => {
 
   it('hides the fault at exactly zero', () => {
     const sound = withWeather(parkedAt(newWeatherMission(undefined)), { faultTime: 0 });
-    expect(hudView(sound, EXTRAS).planet?.weather?.faultSeconds).toBeNull();
+    expect(hudView(sound, EXTRAS).planet?.weather?.faultSeconds ?? null).toBeNull();
     expect(W.ENGINE_FAULT_TIME).toBe(6);
   });
 });

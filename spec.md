@@ -3648,24 +3648,24 @@ Each of these must hold for levels 13 to 24, in CI, besides the rules of section
 - On level 24, with every relic, it defeats the Warlord and escapes with the key.
 - Level 24's laser without power cells is less than what the pilot spends to defeat the Warlord, and with 3 cells it is enough.
 
-**Results of the Stage 11.1 calibration**, with the aliens and before the weather (reference pilot, no modules, 20 orbit seeds). The pilot fires at every alien in reach on its way and hops out of a shot, and finished every run with all its HP. It leaves the relic's alien alone unless it passes by. The fuel left falls from about 32% to 18% across the region. The battery is about 1.6 times what the pilot used under water, and at least 100 on a level with water. The laser is about 1.5 times what the pilot spent, digging included. Weather and the Warlord will change these values in Stages 11.2 to 11.5, which re-run the calibration.
+**Results of the Stage 11.2 calibration**, with the aliens and the weather (reference pilot, no modules, 20 orbit seeds). The pilot fires at every alien in reach on its way and hops out of a shot. It leaves the relic's alien alone unless it passes by. The fuel left falls from about 32% to 11% across the region. The battery is at least 100 on a level with water, and covers Glaciem's night-side dives with no solar charge. The laser is about 1.5 times what the pilot spent, digging included. The Warlord will change level 24's values in Stage 11.5, which re-runs the calibration.
 
 | #   | Level     | Fuel used | Fuel | Fuel left | Battery | Laser used | Laser | Pilot time | Par   |
 | --- | --------- | --------- | ---- | --------- | ------- | ---------- | ----- | ---------- | ----- |
 | 13  | Umbra     | 112       | 165  | 32%       | 60      | 4.7 s      | 8 s   | 181 s      | 235 s |
-| 14  | Pyra      | 108       | 155  | 30%       | 60      | 5.0 s      | 8 s   | 164 s      | 215 s |
-| 15  | Nimbara   | 97        | 135  | 28%       | 60      | 7.2 s      | 11 s  | 158 s      | 205 s |
+| 14  | Pyra      | 110       | 155  | 29%       | 60      | 5.0 s      | 8 s   | 166 s      | 215 s |
+| 15  | Nimbara   | 111       | 135  | 18%       | 60      | 7.2 s      | 11 s  | 164 s      | 205 s |
 | 16  | Thalassa  | 123       | 170  | 28%       | 100     | 5.0 s      | 8 s   | 203 s      | 265 s |
 | 17  | Vitriola  | 87        | 120  | 27%       | 470     | 8.2 s      | 13 s  | 175 s      | 230 s |
-| 18  | Fulgora   | 206       | 275  | 25%       | 60      | 8.5 s      | 13 s  | 241 s      | 315 s |
-| 19  | Glaciem   | 211       | 280  | 25%       | 100     | 7.7 s      | 12 s  | 253 s      | 330 s |
+| 18  | Fulgora   | 213       | 275  | 23%       | 60      | 8.5 s      | 13 s  | 246 s      | 315 s |
+| 19  | Glaciem   | 212       | 280  | 24%       | 100     | 7.7 s      | 12 s  | 253 s      | 330 s |
 | 20  | Spectra   | 248       | 325  | 24%       | 240     | 10.2 s     | 16 s  | 303 s      | 395 s |
-| 21  | Tempestas | 202       | 260  | 22%       | 60      | 12.3 s     | 19 s  | 230 s      | 300 s |
-| 22  | Scoria    | 231       | 290  | 20%       | 60      | 12.2 s     | 19 s  | 244 s      | 315 s |
-| 23  | Mordrax   | 284       | 350  | 19%       | 100     | 12.7 s     | 20 s  | 298 s      | 385 s |
-| 24  | Xaugor    | 225       | 275  | 18%       | 100     | 12.2 s     | 19 s  | 241 s      | 315 s |
+| 21  | Tempestas | 209       | 260  | 19%       | 60      | 12.2 s     | 19 s  | 234 s      | 300 s |
+| 22  | Scoria    | 246       | 290  | 15%       | 60      | 12.2 s     | 19 s  | 252 s      | 315 s |
+| 23  | Mordrax   | 286       | 350  | 18%       | 100     | 12.7 s     | 20 s  | 299 s      | 385 s |
+| 24  | Xaugor    | 244       | 275  | 11%       | 100     | 11.7 s     | 19 s  | 255 s      | 315 s |
 
-Region II's mean fuel, 233, is about 2.2 times Region I's. The carriers' minerals and the fights add most of the difference from Stage 11.0.
+Region II's mean fuel, 233, is about 2.2 times Region I's. The carriers' minerals and the fights add most of the difference from Stage 11.0. The Stage 11.2 re-run above includes the weather: the pilot hops away from strike markers, waits out engine faults on the ground, and pulses the radar inside the ion storm's shorter radius. Dodging and detours raise the fuel used on the stormy levels by a few percent, every rule of this section still holds with the Stage 11.0 resources, and no level value changed.
 
 ### 18.11 Look, HUD and sound
 

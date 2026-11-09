@@ -57,7 +57,9 @@
     "heldByCarrier": "lo lleva un portador: destrúyelo",
     "relics": "Reliquias en la bodega: {{count}} (sin confirmar)",
     "target": "Objetivo: {{kind}} · {{percent}} % · {{distance}} m",
-    "lockedOn": "Te apuntan: ¡muévete!"
+    "lockedOn": "Te apuntan: ¡muévete!",
+    "strikeWarning": "Impacto inminente: {{distance}} m",
+    "engineFault": "Avería del motor: {{seconds}} s"
   },
   "site": {
     "surface": "superficie",
@@ -106,7 +108,9 @@
     "touch_radarFound": "¡Mineral enterrado localizado! Aterriza en la baliza y excava con Láser",
     "fire": "F: dispara al objetivo",
     "noTarget": "Ningún objetivo al alcance",
-    "touch_fire": "Disparar: dispara al objetivo"
+    "touch_fire": "Disparar: dispara al objetivo",
+    "engineFault": "Motor dañado: empuje reducido",
+    "lightningIncoming": "Se acerca un rayo"
   },
   "pause": {
     "title": "En pausa",
@@ -156,7 +160,9 @@
     "lava": "El módulo tocó la lava y quedó destruido.",
     "stranded": "El módulo se quedó sin combustible y está varado en el planeta.",
     "battery": "La batería se agotó bajo el agua y las turbinas no pueden sacar el módulo.",
-    "shot": "Derribado por los Xaugork."
+    "shot": "Derribado por los Xaugork.",
+    "lightning": "Un rayo de más alcanzó el módulo.",
+    "meteor": "Un meteorito cayó sobre el módulo."
   },
   "tip": {
     "collision": "Consejo: no dejes de moverte y vigila los asteroides que vienen directo hacia ti.",
@@ -166,7 +172,9 @@
     "lava": "Consejo: mantente sobre la lava. Destruye el módulo al contacto, sin importar sus PV.",
     "stranded": "Consejo: la marca del indicador de combustible es lo que necesita el escape. Mantente por encima.",
     "battery": "Consejo: vigila la batería y sal del agua antes de que se agote.",
-    "shot": "Consejo: muévete o salta mientras un alien carga. Su disparo cae donde apuntó."
+    "shot": "Consejo: muévete o salta mientras un alien carga. Su disparo cae donde apuntó.",
+    "lightning": "Consejo: un rayo durante una avería quita PV. Aléjate de la marca.",
+    "meteor": "Consejo: la marca muestra dónde caerá el meteorito. Mantén las distancias."
   },
   "planet": {
     "info": {

@@ -110,10 +110,21 @@ export interface ItemSite {
 
 export type Region = 1 | 2;
 
+/** The deterministic hazards of a Region II level (spec 18.4). */
+export interface WeatherConfig {
+  lightning?: { interval: [number, number] };
+  gusts?: { strength: number; interval: [number, number]; duration: number };
+  ionStorm?: boolean;
+  night?: boolean;
+  meteors?: { interval: [number, number] };
+}
+
 export interface LevelConfig {
   id: number;
   /** Region I when left out (spec 18.1). */
   region?: Region;
+  /** Region II only (spec 18.4). */
+  weather?: WeatherConfig;
   slug: string;
   name: string;
   designation: string;

@@ -2922,14 +2922,13 @@ Feature: Relics
   Scenario: A relic's alien is optional
     Given a mission on level 15 that destroys no optional alien
     When the player collects every required mineral and escapes
-    Then the mission reaches COMPLETE
+    Then the mission is complete
     And no relic is committed
 
   @sim @REL-02
   Scenario: A relic drops and is committed on completion
     Given a mission on level 15
-    When the shard's alien is destroyed and the shard is collected
-    And the mission reaches COMPLETE
+    When the shard's alien is destroyed, the shard is collected and the mission completes
     Then storage holds the shard of level 15
 
   @sim @REL-03

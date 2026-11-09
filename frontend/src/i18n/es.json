@@ -237,6 +237,7 @@
     "leaderboard": "Clasificación",
     "achievements": "Logros",
     "replayIntro": "Repetir introducción",
+    "replayEnding": "Repetir final",
     "campaign": "Campaña",
     "progress": "{{done}} de {{total}} planetas completados · {{stars}} de {{maxStars}} estrellas",
     "progressShort": "{{done}} / {{total}}",
@@ -246,6 +247,7 @@
   "intro": {
     "begin": "Comenzar",
     "skip": "Saltar",
+    "sender": "Transmisión · Comando Central",
     "mute": "Silenciar música",
     "unmute": "Activar música",
     "p1": "Hay en el futuro una época en que los avances tecnológicos han mejorado la vida de la humanidad de forma extraordinaria: hemos colonizado otros planetas y lunas del sistema solar, expandiendo nuestra civilización más allá de la Tierra.",
@@ -431,11 +433,31 @@
       "description": "Completa el último planeta"
     }
   },
+  "outro": {
+    "sender": "Transmisión entrante · Comando Central",
+    "line1": "Espera… está llegando nueva información.",
+    "line2": "Hemos detectado, cerca de tu posición, un agujero de gusano que conduce a una región aún más lejana de la galaxia.",
+    "line3": "Nuevos planetas por explorar, nuevos peligros, pero también nuevas oportunidades de salvar el futuro de la Tierra.",
+    "line4": "Por tus logros, quedas reasignado. Te confiamos de nuevo el futuro de todos.",
+    "line5": "Aún hay tiempo…"
+  },
   "congratulations": {
     "title": "¡Felicidades!",
-    "body": "Llegaste al borde del mapa y volviste con todos los minerales. La humanidad recupera su futuro gracias a ti.",
-    "story": "Muy lejos, una a una, las ventanas de la ciudad vuelven a encenderse. No era demasiado tarde.",
+    "body": "Misión cumplida, explorador. Gracias a tu esfuerzo no ha sido demasiado tarde para la civilización. Ahora, regresa a la Tierra.",
+    "story": "Muy lejos, una a una, las ventanas de la ciudad vuelven a encenderse.",
     "back": "Volver a misiones"
+  },
+  "credits": {
+    "label": "Créditos",
+    "createdBy": "Creado por",
+    "website": "Sitio web",
+    "sourceCode": "Código fuente",
+    "madeWith": "Hecho con",
+    "testedWith": "Probado con",
+    "hostedWith": "Alojado con",
+    "introMusic": "Música de la intro",
+    "generated": "El resto de la música y los sonidos se generan con código.",
+    "thanks": "Gracias por jugar"
   },
   "notice": {
     "noStorage": "Este navegador bloquea el almacenamiento, así que tu progreso no se guardará.",

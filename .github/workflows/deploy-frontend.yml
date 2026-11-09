@@ -30,8 +30,13 @@ jobs:
       - name: Install the test browser
         run: npx playwright install --with-deps chromium
 
+      # The credits of the ending come from repository variables, never from source (spec 8.1).
       - name: Run CI
         run: npm run ci
+        env:
+          VITE_CREDITS_AUTHOR: ${{ vars.CREDITS_AUTHOR }}
+          VITE_CREDITS_SITE_URL: ${{ vars.CREDITS_SITE_URL }}
+          VITE_CREDITS_REPO_URL: ${{ vars.CREDITS_REPO_URL }}
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v4

@@ -139,12 +139,13 @@ describe('RootScreen: the intro (spec 8)', () => {
 });
 
 describe('T-UI: the closing beat', () => {
-  it('shows the last line of the story, over what it is given to draw behind it', () => {
+  it('congratulates over what it is given to draw behind it, and leaves the city for later', () => {
     renderWithI18n(
       <CongratulationsScreen onContinue={vi.fn()} backdrop={<div data-testid="backdrop" />} />,
     );
     const main = within(screen.getByRole('main'));
-    expect(main.getByText(/the windows of the city light up again/)).toBeInTheDocument();
+    expect(main.getByText(/it was not too late/)).toBeInTheDocument();
+    expect(main.queryByText(/the windows of the city light up again/)).not.toBeInTheDocument();
     expect(main.getByTestId('backdrop')).toBeInTheDocument();
   });
 });

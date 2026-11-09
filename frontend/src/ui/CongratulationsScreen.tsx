@@ -7,16 +7,19 @@ interface CongratulationsScreenProps {
   backdrop?: ReactNode;
 }
 
-/** The closing beat of the story (spec 8). */
+/** The apparent end of the story, as a message over the lander's approach (spec 8.1). */
 export function CongratulationsScreen({ onContinue, backdrop }: CongratulationsScreenProps) {
   const { t } = useTranslation();
   return (
     <main className="closing-story">
       {backdrop}
-      <div className="closing-story__content">
+      <div className="closing-story__content transmission">
+        <p className="transmission__sender">
+          <span className="transmission__dot" aria-hidden="true" />
+          {t('intro.sender')}
+        </p>
         <h1>{t('congratulations.title')}</h1>
         <p>{t('congratulations.body')}</p>
-        <p>{t('congratulations.story')}</p>
         <div className="dialog__actions">
           <button type="button" className="primary-button" autoFocus onClick={onContinue}>
             {t('congratulations.back')}

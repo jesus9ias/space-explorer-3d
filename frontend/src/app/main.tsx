@@ -1,11 +1,13 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { I18nextProvider } from 'react-i18next';
+import { creditEntries } from '../content/credits';
 import { createNewSave } from '../meta/save';
 import '../ui/styles.css';
 import '../ui/intro.css';
 import { createAudioDirector } from './audio/audio-director';
 import { connectAudioToPage } from './audio/connect-page';
+import { creditsSettings } from './credits-settings';
 import { createWebAudioEngine } from './audio/web-audio-engine';
 import { readDebugOptions } from './debug';
 import { connectHeldKeys } from './held-keys';
@@ -36,13 +38,18 @@ const store = createSaveStore(
 
 let startLevelId: number | undefined;
 let showStyleGuide = false;
+let startCinematic: 'intro' | 'outro' | undefined;
 if (import.meta.env.DEV) {
   const debug = readDebugOptions(window.location.search);
   if (debug.mission) startLevelId = debug.level ?? 1;
   showStyleGuide = debug.styleGuide;
+  startCinematic = debug.cinematic;
 }
 
 const autoIntro = import.meta.env.MODE !== 'e2e' || window.__e2eAutoIntro === true;
+const cinematics = import.meta.env.MODE !== 'e2e' || window.__e2eCinematics === true;
+// The author, the site and the repository come from the build, never from source (D-15).
+const credits = creditEntries(creditsSettings(import.meta.env));
 
 // The style guide shows dialogs as samples, so none of them may keep the keyboard.
 if (!showStyleGuide) connectModalFocus(document);
@@ -86,6 +93,9 @@ if (import.meta.env.DEV && showStyleGuide) {
           startLevelId={startLevelId}
           autoIntro={autoIntro}
           audio={audio}
+          cinematics={cinematics}
+          startCinematic={startCinematic}
+          credits={credits}
         />
       </I18nextProvider>
     </StrictMode>,

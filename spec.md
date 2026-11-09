@@ -26,16 +26,16 @@ Around the missions sits a meta-game: 12 unlockable planets, a storage bay of mi
 
 **Glossary**
 
-| Term | Meaning |
-|---|---|
-| Lander | The player's vehicle. Four legs, main engine, turbines, laser, radar. It replaces the "rover" of the 2D game. |
-| Explorer | The player's character in the story, always addressed as "you" or "the explorer". The game has no named character. |
-| Mission | One attempt at a level, from the mothership to escape, failure or abort. |
-| Required mineral | A mineral the level demands for success. |
-| Module | An optional permanent item found in a level, kept in storage and equipped in the loadout. |
-| Tool | A built-in capability: turbines or laser. Levels provide them, and completing a level with a tool unlocks it everywhere. |
-| Cargo | What the lander carries during a mission. Nothing in cargo is saved until the mission is completed. |
-| Storage | The permanent collection of minerals and modules. |
+| Term             | Meaning                                                                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Lander           | The player's vehicle. Four legs, main engine, turbines, laser, radar. It replaces the "rover" of the 2D game.            |
+| Explorer         | The player's character in the story, always addressed as "you" or "the explorer". The game has no named character.       |
+| Mission          | One attempt at a level, from the mothership to escape, failure or abort.                                                 |
+| Required mineral | A mineral the level demands for success.                                                                                 |
+| Module           | An optional permanent item found in a level, kept in storage and equipped in the loadout.                                |
+| Tool             | A built-in capability: turbines or laser. Levels provide them, and completing a level with a tool unlocks it everywhere. |
+| Cargo            | What the lander carries during a mission. Nothing in cargo is saved until the mission is completed.                      |
+| Storage          | The permanent collection of minerals and modules.                                                                        |
 
 ## 2. Scope
 
@@ -46,7 +46,7 @@ Around the missions sits a meta-game: 12 unlockable planets, a storage bay of mi
 - All POC gameplay at parity, generalized to several minerals per level.
 - Storage, modules, loadout and cargo rules.
 - Score, stars, local leaderboard and achievements.
-- Animated story intro with music, ported from the 2D game.
+- 3D story intro and ending with music, built from the game's own models (section 8).
 - English and Spanish, light and dark menu themes.
 - Keyboard and touch controls. Music per level and sound effects for every key event.
 - Versioned local saves with validation.
@@ -59,21 +59,21 @@ Online leaderboard and accounts, cloud saves, any use for minerals beyond comple
 
 ### 3.1 Stack
 
-| Concern | Choice | Reason |
-|---|---|---|
-| Language | TypeScript, `strict: true` | Long-lived code with a large data model. |
-| Build | Vite | Already proven in the POC. |
-| 3D | three.js, pinned version | Already proven in the POC. |
-| Menus and HUD | React 19 | Many screens now. The 2D game already uses it, so its components can be ported. |
-| Noise | `simplex-noise` | Proven in the POC. |
-| i18n | i18next, react-i18next | Same as the 2D game. |
-| Schema validation | zod | Saves and level data are validated at runtime. |
-| Unit tests | Vitest | Same as the 2D game. |
-| Component tests | React Testing Library, jsdom | Presentational components are tested without a browser. |
-| Scenarios | `@cucumber/cucumber` for `@sim`, Playwright with `playwright-bdd` for `@ui` | Gherkin runs as tests instead of being documentation only. |
-| Quality | ESLint, Prettier, `tsc --noEmit` | All run in `npm run ci`. The pre-commit hook runs only ESLint and Prettier (section 3.6). |
-| Hosting | Static files on S3 and CloudFront, no backend | See D-05 and D-15. |
-| Infrastructure | AWS CDK | Deployed only from a local machine (D-15). |
+| Concern           | Choice                                                                      | Reason                                                                                    |
+| ----------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Language          | TypeScript, `strict: true`                                                  | Long-lived code with a large data model.                                                  |
+| Build             | Vite                                                                        | Already proven in the POC.                                                                |
+| 3D                | three.js, pinned version                                                    | Already proven in the POC.                                                                |
+| Menus and HUD     | React 19                                                                    | Many screens now. The 2D game already uses it, so its components can be ported.           |
+| Noise             | `simplex-noise`                                                             | Proven in the POC.                                                                        |
+| i18n              | i18next, react-i18next                                                      | Same as the 2D game.                                                                      |
+| Schema validation | zod                                                                         | Saves and level data are validated at runtime.                                            |
+| Unit tests        | Vitest                                                                      | Same as the 2D game.                                                                      |
+| Component tests   | React Testing Library, jsdom                                                | Presentational components are tested without a browser.                                   |
+| Scenarios         | `@cucumber/cucumber` for `@sim`, Playwright with `playwright-bdd` for `@ui` | Gherkin runs as tests instead of being documentation only.                                |
+| Quality           | ESLint, Prettier, `tsc --noEmit`                                            | All run in `npm run ci`. The pre-commit hook runs only ESLint and Prettier (section 3.6). |
+| Hosting           | Static files on S3 and CloudFront, no backend                               | See D-05 and D-15.                                                                        |
+| Infrastructure    | AWS CDK                                                                     | Deployed only from a local machine (D-15).                                                |
 
 The repository is a monorepo with npm workspaces (D-12). Pin exact versions in Stage 0. Astro is not carried over from the 2D game: it exists there for the arcade monorepo and adds nothing to a single-page game.
 
@@ -118,7 +118,7 @@ src/
     screens/   Containers: connect state, persistence and audio to ui.
     viewmodels/ Pure functions from state to what each screen shows.
   i18n/        en.json, es.json
-  intro/       Story intro: SVG scenes and scene timeline.
+  intro/       Story overlays and their SVG scenes. The 3D cinematics live in render/cinematics/.
 features/      Gherkin .feature files, copied from section 12.
   steps/sim/   Step definitions for @sim.
   steps/ui/    Step definitions for @ui.
@@ -126,17 +126,17 @@ features/      Gherkin .feature files, copied from section 12.
 tools/         Reference pilot, level baking and balance scripts.
 ```
 
-| Layer | May import | Must not import |
-|---|---|---|
-| `core` | `content` types only, `simplex-noise` | `meta`, `render`, `ui`, `intro`, `app`, three.js, React, DOM |
-| `meta` | `core` types, `content` | `render`, `ui`, `intro`, `app`, three.js, React, DOM |
-| `content` | zod, nothing else | Everything else |
-| `render` | `core`, `content`, three.js | `meta`, `ui`, `intro`, `app`, React |
-| `ui` | `core` and `meta` types, `content`, React, react-i18next | `render`, `intro`, `app`, three.js, values from `core` and `meta` |
-| `intro` | `content`, React, react-i18next | `core`, `meta`, `render`, `ui`, `app`, three.js |
-| `i18n` | Nothing | Everything |
-| `app` | Everything | Nothing |
-| `tools` | `core`, `meta`, `content` | `render`, `ui`, `intro`, `app` |
+| Layer     | May import                                               | Must not import                                                   |
+| --------- | -------------------------------------------------------- | ----------------------------------------------------------------- |
+| `core`    | `content` types only, `simplex-noise`                    | `meta`, `render`, `ui`, `intro`, `app`, three.js, React, DOM      |
+| `meta`    | `core` types, `content`                                  | `render`, `ui`, `intro`, `app`, three.js, React, DOM              |
+| `content` | zod, nothing else                                        | Everything else                                                   |
+| `render`  | `core`, `content`, three.js                              | `meta`, `ui`, `intro`, `app`, React                               |
+| `ui`      | `core` and `meta` types, `content`, React, react-i18next | `render`, `intro`, `app`, three.js, values from `core` and `meta` |
+| `intro`   | `content`, React, react-i18next                          | `core`, `meta`, `render`, `ui`, `app`, three.js                   |
+| `i18n`    | Nothing                                                  | Everything                                                        |
+| `app`     | Everything                                               | Nothing                                                           |
+| `tools`   | `core`, `meta`, `content`                                | `render`, `ui`, `intro`, `app`                                    |
 
 Enforce these rules with ESLint `no-restricted-imports`.
 
@@ -146,7 +146,11 @@ Because `ui` may not call `meta` or `render`, `app` computes everything a screen
 
 ```ts
 function createMission(params: MissionParams, options: MissionOptions): MissionState;
-function step(state: MissionState, input: InputFrame, dt: number): { state: MissionState; events: GameEvent[] };
+function step(
+  state: MissionState,
+  input: InputFrame,
+  dt: number,
+): { state: MissionState; events: GameEvent[] };
 
 // Effective values for one mission. The type lives in core. meta/loadout's
 // applyLoadout(level, modules, unlockedTools, constants) computes it, because core may not
@@ -168,20 +172,20 @@ interface MissionParams {
 }
 
 interface MissionOptions {
-  orbitSeed: number;          // for the seeded generator
-  collectedItems: string[];   // these items do not appear in the level (STO-05)
-  orbitGod?: boolean;         // no orbit damage: reference pilot and development builds only
-  constants?: GameConstants;  // defaults to core/constants.ts. Tests pass frozen values (section 3.6)
+  orbitSeed: number; // for the seeded generator
+  collectedItems: string[]; // these items do not appear in the level (STO-05)
+  orbitGod?: boolean; // no orbit damage: reference pilot and development builds only
+  constants?: GameConstants; // defaults to core/constants.ts. Tests pass frozen values (section 3.6)
 }
 
 interface InputFrame {
-  moveX: -1 | 0 | 1;      // -1 left, +1 right
-  moveY: -1 | 0 | 1;      // +1 forward or up, -1 back or down
-  thrust: boolean;        // Space held
+  moveX: -1 | 0 | 1; // -1 left, +1 right
+  moveY: -1 | 0 | 1; // +1 forward or up, -1 back or down
+  thrust: boolean; // Space held
   thrustPressed: boolean; // Space went down this frame, never true on key repeat
-  boost: boolean;         // Shift held, orbit only
-  laser: boolean;         // E held
-  radarPressed: boolean;  // Q went down this frame
+  boost: boolean; // Shift held, orbit only
+  laser: boolean; // E held
+  radarPressed: boolean; // Q went down this frame
 }
 ```
 
@@ -221,13 +225,13 @@ interface InputFrame {
 
 **Where TDD applies**
 
-| Code | Approach |
-|---|---|
-| `core`, `meta`, `content`, `app/viewmodels`, other pure functions in `app` | Strict TDD with unit tests and `@sim` scenarios |
-| `ui`, `intro` | Strict TDD with component tests, plus `@ui` scenarios |
-| `app/screens`, input, persistence | `@ui` scenarios, and unit tests for anything testable alone |
-| Calculations in `render` (camera, fog, phase blending, color ramp) | Strict TDD, as pure functions |
-| Meshes, materials and shaders in `render` | Visual review and `@ui` smoke checks, with no unit tests |
+| Code                                                                       | Approach                                                    |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `core`, `meta`, `content`, `app/viewmodels`, other pure functions in `app` | Strict TDD with unit tests and `@sim` scenarios             |
+| `ui`, `intro`                                                              | Strict TDD with component tests, plus `@ui` scenarios       |
+| `app/screens`, input, persistence                                          | `@ui` scenarios, and unit tests for anything testable alone |
+| Calculations in `render` (camera, fog, phase blending, color ramp)         | Strict TDD, as pure functions                               |
+| Meshes, materials and shaders in `render`                                  | Visual review and `@ui` smoke checks, with no unit tests    |
 
 ### 3.7 Component and presentation rules
 
@@ -271,18 +275,18 @@ Any live state <-> PAUSED
 
 `PAUSED` is not a state in `core`. `app` holds it and simply stops calling `step`, so it can happen in any state, including `DEPARTURE` and `EXPLODING`.
 
-| State | Description |
-|---|---|
-| `DEPARTURE` | The scripted launch from the mothership's bay (section 5.1): 7 s at Launch, 2.2 s after a restart. Input ignored except pause. The mission clock does not run. |
-| `ORBIT` | Asteroid and pirate field. Ends when the distance goal is reached. |
-| `ENTRY` | 1.4 s bright fade that hides the cut from orbit to atmosphere and any material compilation. Gravity, drag and wind already apply, with input ignored except pause and no fuel used. |
-| `DESCENT` | Falling toward the planet until the first contact with the ground or a lake bed. Fuel starts counting here. |
-| `SURFACE` | Hopping and collecting. Begins at the first contact with the ground or a lake bed. |
-| `ESCAPE` | All required minerals on board. The player climbs to the escape altitude. The lander may still land, hop and collect items. |
-| `EXPLODING` | 2.2 s explosion animation. No input. |
-| `COMPLETE` | Escaped with all required minerals. Cargo is committed. |
-| `FAILED` | Crashed, destroyed or stranded. Cargo is lost. |
-| `ABORTED` | Left the planet with required minerals missing. Cargo is lost. |
+| State       | Description                                                                                                                                                                         |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DEPARTURE` | The scripted launch from the mothership's bay (section 5.1): 7 s at Launch, 2.2 s after a restart. Input ignored except pause. The mission clock does not run.                      |
+| `ORBIT`     | Asteroid and pirate field. Ends when the distance goal is reached.                                                                                                                  |
+| `ENTRY`     | 1.4 s bright fade that hides the cut from orbit to atmosphere and any material compilation. Gravity, drag and wind already apply, with input ignored except pause and no fuel used. |
+| `DESCENT`   | Falling toward the planet until the first contact with the ground or a lake bed. Fuel starts counting here.                                                                         |
+| `SURFACE`   | Hopping and collecting. Begins at the first contact with the ground or a lake bed.                                                                                                  |
+| `ESCAPE`    | All required minerals on board. The player climbs to the escape altitude. The lander may still land, hop and collect items.                                                         |
+| `EXPLODING` | 2.2 s explosion animation. No input.                                                                                                                                                |
+| `COMPLETE`  | Escaped with all required minerals. Cargo is committed.                                                                                                                             |
+| `FAILED`    | Crashed, destroyed or stranded. Cargo is lost.                                                                                                                                      |
+| `ABORTED`   | Left the planet with required minerals missing. Cargo is lost.                                                                                                                      |
 
 ## 5. Mission rules
 
@@ -290,40 +294,40 @@ All numbers come from the POC, where they were validated with a scripted pilot. 
 
 ### 5.1 Departure and orbit
 
-| Constant | Value |
-|---|---|
-| `DEPARTURE_TIME` | 7 s, the launch timeline below. Its frozen value stays 3 s, because it only sets when the phase changes (D-46) |
-| `FORWARD_SPEED`, `BOOST_MULTIPLIER` | 40 u/s, 2 |
-| `ORBIT_ACCEL`, `ORBIT_DRAG` | 60, 2.5 |
-| `FIELD_HALF_X`, `FIELD_HALF_Y` | 60, 35 |
-| `AIMED_ASTEROID_CHANCE` | 0.15 |
-| `KNOCKBACK`, `INVULNERABLE_TIME` | 25, 1.5 s |
-| `LANDER_HIT_RADIUS` | 0.8 u, centered at height 0.9 |
-| `ASTEROID_SCALE` | 1 to 5, with hit radius `scale * 0.9` |
-| `ASTEROID_SPAWN_Z` | 120 to 700 u ahead at the start, 500 to 700 u when recycled |
-| `ASTEROID_RECYCLE_Z` | 15 u behind the lander |
-| `ASTEROID_DRIFT` | Up to ±2 u/s on X and Y, ±5 u/s on Z |
-| `AIMED_ASTEROID_SPREAD` | ±4 u around the lander |
-| `PIRATE_HIT_RADIUS` | 2.2 u |
-| `PIRATE_SPAWN` | 90 to 130 u to either side, ±20 u on Y, 60 to 160 u ahead |
-| `PIRATE_AIM_SPREAD` | ±3 u on X and Y, ±5 u on Z |
-| `PIRATE_SPEED` | 30 to 45 u/s |
-| `PIRATE_CURVE` | ±10, as `y += sin(life * 2) * curve * dt` |
-| `PIRATE_MAX_LIFE`, `PIRATE_RECYCLE_Z` | 10 s, 20 u behind the lander |
-| `PIRATE_FIRST_DELAY` | 2 to 8 s |
-| `PIRATE_RESPAWN_DELAY` | 1 to 4 s after leaving, 2 to 5 s after a hit |
-| `PIRATE_SPAWN_END` | No new pirates after 95% of the distance goal |
+| Constant                              | Value                                                                                                          |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `DEPARTURE_TIME`                      | 7 s, the launch timeline below. Its frozen value stays 3 s, because it only sets when the phase changes (D-46) |
+| `FORWARD_SPEED`, `BOOST_MULTIPLIER`   | 40 u/s, 2                                                                                                      |
+| `ORBIT_ACCEL`, `ORBIT_DRAG`           | 60, 2.5                                                                                                        |
+| `FIELD_HALF_X`, `FIELD_HALF_Y`        | 60, 35                                                                                                         |
+| `AIMED_ASTEROID_CHANCE`               | 0.15                                                                                                           |
+| `KNOCKBACK`, `INVULNERABLE_TIME`      | 25, 1.5 s                                                                                                      |
+| `LANDER_HIT_RADIUS`                   | 0.8 u, centered at height 0.9                                                                                  |
+| `ASTEROID_SCALE`                      | 1 to 5, with hit radius `scale * 0.9`                                                                          |
+| `ASTEROID_SPAWN_Z`                    | 120 to 700 u ahead at the start, 500 to 700 u when recycled                                                    |
+| `ASTEROID_RECYCLE_Z`                  | 15 u behind the lander                                                                                         |
+| `ASTEROID_DRIFT`                      | Up to ±2 u/s on X and Y, ±5 u/s on Z                                                                           |
+| `AIMED_ASTEROID_SPREAD`               | ±4 u around the lander                                                                                         |
+| `PIRATE_HIT_RADIUS`                   | 2.2 u                                                                                                          |
+| `PIRATE_SPAWN`                        | 90 to 130 u to either side, ±20 u on Y, 60 to 160 u ahead                                                      |
+| `PIRATE_AIM_SPREAD`                   | ±3 u on X and Y, ±5 u on Z                                                                                     |
+| `PIRATE_SPEED`                        | 30 to 45 u/s                                                                                                   |
+| `PIRATE_CURVE`                        | ±10, as `y += sin(life * 2) * curve * dt`                                                                      |
+| `PIRATE_MAX_LIFE`, `PIRATE_RECYCLE_Z` | 10 s, 20 u behind the lander                                                                                   |
+| `PIRATE_FIRST_DELAY`                  | 2 to 8 s                                                                                                       |
+| `PIRATE_RESPAWN_DELAY`                | 1 to 4 s after leaving, 2 to 5 s after a hit                                                                   |
+| `PIRATE_SPAWN_END`                    | No new pirates after 95% of the distance goal                                                                  |
 
 `level.orbit.asteroids` is the number of asteroids alive at once. `level.orbit.pirates` is the size of the pirate pool.
 
 **The launch.** The mission starts inside the mothership's bay, with the lander lying on its cradle and its engine toward the camera. The timings live in `content/launch.ts`:
 
-| Step | Seconds | What happens |
-|---|---|---|
-| Door | 2 | The bay door slides open and the planet shows beyond it. |
-| Signal | 2.4 | Three red lights turn green one by one, each after 0.8 s. A green light is also brighter, and the HUD counts them in words, so color is not the only signal (section 10.3). |
-| Hold | 0.4 | All three lights stay green. |
-| Exit | 2.2 | The engine lights and the lander flies out, reaching `FORWARD_SPEED` as the player takes control. |
+| Step   | Seconds | What happens                                                                                                                                                                |
+| ------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Door   | 2       | The bay door slides open and the planet shows beyond it.                                                                                                                    |
+| Signal | 2.4     | Three red lights turn green one by one, each after 0.8 s. A green light is also brighter, and the HUD counts them in words, so color is not the only signal (section 10.3). |
+| Hold   | 0.4     | All three lights stay green.                                                                                                                                                |
+| Exit   | 2.2     | The engine lights and the lander flies out, reaching `FORWARD_SPEED` as the player takes control.                                                                           |
 
 - The exit is drawn by moving the bay backward past the lander and the camera. The lander's position in `core` does not change, so `ORBIT` starts where it always did.
 - While the launch runs, obstacles are drawn further away by the distance still to fly, so they keep a steady approach when `ORBIT` starts. Their positions in `core` do not change.
@@ -346,18 +350,18 @@ All numbers come from the POC, where they were validated with a scripted pilot. 
 
 Up is +Y. Local coordinates are metres around the landing point. `A`/`D` map to X and `W`/`S` to Z, so `W` is away from the chase camera and "up" on the top-down view.
 
-| Constant | Value |
-|---|---|
-| `START_ALTITUDE` | 700 m (absolute Y) |
-| `ENTRY_SPEED` | 8 m/s downward, at `x = z = 0` |
-| `BASE_GRAVITY` | 6 m/s², multiplied by `level.gravity` |
-| `THRUST` | 22 m/s² |
-| `V_DRAG` | 0.12 /s |
-| `H_ACCEL`, `H_DRAG` | 25 m/s², 0.8 /s |
-| `FUEL_BURN`, `SIDE_BURN` | 2 and 0.5 units/s |
-| `HOP_SPEED`, `HOP_FUEL` | 10 m/s, 2 units |
-| `SAFE_IMPACT`, `CRASH_IMPACT` | 10 and 30 m/s |
-| `STRANDED_TIMEOUT` | 3 s |
+| Constant                      | Value                                 |
+| ----------------------------- | ------------------------------------- |
+| `START_ALTITUDE`              | 700 m (absolute Y)                    |
+| `ENTRY_SPEED`                 | 8 m/s downward, at `x = z = 0`        |
+| `BASE_GRAVITY`                | 6 m/s², multiplied by `level.gravity` |
+| `THRUST`                      | 22 m/s²                               |
+| `V_DRAG`                      | 0.12 /s                               |
+| `H_ACCEL`, `H_DRAG`           | 25 m/s², 0.8 /s                       |
+| `FUEL_BURN`, `SIDE_BURN`      | 2 and 0.5 units/s                     |
+| `HOP_SPEED`, `HOP_FUEL`       | 10 m/s, 2 units                       |
+| `SAFE_IMPACT`, `CRASH_IMPACT` | 10 and 30 m/s                         |
+| `STRANDED_TIMEOUT`            | 3 s                                   |
 
 Each step in the air:
 
@@ -381,13 +385,13 @@ az = wind.z + (side && fuel > 0 ? -moveY * H_ACCEL : 0) - H_DRAG * vz
 
 ### 5.3 Water and turbines
 
-| Constant | Value |
-|---|---|
-| `TURBINE_BURN` | 6 units/s |
-| `SOLAR_CHARGE` | 1.5 units/s, only out of the water |
-| `TURBINE_UP`, `TURBINE_ACCEL` | 14 and 20 m/s² |
-| `WATER_DRAG` | 2 /s |
-| `WATER_GRAVITY` | 0.35 of gravity |
+| Constant                      | Value                              |
+| ----------------------------- | ---------------------------------- |
+| `TURBINE_BURN`                | 6 units/s                          |
+| `SOLAR_CHARGE`                | 1.5 units/s, only out of the water |
+| `TURBINE_UP`, `TURBINE_ACCEL` | 14 and 20 m/s²                     |
+| `WATER_DRAG`                  | 2 /s                               |
+| `WATER_GRAVITY`               | 0.35 of gravity                    |
 
 - `seaY = level.seaLevel * level.amp` is the liquid's height in metres. With `liquid: 'none'` there is no in-water state, and `seaLevel` only affects colors and site rules.
 - The lander is **in water** when `y + 0.8 < seaY`. Turbines then replace the thrusters automatically and use the battery, not fuel. There is no mode key.
@@ -401,17 +405,17 @@ az = wind.z + (side && fuel > 0 ? -moveY * H_ACCEL : 0) - H_DRAG * vz
 
 ### 5.4 Minerals and tools
 
-| Constant | Value |
-|---|---|
-| `CONTACT_RADIUS` | 3 m, from the lander's center (height 0.9) |
-| `CRYSTAL_HEIGHT` | 1.2 m above the ground, for surface and underwater sites |
-| `RADAR_RADIUS`, `RADAR_COOLDOWN` | 50 m, 1.5 s |
-| `RADAR_STRONG_SIGNAL` | 100 m, kept apart from the frozen constants (D-44) |
-| `BEACON_TIME` | 6 s |
-| `DIG_RATE` | 1.5 m/s |
-| `CRATER_RADIUS`, `CRATER_MERGE_DISTANCE` | 6 m, 2.5 m |
-| `BURIED_DEPTH` | 3 m |
-| `EXPOSE_MARGIN` | 0.5 m |
+| Constant                                 | Value                                                    |
+| ---------------------------------------- | -------------------------------------------------------- |
+| `CONTACT_RADIUS`                         | 3 m, from the lander's center (height 0.9)               |
+| `CRYSTAL_HEIGHT`                         | 1.2 m above the ground, for surface and underwater sites |
+| `RADAR_RADIUS`, `RADAR_COOLDOWN`         | 50 m, 1.5 s                                              |
+| `RADAR_STRONG_SIGNAL`                    | 100 m, kept apart from the frozen constants (D-44)       |
+| `BEACON_TIME`                            | 6 s                                                      |
+| `DIG_RATE`                               | 1.5 m/s                                                  |
+| `CRATER_RADIUS`, `CRATER_MERGE_DISTANCE` | 6 m, 2.5 m                                               |
+| `BURIED_DEPTH`                           | 3 m                                                      |
+| `EXPOSE_MARGIN`                          | 0.5 m                                                    |
 
 - **Surface mineral:** a visible crystal, collected by contact, in the air or parked.
 - **Underwater mineral:** a crystal on a lake bed, collected by contact.
@@ -443,13 +447,13 @@ az = wind.z + (side && fuel > 0 ? -moveY * H_ACCEL : 0) - H_DRAG * vz
 
 **Failure causes**
 
-| Cause | Result |
-|---|---|
-| HP reaches 0 from any damage | Explosion, then `FAILED` |
-| Impact above `CRASH_IMPACT` | Explosion, then `FAILED` |
-| Lava contact | Explosion, then `FAILED` |
-| Parked with 0 fuel for `STRANDED_TIMEOUT` | `FAILED`, no explosion |
-| On a lake bed with 0 battery for `STRANDED_TIMEOUT` | `FAILED`, no explosion |
+| Cause                                               | Result                   |
+| --------------------------------------------------- | ------------------------ |
+| HP reaches 0 from any damage                        | Explosion, then `FAILED` |
+| Impact above `CRASH_IMPACT`                         | Explosion, then `FAILED` |
+| Lava contact                                        | Explosion, then `FAILED` |
+| Parked with 0 fuel for `STRANDED_TIMEOUT`           | `FAILED`, no explosion   |
+| On a lake bed with 0 battery for `STRANDED_TIMEOUT` | `FAILED`, no explosion   |
 
 The player has 3 HP by default.
 
@@ -461,16 +465,16 @@ Respect `prefers-reduced-motion` and the reduced-flash setting: no shake, softer
 
 ### 5.7 Pause and controls
 
-| Action | Keys | Notes |
-|---|---|---|
-| Move | `W A S D` or arrow keys | `W`/`S` mean up and down in orbit, and forward and back on the planet. `A`/`D` always mean sideways. |
-| Thrust, brake, hop, swim up | `Space` | |
-| Boost | `Shift` | Orbit only. |
-| Laser | `E` (hold) | Parked only. |
-| Radar | `Q` | |
-| Pause | `Esc` | Continue, Restart, Exit to missions. Exit saves nothing. |
-| Controls help | `C` | Opens over a paused mission. |
-| Restart | `R` | Only on the failure and result screens. In a live mission it is ignored, to avoid accidents. |
+| Action                      | Keys                    | Notes                                                                                                |
+| --------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------- |
+| Move                        | `W A S D` or arrow keys | `W`/`S` mean up and down in orbit, and forward and back on the planet. `A`/`D` always mean sideways. |
+| Thrust, brake, hop, swim up | `Space`                 |                                                                                                      |
+| Boost                       | `Shift`                 | Orbit only.                                                                                          |
+| Laser                       | `E` (hold)              | Parked only.                                                                                         |
+| Radar                       | `Q`                     |                                                                                                      |
+| Pause                       | `Esc`                   | Continue, Restart, Exit to missions. Exit saves nothing.                                             |
+| Controls help               | `C`                     | Opens over a paused mission.                                                                         |
+| Restart                     | `R`                     | Only on the failure and result screens. In a live mission it is ignored, to avoid accidents.         |
 
 - Touch: on-screen pad, thrust, laser and radar buttons, shown only on touch devices. A pause button and, in orbit, a boost button complete them (D-31). Laser shows only when the mission has one, and radar only on the planet. Prompts name these buttons instead of keys.
 - Losing window focus releases all keys and pauses the mission.
@@ -481,17 +485,17 @@ Respect `prefers-reduced-motion` and the reduced-flash setting: no shake, softer
 
 ```ts
 interface LevelConfig {
-  id: number;                 // internal: order, persistence, never displayed
-  slug: string;               // i18n key: planet.info.<slug>.p1..p3
+  id: number; // internal: order, persistence, never displayed
+  slug: string; // i18n key: planet.info.<slug>.p1..p3
   name: string;
-  designation: string;        // cosmetic catalog code
+  designation: string; // cosmetic catalog code
   worldType: WorldType;
   distanceLy: number;
   massEarths: number;
   radius: number;
-  gravity: number;            // multiplier of BASE_GRAVITY
+  gravity: number; // multiplier of BASE_GRAVITY
   wind: number;
-  seaLevel: number;           // normalized height. In metres, seaY = seaLevel * amp
+  seaLevel: number; // normalized height. In metres, seaY = seaLevel * amp
   liquid: 'none' | 'water' | 'acid' | 'lava';
   amp: number;
   freq: number;
@@ -501,15 +505,15 @@ interface LevelConfig {
   sky: { top: Hex; bottom: Hex };
   fuel: number;
   battery: number;
-  laser: number;              // seconds of charge
+  laser: number; // seconds of charge
   tools: ToolId[];
   orbit: { duration: number; asteroids: number; pirates: number };
   landingDir: [number, number, number]; // baked
   siteRange: [number, number]; // metres from landing, default [40, 110]
-  minerals: MineralSite[];    // baked: { id, type, x, z, mineralKind }
-  items: ItemSite[];          // baked: { id, moduleId, type, x, z, requires: ToolId[] }
-  parTime: number;            // seconds
-  music: TrackId;             // see section 9.4
+  minerals: MineralSite[]; // baked: { id, type, x, z, mineralKind }
+  items: ItemSite[]; // baked: { id, moduleId, type, x, z, requires: ToolId[] }
+  parTime: number; // seconds
+  music: TrackId; // see section 9.4
   recommended: ModuleId[];
 }
 ```
@@ -520,13 +524,13 @@ Levels are data. Adding a planet means adding a config and its i18n text, with n
 
 Site rules, from the POC:
 
-| Type | Terrain condition | Distance from landing |
-|---|---|---|
-| Surface | `y > seaY + 3` | Within `siteRange` |
-| Buried | `y > seaY + 6` | Within `siteRange` |
-| Underwater | `seaY - 8 < y < seaY - 3` | Within `siteRange` |
-| Any two sites | At least 35 m apart | |
-| Landing point | `y > seaY + 1` | |
+| Type          | Terrain condition         | Distance from landing |
+| ------------- | ------------------------- | --------------------- |
+| Surface       | `y > seaY + 3`            | Within `siteRange`    |
+| Buried        | `y > seaY + 6`            | Within `siteRange`    |
+| Underwater    | `seaY - 8 < y < seaY - 3` | Within `siteRange`    |
+| Any two sites | At least 35 m apart       |                       |
+| Landing point | `y > seaY + 1`            |                       |
 
 Later levels may set a wider `siteRange`, since a wider range costs more fuel.
 
@@ -534,20 +538,20 @@ Later levels may set a wider `siteRange`, since a wider range costs more fuel.
 
 Identity and physics come from the 2D game. Mineral counts are required minerals as surface / underwater / buried. Fuel values were calibrated with the reference pilot in Stage 5 (section 6.4). Battery, laser, wind and orbit values are the first-pass estimates until human playtests say otherwise.
 
-| # | Name | Code | World | Dist. (ly) | Gravity | Minerals S/U/B | Tools | Liquid | Wind | Fuel | Batt. | Laser (s) | Orbit (s / asteroids / pirates) |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | Verdania | XR-12d | Verdant 🌿 | 4.2 | 0.5 | 2/0/0 | None | Water | 2 | 60 | 0 | 0 | 30 / 25 / 1 |
-| 2 | Ferrum | HX-88b | Volcanic 🌋 | 8.7 | 0.9 | 3/0/0 | None | Lava | 4 | 85 | 0 | 0 | 33 / 30 / 2 |
-| 3 | Glacius | QN-04f | Frozen ❄️ | 15.3 | 1.3 | 3/1/1 | Turbines, laser | Water | 6 | 130 | 100 | 6 | 35 / 32 / 2 |
-| 4 | Aridus | VX-27c | Desert 🏜️ | 21.0 | 1.0 | 3/0/0 | None | None | 9 | 90 | 0 | 0 | 38 / 36 / 3 |
-| 5 | Caldera | ZT-61k | Volcanic 🌋 | 27.4 | 1.1 | 3/0/0 | None | Lava | 5 | 85 | 0 | 0 | 40 / 40 / 3 |
-| 6 | Maris | NR-15h | Oceanic 🌊 | 33.8 | 0.8 | 2/2/0 | Turbines | Water | 4 | 80 | 150 | 0 | 42 / 42 / 4 |
-| 7 | Cavus | KY-33e | Barren 🌑 | 41.2 | 1.2 | 3/0/1 | Laser | None | 0 | 105 | 0 | 6 | 44 / 45 / 4 |
-| 8 | Toxina | PL-70g | Toxic ☣️ | 48.6 | 1.0 | 3/1/0 | Turbines | Acid | 5 | 90 | 100 | 0 | 46 / 48 / 5 |
-| 9 | Crystalis | SD-09j | Crystalline 💎 | 55.1 | 1.3 | 2/1/1 | Turbines, laser | Water | 6 | 135 | 100 | 6 | 48 / 50 / 5 |
-| 10 | Procella | TV-42c | Storm 🌩️ | 63.7 | 1.5 | 4/0/0 | None | None | 14 | 120 | 0 | 0 | 50 / 52 / 6 |
-| 11 | Ferrox | MB-56b | Metallic ⚙️ | 72.3 | 1.3 | 2/2/1 | Turbines, laser | Water | 6 | 100 | 130 | 6 | 52 / 55 / 7 |
-| 12 | Terminus | WQ-19m | Frozen ❄️ | 88.9 | 1.6 | 2/2/2 | Turbines, laser | Water | 9 | 165 | 140 | 9 | 55 / 60 / 8 |
+| #   | Name      | Code   | World          | Dist. (ly) | Gravity | Minerals S/U/B | Tools           | Liquid | Wind | Fuel | Batt. | Laser (s) | Orbit (s / asteroids / pirates) |
+| --- | --------- | ------ | -------------- | ---------- | ------- | -------------- | --------------- | ------ | ---- | ---- | ----- | --------- | ------------------------------- |
+| 1   | Verdania  | XR-12d | Verdant 🌿     | 4.2        | 0.5     | 2/0/0          | None            | Water  | 2    | 60   | 0     | 0         | 30 / 25 / 1                     |
+| 2   | Ferrum    | HX-88b | Volcanic 🌋    | 8.7        | 0.9     | 3/0/0          | None            | Lava   | 4    | 85   | 0     | 0         | 33 / 30 / 2                     |
+| 3   | Glacius   | QN-04f | Frozen ❄️      | 15.3       | 1.3     | 3/1/1          | Turbines, laser | Water  | 6    | 130  | 100   | 6         | 35 / 32 / 2                     |
+| 4   | Aridus    | VX-27c | Desert 🏜️      | 21.0       | 1.0     | 3/0/0          | None            | None   | 9    | 90   | 0     | 0         | 38 / 36 / 3                     |
+| 5   | Caldera   | ZT-61k | Volcanic 🌋    | 27.4       | 1.1     | 3/0/0          | None            | Lava   | 5    | 85   | 0     | 0         | 40 / 40 / 3                     |
+| 6   | Maris     | NR-15h | Oceanic 🌊     | 33.8       | 0.8     | 2/2/0          | Turbines        | Water  | 4    | 80   | 150   | 0         | 42 / 42 / 4                     |
+| 7   | Cavus     | KY-33e | Barren 🌑      | 41.2       | 1.2     | 3/0/1          | Laser           | None   | 0    | 105  | 0     | 6         | 44 / 45 / 4                     |
+| 8   | Toxina    | PL-70g | Toxic ☣️       | 48.6       | 1.0     | 3/1/0          | Turbines        | Acid   | 5    | 90   | 100   | 0         | 46 / 48 / 5                     |
+| 9   | Crystalis | SD-09j | Crystalline 💎 | 55.1       | 1.3     | 2/1/1          | Turbines, laser | Water  | 6    | 135  | 100   | 6         | 48 / 50 / 5                     |
+| 10  | Procella  | TV-42c | Storm 🌩️       | 63.7       | 1.5     | 4/0/0          | None            | None   | 14   | 120  | 0     | 0         | 50 / 52 / 6                     |
+| 11  | Ferrox    | MB-56b | Metallic ⚙️    | 72.3       | 1.3     | 2/2/1          | Turbines, laser | Water  | 6    | 100  | 130   | 6         | 52 / 55 / 7                     |
+| 12  | Terminus  | WQ-19m | Frozen ❄️      | 88.9       | 1.6     | 2/2/2          | Turbines, laser | Water  | 9    | 165  | 140   | 9         | 55 / 60 / 8                     |
 
 Fuel started from the formula `1.2 * (20 + 25g + n(5 + 5g))`, rounded to 5, with `g` the gravity and `n` the number of minerals, and was then set from the pilot's measured use. On a planet whose tools are unlocked but not listed, the mission gets `UNLOCKED_BATTERY` = 60 and `UNLOCKED_LASER` = 6 s.
 
@@ -579,20 +583,20 @@ Each must hold for all 12 levels, in CI:
 
 **Results of the Stage 5 calibration** (reference pilot, no modules, 20 orbit seeds):
 
-| # | Level | Fuel | Fuel left | Pilot time | Par | Fuel used with all items |
-|---|---|---|---|---|---|---|
-| 1 | Verdania | 60 | 42% | 106 s | 140 s | 48 |
-| 2 | Ferrum | 85 | 32% | 117 s | 150 s | 64 |
-| 3 | Glacius | 130 | 35% | 132 s | 175 s | 96 |
-| 4 | Aridus | 90 | 32% | 121 s | 155 s | 78 |
-| 5 | Caldera | 85 | 32% | 114 s | 150 s | 71 |
-| 6 | Maris | 80 | 27% | 135 s | 175 s | 61 |
-| 7 | Cavus | 105 | 29% | 136 s | 180 s | 87 |
-| 8 | Toxina | 90 | 27% | 139 s | 180 s | 80 |
-| 9 | Crystalis | 135 | 32% | 146 s | 190 s | 122 |
-| 10 | Procella | 120 | 22% | 141 s | 185 s | 102 |
-| 11 | Ferrox | 100 | 24% | 151 s | 195 s | 85 |
-| 12 | Terminus | 165 | 17% | 186 s | 240 s | 137 |
+| #   | Level     | Fuel | Fuel left | Pilot time | Par   | Fuel used with all items |
+| --- | --------- | ---- | --------- | ---------- | ----- | ------------------------ |
+| 1   | Verdania  | 60   | 42%       | 106 s      | 140 s | 48                       |
+| 2   | Ferrum    | 85   | 32%       | 117 s      | 150 s | 64                       |
+| 3   | Glacius   | 130  | 35%       | 132 s      | 175 s | 96                       |
+| 4   | Aridus    | 90   | 32%       | 121 s      | 155 s | 78                       |
+| 5   | Caldera   | 85   | 32%       | 114 s      | 150 s | 71                       |
+| 6   | Maris     | 80   | 27%       | 135 s      | 175 s | 61                       |
+| 7   | Cavus     | 105  | 29%       | 136 s      | 180 s | 87                       |
+| 8   | Toxina    | 90   | 27%       | 139 s      | 180 s | 80                       |
+| 9   | Crystalis | 135  | 32%       | 146 s      | 190 s | 122                      |
+| 10  | Procella  | 120  | 22%       | 141 s      | 185 s | 102                      |
+| 11  | Ferrox    | 100  | 24%       | 151 s      | 195 s | 85                       |
+| 12  | Terminus  | 165  | 17%       | 186 s      | 240 s | 137                      |
 
 The planet part of a mission does not depend on the orbit seed, so all 20 seeds give the same fuel and time. The fuel left falls from about 40% to 17% across the campaign, and every level leaves room for its optional items. In orbit, a pilot that does nothing dies on most runs from level 4 on, and a simple dodging pilot survives all 12 levels with at most 1 hit, so the orbit values stay as they were. The pilot uses little battery because it sinks instead of swimming, so battery values wait for human playtests.
 
@@ -605,7 +609,7 @@ Calibration note from the POC: raising the escape altitude from 250 m to 700 m m
 - Level 1 is always unlocked. Level N+1 unlocks when level N is completed for the first time.
 - Completed levels can be replayed at any time.
 - Completing a level with tools in `level.tools` unlocks those tools everywhere.
-- Completing level 12 for the first time shows a congratulations screen and the final story beat.
+- Completing level 12 for the first time shows a congratulations screen, and its button leads into the ending (section 8.1).
 
 ### 7.2 Level selector
 
@@ -616,7 +620,7 @@ Each card shows a planet orb, designation, name, distance, gravity, stars, best 
 
 The numeric `id` is never displayed. A card shows a marker when the level still holds an unclaimed item, or a "new tool can reach something here" hint once a required tool has been unlocked. It does not reveal which item.
 
-Above the cards, a campaign summary shows planets completed and stars earned, for example "5 of 12 planets completed · 11 of 36 stars". Beside it, a route strip names the 12 planets in order, with those completed, the current one and the rest. The route is an `ol` with an `aria-label`, its current step has `aria-current="step"`, it shows names and never numbers, and it is replaced by a progress bar below 900 px. "Replay intro" sits at the end of the page. The look is in section 11.1.
+Above the cards, a campaign summary shows planets completed and stars earned, for example "5 of 12 planets completed · 11 of 36 stars". Beside it, a route strip names the 12 planets in order, with those completed, the current one and the rest. The route is an `ol` with an `aria-label`, its current step has `aria-current="step"`, it shows names and never numbers, and it is replaced by a progress bar below 900 px. "Replay intro" sits at the end of the page, and beside it "Replay ending" once level 12 has been completed. The look is in section 11.1.
 
 ### 7.3 Modules
 
@@ -626,51 +630,51 @@ Modules are permanent and are found as optional glowing items placed in levels.
 - Items never appear on the compass, and "use radar" and the distance report consider only required minerals. A radar pulse does show a beacon on any item in range, buried or not.
 - **Module signal.** A radar pulse also reads the nearest uncollected item that is not located yet (D-44):
 
-  | Distance to the item | Reading | What the player learns |
-  |---|---|---|
-  | `RADAR_STRONG_SIGNAL` or more | Weak | Something is out there. No distance or direction |
-  | Under `RADAR_STRONG_SIGNAL`, outside the radar radius | Strong | It is closer. No distance or direction |
-  | Inside the radar radius | Located | Beacon, distance, direction and site type |
-
+  | Distance to the item                                  | Reading | What the player learns                           |
+  | ----------------------------------------------------- | ------- | ------------------------------------------------ |
+  | `RADAR_STRONG_SIGNAL` or more                         | Weak    | Something is out there. No distance or direction |
+  | Under `RADAR_STRONG_SIGNAL`, outside the radar radius | Strong  | It is closer. No distance or direction           |
+  | Inside the radar radius                               | Located | Beacon, distance, direction and site type        |
   - A located item stays located for the whole mission. Its reading is separate from the compass and follows the lander. With several located items it shows the nearest.
   - The reading says when a located item needs a tool the mission does not have. Parked over a located buried item, the prompt says to dig or that a tool is missing.
   - The timed message follows this order, so that it never contradicts what the screen shows: mineral found, item located, distance to a buried mineral, strong signal, weak signal, no signal.
+
 - **Signal status.** The planet HUD always says one of these: no signals on this planet (the level has no items), module already recovered (all of the level's items are in storage), unknown signal (with the last reading, if any), or the located item. With every remaining item in cargo it shows only the cargo line.
 - When the last required mineral is collected with an item left on the planet, a timed message says so, and the player chooses whether to look for it or escape.
 - `applyLoadout` ignores a battery or laser module when its tool is not available in that mission. The briefing shows it as having no effect here.
 
-| ID | Name | Effect | Family |
-|---|---|---|---|
-| `fuel_tank_1` | Aux Fuel Tank Mk I | +15 fuel | Fuel |
-| `fuel_tank_2` | Aux Fuel Tank Mk II | +25 fuel | Fuel |
-| `battery_1` | Battery Cell Mk I | +40 battery | Battery |
-| `battery_2` | Battery Cell Mk II | +60 battery | Battery |
-| `laser_cap` | Laser Capacitor | +3 s laser | Laser |
-| `radar_array` | Radar Array | Radar radius 50 to 90 m, and an out-of-range pulse also shows the direction, for buried minerals and module signals | Radar |
-| `prospector` | Prospector Scanner | All minerals on the compass from the start, buried ones included | Radar |
-| `hull_plating` | Hull Plating | +1 HP | Hull |
-| `shield_1` | Asteroid Shield | Absorbs 1 orbit collision per mission | Shield |
-| `shield_2` | Asteroid Shield Mk II | Absorbs 2 orbit collisions per mission | Shield |
-| `gyro` | Gyro Stabilizer | Wind force x 0.5 | Flight |
-| `shocks` | Shock Absorbers | `SAFE_IMPACT` 10 to 14, `CRASH_IMPACT` 30 to 36 | Flight |
+| ID             | Name                  | Effect                                                                                                              | Family  |
+| -------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------- | ------- |
+| `fuel_tank_1`  | Aux Fuel Tank Mk I    | +15 fuel                                                                                                            | Fuel    |
+| `fuel_tank_2`  | Aux Fuel Tank Mk II   | +25 fuel                                                                                                            | Fuel    |
+| `battery_1`    | Battery Cell Mk I     | +40 battery                                                                                                         | Battery |
+| `battery_2`    | Battery Cell Mk II    | +60 battery                                                                                                         | Battery |
+| `laser_cap`    | Laser Capacitor       | +3 s laser                                                                                                          | Laser   |
+| `radar_array`  | Radar Array           | Radar radius 50 to 90 m, and an out-of-range pulse also shows the direction, for buried minerals and module signals | Radar   |
+| `prospector`   | Prospector Scanner    | All minerals on the compass from the start, buried ones included                                                    | Radar   |
+| `hull_plating` | Hull Plating          | +1 HP                                                                                                               | Hull    |
+| `shield_1`     | Asteroid Shield       | Absorbs 1 orbit collision per mission                                                                               | Shield  |
+| `shield_2`     | Asteroid Shield Mk II | Absorbs 2 orbit collisions per mission                                                                              | Shield  |
+| `gyro`         | Gyro Stabilizer       | Wind force x 0.5                                                                                                    | Flight  |
+| `shocks`       | Shock Absorbers       | `SAFE_IMPACT` 10 to 14, `CRASH_IMPACT` 30 to 36                                                                     | Flight  |
 
 Item placement:
 
-| Level | Item | Requires | Placement idea | Recommended modules for the level |
-|---|---|---|---|---|
-| 1 Verdania | `fuel_tank_1` | None | Far from the landing point | None |
-| 1 Verdania | `laser_cap` | Laser | Buried | None |
-| 2 Ferrum | `hull_plating` | None | Narrow ledge beside lava | None |
-| 3 Glacius | `battery_1` | Turbines | Deep lake | `fuel_tank_1` |
-| 4 Aridus | `radar_array` | Laser | Buried under dunes | `gyro` once owned |
-| 5 Caldera | `shocks` | None | High crater rim | `hull_plating` |
-| 6 Maris | `fuel_tank_2` | Turbines | Far lake bed | `battery_1` |
-| 7 Cavus | `shield_1` | Laser | Buried | `radar_array`, `laser_cap` |
-| 8 Toxina | `battery_2` | Turbines | Acid lake | `battery_1` |
-| 9 Crystalis | `gyro` | None | High ridge | `fuel_tank_2` |
-| 10 Procella | `shield_2` | None | Far, in strong wind | `gyro` |
-| 11 Ferrox | `prospector` | Laser | Buried, deep in the level | `fuel_tank_2`, `battery_2` |
-| 12 Terminus | None | | | `prospector`, `fuel_tank_2`, `gyro` |
+| Level       | Item           | Requires | Placement idea             | Recommended modules for the level   |
+| ----------- | -------------- | -------- | -------------------------- | ----------------------------------- |
+| 1 Verdania  | `fuel_tank_1`  | None     | Far from the landing point | None                                |
+| 1 Verdania  | `laser_cap`    | Laser    | Buried                     | None                                |
+| 2 Ferrum    | `hull_plating` | None     | Narrow ledge beside lava   | None                                |
+| 3 Glacius   | `battery_1`    | Turbines | Deep lake                  | `fuel_tank_1`                       |
+| 4 Aridus    | `radar_array`  | Laser    | Buried under dunes         | `gyro` once owned                   |
+| 5 Caldera   | `shocks`       | None     | High crater rim            | `hull_plating`                      |
+| 6 Maris     | `fuel_tank_2`  | Turbines | Far lake bed               | `battery_1`                         |
+| 7 Cavus     | `shield_1`     | Laser    | Buried                     | `radar_array`, `laser_cap`          |
+| 8 Toxina    | `battery_2`    | Turbines | Acid lake                  | `battery_1`                         |
+| 9 Crystalis | `gyro`         | None     | High ridge                 | `fuel_tank_2`                       |
+| 10 Procella | `shield_2`     | None     | Far, in strong wind        | `gyro`                              |
+| 11 Ferrox   | `prospector`   | Laser    | Buried, deep in the level  | `fuel_tank_2`, `battery_2`          |
+| 12 Terminus | None           |          |                            | `prospector`, `fuel_tank_2`, `gyro` |
 
 Verdania's `laser_cap` is the model for "going back pays off": a first-time player cannot reach it, and after Glacius they can.
 
@@ -750,51 +754,51 @@ How the conditions read: a collision on `dodger` includes one that a shield abso
 
 Each achievement has a tier, shown on its shield (section 11.1). Tiers are decoration: they change no rule and no score.
 
-| ID | Name | Tier | Condition |
-|---|---|---|---|
-| `first_steps` | First Steps | Bronze | Complete level 1 |
-| `feather` | Feather Touch | Silver | Land with impact under 2 m/s |
-| `no_scratch` | Not a Scratch | Silver | Complete a level with no HP lost |
-| `three_stars` | Top of the Class | Silver | Get 3 stars on any level |
-| `all_stars` | Star Chart | Gold | Get 3 stars on all 12 levels |
-| `fumes` | Running on Fumes | Silver | Complete a level with under 3% fuel |
-| `prospector_a` | Prospector | Bronze | Expose a buried mineral |
-| `one_shot` | One Shot | Silver | Expose a buried mineral having dug in only one place in that mission |
-| `diver` | Deep Diver | Bronze | Collect an underwater mineral |
-| `dodger` | Dodger | Silver | Finish orbit with no collision on level 6 or later |
-| `boost` | Pedal Down | Bronze | Finish orbit holding boost for at least 80% of it |
-| `collector` | Collector | Silver | Own 6 modules |
-| `full_bay` | Full Bay | Gold | Own all 12 modules |
-| `returning` | Worth the Trip | Bronze | Commit an item on a level already completed before |
-| `no_modules` | Bare Bones | Gold | Complete level 6 or later with an empty loadout |
-| `hopper` | Frog (hidden) | Bronze | Make 20 hops in one mission and complete it |
-| `boom` | Rapid Disassembly (hidden) | Bronze | Explode 10 times. Counted across failed runs. |
-| `last_world` | Before It's Too Late | Gold | Complete level 12 |
+| ID             | Name                       | Tier   | Condition                                                            |
+| -------------- | -------------------------- | ------ | -------------------------------------------------------------------- |
+| `first_steps`  | First Steps                | Bronze | Complete level 1                                                     |
+| `feather`      | Feather Touch              | Silver | Land with impact under 2 m/s                                         |
+| `no_scratch`   | Not a Scratch              | Silver | Complete a level with no HP lost                                     |
+| `three_stars`  | Top of the Class           | Silver | Get 3 stars on any level                                             |
+| `all_stars`    | Star Chart                 | Gold   | Get 3 stars on all 12 levels                                         |
+| `fumes`        | Running on Fumes           | Silver | Complete a level with under 3% fuel                                  |
+| `prospector_a` | Prospector                 | Bronze | Expose a buried mineral                                              |
+| `one_shot`     | One Shot                   | Silver | Expose a buried mineral having dug in only one place in that mission |
+| `diver`        | Deep Diver                 | Bronze | Collect an underwater mineral                                        |
+| `dodger`       | Dodger                     | Silver | Finish orbit with no collision on level 6 or later                   |
+| `boost`        | Pedal Down                 | Bronze | Finish orbit holding boost for at least 80% of it                    |
+| `collector`    | Collector                  | Silver | Own 6 modules                                                        |
+| `full_bay`     | Full Bay                   | Gold   | Own all 12 modules                                                   |
+| `returning`    | Worth the Trip             | Bronze | Commit an item on a level already completed before                   |
+| `no_modules`   | Bare Bones                 | Gold   | Complete level 6 or later with an empty loadout                      |
+| `hopper`       | Frog (hidden)              | Bronze | Make 20 hops in one mission and complete it                          |
+| `boom`         | Rapid Disassembly (hidden) | Bronze | Explode 10 times. Counted across failed runs.                        |
+| `last_world`   | Before It's Too Late       | Gold   | Complete level 12                                                    |
 
 ### 7.10 Mineral catalog
 
 Each planet has its own mineral kind, with a distinct shape **and** color, so a kind can be recognized without relying on color alone. All are built in code from primitives, with an emissive glow. Colors and names are first-pass and can be tuned in Stage 4.
 
-| Planet | Kind | i18n name | Shape | Color |
-|---|---|---|---|---|
-| Verdania | `verdanite` | Verdanite | Cluster of tall hexagonal prisms | Green `#4DE07A` |
-| Ferrum | `ferrumite` | Ferrumite | Stacked rough cubes | Rust `#D9682B` |
-| Glacius | `cryolite` | Cryolite | Single sharp, stretched octahedron | Ice blue `#9BE4FF` |
-| Aridus | `aridite` | Aridite | Fanned flat discs, like a desert rose | Sand `#E8C468` |
-| Caldera | `pyrolite` | Pyrolite | Jagged tetrahedral spikes | Red `#FF3B2F` |
-| Maris | `marisite` | Marisite | Cluster of smooth pearls | Teal `#2FD6C3` |
-| Cavus | `cavusite` | Cavusite | Dodecahedron geode, cracked open | Violet gray `#9A8FB5` |
-| Toxina | `toxinite` | Toxinite | Twisted thorns | Acid yellow `#C6F135` |
-| Crystalis | `prismatite` | Prismatite | Fan of long thin prisms | Magenta `#F04FD0` |
-| Procella | `stormite` | Stormite | Forked shards, like a lightning bolt | Electric blue `#3F7BFF` |
-| Ferrox | `ferroxite` | Ferroxite | Interlocked metal rings | Gold `#D9B23A` |
-| Terminus | `terminite` | Terminite | Large faceted icosahedron | Pale white `#F3F0FF` |
+| Planet    | Kind         | i18n name  | Shape                                 | Color                   |
+| --------- | ------------ | ---------- | ------------------------------------- | ----------------------- |
+| Verdania  | `verdanite`  | Verdanite  | Cluster of tall hexagonal prisms      | Green `#4DE07A`         |
+| Ferrum    | `ferrumite`  | Ferrumite  | Stacked rough cubes                   | Rust `#D9682B`          |
+| Glacius   | `cryolite`   | Cryolite   | Single sharp, stretched octahedron    | Ice blue `#9BE4FF`      |
+| Aridus    | `aridite`    | Aridite    | Fanned flat discs, like a desert rose | Sand `#E8C468`          |
+| Caldera   | `pyrolite`   | Pyrolite   | Jagged tetrahedral spikes             | Red `#FF3B2F`           |
+| Maris     | `marisite`   | Marisite   | Cluster of smooth pearls              | Teal `#2FD6C3`          |
+| Cavus     | `cavusite`   | Cavusite   | Dodecahedron geode, cracked open      | Violet gray `#9A8FB5`   |
+| Toxina    | `toxinite`   | Toxinite   | Twisted thorns                        | Acid yellow `#C6F135`   |
+| Crystalis | `prismatite` | Prismatite | Fan of long thin prisms               | Magenta `#F04FD0`       |
+| Procella  | `stormite`   | Stormite   | Forked shards, like a lightning bolt  | Electric blue `#3F7BFF` |
+| Ferrox    | `ferroxite`  | Ferroxite  | Interlocked metal rings               | Gold `#D9B23A`          |
+| Terminus  | `terminite`  | Terminite  | Large faceted icosahedron             | Pale white `#F3F0FF`    |
 
 A level's minerals are all of its planet's kind. The surface, underwater and buried placements change where it is, not what it is.
 
 ## 8. Story intro
 
-Ported from the 2D game, which is the reference for its look and feel. Reuse its SVG scenes, CSS motion and music rather than redoing them in 3D (D-08).
+The story plays as a 3D cinematic made from the game's own models (D-47). The SVG scenes ported from the 2D game stay only as its fallback: they show under `prefers-reduced-motion`, and if the 3D drawing is off or cannot be built. While the 3D code loads the player sees a dark picture, never the SVG scenes (D-49). Central Command narrates the story (D-49).
 
 **Behavior**
 
@@ -807,28 +811,41 @@ Ported from the 2D game, which is the reference for its look and feel. Reuse its
 
 **Story**, 6 paragraphs, each 9 s by default, auto-advancing. `INTRO_PARAGRAPH_DURATION` is tunable.
 
-| # | English | Spanish |
-|---|---|---|
-| 1 | In a distant future, technology has transformed human life beyond measure. We have colonized other planets and moons across the solar system, spreading our civilization far beyond Earth. | Hay en el futuro una época en que los avances tecnológicos han mejorado la vida de la humanidad de forma extraordinaria: hemos colonizado otros planetas y lunas del sistema solar, expandiendo nuestra civilización más allá de la Tierra. |
-| 2 | But such prosperity gave way to an age of relentless consumption. Fuel ran dry, even the most basic goods grew scarce, and war broke out over what little remained. An endless crisis. | Pero esa bonanza trajo consigo una era de consumo voraz. Los combustibles se agotaron, escasearon los bienes más básicos y estallaron los conflictos por controlar lo poco que quedaba. Una crisis sin fin. |
-| 3 | It was then that a noble calling was born: the space explorer. | Fue entonces cuando surgió un noble oficio: el del explorador espacial. |
-| 4 | Explorers travel in cutting-edge ships toward distant, untouched worlds. To endure voyages that last years, they slumber in deep-sleep chambers that spare them the journey — at the cost of their own lifespan. Yet the reward they chase is immense. | Los exploradores viajan en naves de última generación hacia planetas lejanos y jamás pisados. Para soportar travesías de años, duermen en cámaras de sueño profundo que les ahorran el viaje… al precio de acortarles la vida. Pero la recompensa que persiguen es inmensa. |
-| 5 | On those worlds they may find minerals once thought only theoretical, capable of generating energy with unmatched efficiency. | En esos mundos podrían hallar minerales que hasta hoy solo existían en la teoría, capaces de generar energía con una eficacia sin precedentes. |
-| 6 | Now you are one of them. Humanity places its future in your hands, and awaits your return… before it is too late. | Ahora tú eres uno de ellos. La humanidad confía su futuro a tus manos y espera tu regreso… antes de que sea demasiado tarde. |
+| #   | English                                                                                                                                                                                                                                                | Spanish                                                                                                                                                                                                                                                                     |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | In a distant future, technology has transformed human life beyond measure. We have colonized other planets and moons across the solar system, spreading our civilization far beyond Earth.                                                             | Hay en el futuro una época en que los avances tecnológicos han mejorado la vida de la humanidad de forma extraordinaria: hemos colonizado otros planetas y lunas del sistema solar, expandiendo nuestra civilización más allá de la Tierra.                                 |
+| 2   | But such prosperity gave way to an age of relentless consumption. Fuel ran dry, even the most basic goods grew scarce, and war broke out over what little remained. An endless crisis.                                                                 | Pero esa bonanza trajo consigo una era de consumo voraz. Los combustibles se agotaron, escasearon los bienes más básicos y estallaron los conflictos por controlar lo poco que quedaba. Una crisis sin fin.                                                                 |
+| 3   | It was then that a noble calling was born: the space explorer.                                                                                                                                                                                         | Fue entonces cuando surgió un noble oficio: el del explorador espacial.                                                                                                                                                                                                     |
+| 4   | Explorers travel in cutting-edge ships toward distant, untouched worlds. To endure voyages that last years, they slumber in deep-sleep chambers that spare them the journey — at the cost of their own lifespan. Yet the reward they chase is immense. | Los exploradores viajan en naves de última generación hacia planetas lejanos y jamás pisados. Para soportar travesías de años, duermen en cámaras de sueño profundo que les ahorran el viaje… al precio de acortarles la vida. Pero la recompensa que persiguen es inmensa. |
+| 5   | On those worlds they may find minerals once thought only theoretical, capable of generating energy with unmatched efficiency.                                                                                                                          | En esos mundos podrían hallar minerales que hasta hoy solo existían en la teoría, capaces de generar energía con una eficacia sin precedentes.                                                                                                                              |
+| 6   | Now you are one of them. Humanity places its future in your hands, and awaits your return… before it is too late.                                                                                                                                      | Ahora tú eres uno de ellos. La humanidad confía su futuro a tus manos y espera tu regreso… antes de que sea demasiado tarde.                                                                                                                                                |
 
 **Scenes**, a data-driven timeline where the active scene is the last whose `startParagraph` is at or below the current paragraph. Scene changes cross-fade over 900 ms.
 
-| Key | Starts at | Content |
-|---|---|---|
-| `space` | Start screen | Cosmos: planets with relief, twinkling stars in two parallax layers |
-| `city` | Paragraph 1 | City skyline, dusk to night. Windows vary per building and flicker before going dark, showing the energy crisis |
-| `departure` | Paragraph 3 | The ship leaves Earth, slow and one-directional. No exhaust flame |
-| `approach` | Paragraph 5 | The ship nears a new world |
+| Key         | Starts at    | Content                                                                                                         |
+| ----------- | ------------ | --------------------------------------------------------------------------------------------------------------- |
+| `space`     | Start screen | Cosmos: planets with relief, twinkling stars in two parallax layers                                             |
+| `city`      | Paragraph 1  | City skyline, dusk to night. Windows vary per building and flicker before going dark, showing the energy crisis |
+| `departure` | Paragraph 3  | The ship leaves Earth, slow and one-directional. No exhaust flame                                               |
+| `approach`  | Paragraph 5  | The ship nears a new world                                                                                      |
+
+**3D shots.** Each paragraph has one shot, and the scene keys above stay the story's timeline.
+
+| Shot              | When         | Content                                                                        |
+| ----------------- | ------------ | ------------------------------------------------------------------------------ |
+| `intro-title`     | Start screen | Verdania turning against the stars                                             |
+| `intro-city`      | Paragraph 1  | The camera comes down over a 3D city at dusk, with its windows lit             |
+| `intro-blackout`  | Paragraph 2  | The same city as its windows flicker and go dark, block by block               |
+| `intro-departure` | Paragraph 3  | The mothership leaves Earth behind. No exhaust flame                           |
+| `intro-sleep`     | Paragraph 4  | An explorer asleep in a deep-sleep chamber, with the stars going past a window |
+| `intro-mineral`   | Paragraph 5  | A mineral of the game, turning close to the camera, with a planet behind       |
+| `intro-arrival`   | Paragraph 6  | Orbit of Verdania: the bay door opens and the lander flies out                 |
 
 **Motion and text**
 
 - Paragraph entrances cycle bottom, right, center, top, left with a soft ease-out over 1.3 s.
-- Text stays light with a dark halo, so it is readable over any art and in both themes.
+- Each paragraph shows in the same box as the transmission of the ending (section 8.1), under the sender "Transmission · Central Command" (Spanish: "Transmisión · Comando Central"). The whole paragraph shows at once, without typing out, because it has only 9 s to be read.
+- The text stays light on the box's dark background, so it is readable over any art and in both themes.
 - Stars come from a deterministic hash, with no lattice pattern.
 - Ship animations are long and linear so they never appear to stop.
 - Exit has two stages over 1200 ms: the paragraph fades out, then the overlay dissolves to reveal the selector, and the music fades out with it.
@@ -837,9 +854,73 @@ Ported from the 2D game, which is the reference for its look and feel. Reuse its
 
 **Audio:** `frontend/public/audio/intro.mp3`, "Musical Atmo Sound" by Alien_I_Trust / Dimension X, Pixabay Content License, id 240618. Keep a `frontend/public/audio/CREDITS.md`, as the 2D game does.
 
-**Closing beat.** The congratulations screen shows the cosmos of the start screen behind a last line, which answers the end of the story. English: "Far behind you, one by one, the windows of the city light up again. It was not too late." Spanish: "Muy lejos, una a una, las ventanas de la ciudad vuelven a encenderse. No era demasiado tarde."
+The timing and the timeline live in `content/intro.ts`, and the shots in `content/cinematics.ts`. Following section 3.7, `intro/` only draws: the timers and the audio live in `app/`. The 3D drawing lives in `render/cinematics/`, and `app` passes it to `intro` and `ui` as a prop, loaded on demand as the mission is (spec 10.1).
 
-The timing and the timeline live in `content/intro.ts`. Following section 3.7, `intro/` only draws: the timers and the audio live in `app/`.
+### 8.1 The ending
+
+The first completion of level 12 looks like the end of the game: a montage, music that resolves and the credits. Only then does the story suddenly go on (D-48, D-50, D-51).
+
+1. **The false ending.** Five shots over the `farewell` track, each one coming out of black and ending in it.
+2. **The credits.** Over black, the credits rise slowly from the bottom of the screen for `OUTRO_CREDITS_MS`, 30 s. The `farewell` track goes on under them and fades out with the pause.
+3. **The pause.** `OUTRO_PAUSE_MS`, 3 s, of black and silence.
+4. **The transmission.** Suddenly the radio sounds and the first line types out over black. Then the ship fades in, alone, with its bay closed and its signal red. The `outro` track starts with the second line, low and tense, and grows until the wormhole.
+5. **The last shot.** The ship enters the wormhole and disappears, with no text, and the overlay dissolves to the selector.
+
+**The false ending**
+
+| #   | Shot                                                                                                            | Duration | Text in the box      |
+| --- | --------------------------------------------------------------------------------------------------------------- | -------- | -------------------- |
+| 1   | `outro-approach`: the lander nears the waiting mothership above Terminus, and the signal turns green            | 14 s     | The congratulations  |
+| 2   | `outro-earth`: Earth from space. On its night side, the lights of its cities come on one by one                 | 8 s      |                      |
+| 3   | `outro-near`: the lander arrives in front of the bay, and its door opens                                        | 7 s      |                      |
+| 4   | `outro-relight`: the city of the intro, whose windows light up again block by block as the camera rises over it | 9 s      | The line of the city |
+| 5   | `outro-dock`: the lander enters the bay and the door closes                                                     | 8 s      |                      |
+
+- The congratulations come from Central Command, in the box of the transmission: the title, one line and **Back to missions**. English: "Mission accomplished, explorer. Thanks to your effort, it was not too late for civilization. Now, come back to Earth." Spanish: "Misión cumplida, explorador. Gracias a tu esfuerzo no ha sido demasiado tarde para la civilización. Ahora, regresa a la Tierra."
+- After `OUTRO_CONGRATULATIONS_MS`, the length of shot 1, the box goes away and the montage goes on over the selector, as the intro does.
+- The line of the city shows in the same box, without the title or the button. English: "Far behind you, one by one, the windows of the city light up again." Spanish: "Muy lejos, una a una, las ventanas de la ciudad vuelven a encenderse."
+- **Back to missions** goes straight to the credits. It never skips the credits or what follows them, so that no player misses the surprise.
+
+**The credits**, in this order. Each label comes from i18n, and the names of the stack do not change with the language.
+
+| Label                                                                                                                    | Value                                                                |
+| ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| The game's title                                                                                                         |                                                                      |
+| Created by / Creado por                                                                                                  | The author                                                           |
+| Website / Sitio web                                                                                                      | The site                                                             |
+| Source code / Código fuente                                                                                              | The repository                                                       |
+| Made with / Hecho con                                                                                                    | TypeScript · React · Three.js · Vite · i18next · simplex-noise · Zod |
+| Tested with / Probado con                                                                                                | Vitest · Testing Library · Playwright · Cucumber                     |
+| Hosted with / Alojado con                                                                                                | AWS CDK · S3 · CloudFront                                            |
+| Music of the intro / Música de la intro                                                                                  | "Musical Atmo Sound", Alien_I_Trust / Dimension X (Pixabay)          |
+| The rest of the music and the sounds are generated by code. / El resto de la música y los sonidos se generan con código. |                                                                      |
+| Thanks for playing / Gracias por jugar                                                                                   |                                                                      |
+
+- The author, the site and the repository come from the build's settings, `VITE_CREDITS_AUTHOR`, `VITE_CREDITS_SITE_URL` and `VITE_CREDITS_REPO_URL` in `frontend/.env`, because no name, domain or address goes in source (D-15). A value that is missing or blank leaves its line out. The workflow passes them from the repository variables `CREDITS_AUTHOR`, `CREDITS_SITE_URL` and `CREDITS_REPO_URL`.
+- The credits are text only, with no links.
+
+**The transmission**
+
+| #   | Shot                                                                                          | Duration | English                                                                                               | Spanish                                                                                                            |
+| --- | --------------------------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| 1   | `outro-wait`: black for `OUTRO_WAIT_BLACK_MS`, 2.5 s, and then the ship alone, its signal red | 6 s      | Wait… new information is coming in.                                                                   | Espera… está llegando nueva información.                                                                           |
+| 2   | `outro-wormhole`: the wormhole opens beside the ship                                          | 11 s     | We have detected a wormhole near your position. It leads to a region of the galaxy even farther away. | Hemos detectado, cerca de tu posición, un agujero de gusano que conduce a una región aún más lejana de la galaxia. |
+| 3   | `outro-beyond`: an unknown planet, asteroids and pirates                                      | 11 s     | New planets to explore, new dangers, but also new chances to save the future of Earth.                | Nuevos planetas por explorar, nuevos peligros, pero también nuevas oportunidades de salvar el futuro de la Tierra. |
+| 4   | `outro-ready`: the camera passes along the ship, with the open wormhole waiting ahead         | 11 s     | For what you have achieved, you are reassigned. Once again we trust you with the future of everyone.  | Por tus logros, quedas reasignado. Te confiamos de nuevo el futuro de todos.                                       |
+| 5   | `outro-turn`: the ship turns toward the wormhole                                              | 7 s      | There is still time…                                                                                  | Aún hay tiempo…                                                                                                    |
+| —   | `outro-entry`: the ship stretches into the wormhole and disappears                            | 11 s     |                                                                                                       |                                                                                                                    |
+
+**Behavior**
+
+- The ending is an overlay with a **Skip** button, and `Esc` skips too. Skipping ends in the selector. The first time, Skip only appears with the first line of the transmission. Replay ending has it from the start, because the player already knows the surprise.
+- Music: `farewell` from the congratulations through the credits, silence through the pause and the first line, and `outro` from the second line until the selector. The first line opens with the `transmission` cue, and the wormhole's entry has the `wormhole` cue.
+- The clock of the false ending starts once the 3D picture is ready, so that the lander's approach is not lost to the load.
+- Lines type out at `OUTRO_TYPE_MS_PER_CHARACTER`. Assistive technology gets each whole line in a live region, and under `prefers-reduced-motion` the text simply appears.
+- Under `prefers-reduced-motion` each shot is one still picture, and the credits stand still and whole in the middle of the screen. If the 3D drawing is off or cannot be built, the shots play over the cosmos of the intro. The reduced flash setting removes the flash of the entry.
+- **Replay ending**, in the selector, is available once level 12 has been completed. It plays the whole ending. Over shot 1 the box holds the line of the congratulations, without the title or the button.
+- Under `--mode e2e` the 3D drawing stays off unless a scenario asks for it through `window.__e2eCinematics`, because drawing every frame of a controlled clock would make the earlier scenarios crawl (D-47).
+
+In development, `/?cinematic=intro` opens the intro and `/?cinematic=outro` opens the congratulations screen, without having to finish the game.
 
 ## 9. Art, rendering and audio
 
@@ -852,7 +933,7 @@ Stylized and code-generated, with no external 3D models or textures. The POC's s
 - **Lander, mothership, pirates:** low-poly, flat-shaded hard surfaces. The lander is a four-legged descent vehicle inspired by Soviet lunar landers: splayed legs with footpads, a gold descent stage over spherical tanks, a cabin ringed by upright tanks, a solar panel, a dish, a ladder and a main engine.
 - **Thrust feedback:** a flame under the engine while firing, orange for thrusters and blue for turbines, longer under boost, with a matching light.
 - **Minerals:** glowing and slowly rotating, with the shape and color of their kind (section 7.10). Optional items use one shared, clearly different look, so they are never mistaken for a required mineral.
-- **Mothership:** seen in a mission only from inside its bay (section 5.1): dark ribbed walls, lit strips, a cradle, a sliding door and a three-light signal above it. Its light comes from emissive materials, because adding a light would recompile the others (section 10.1). The intro's art keeps the ship's outside.
+- **Mothership:** seen in a mission only from inside its bay (section 5.1): dark ribbed walls, lit strips, a cradle, a sliding door and a three-light signal above it. Its light comes from emissive materials, because adding a light would recompile the others (section 10.1). The cinematics draw its outside: the rounded silhouette of the intro's art, low-poly, with the bay as a hangar on one side, so that the lander flies into the same bay the missions start from.
 - **Each world:** its own light color and its own particles in the air near the surface (pollen, ash, snow, dust and so on). With `prefers-reduced-motion`, the particles stay still.
 
 ### 9.2 Planet generation
@@ -881,50 +962,52 @@ Audio lives in the `app` layer. A pure function, `cuesFor(events, state)`, turns
 
 **Music.** Every level names a track, and tracks may be shared between levels. The full 12 do not need unique tracks, but at least 5 different ones must be used, so that the campaign audibly changes.
 
-| Track | Mood | Levels |
-|---|---|---|
-| `menu` | Calm, wide, hopeful | Level selector and other menus |
-| `discovery` | Curious, light | 1 Verdania, 6 Maris |
-| `heat` | Tense, low percussion | 2 Ferrum, 5 Caldera |
-| `ice` | Sparse, glassy, cold | 3 Glacius, 12 Terminus |
-| `dust` | Dry, slow, windy | 4 Aridus, 7 Cavus |
-| `hazard` | Uneasy, pulsing | 8 Toxina, 11 Ferrox |
-| `wonder` | Strange, shimmering | 9 Crystalis |
-| `storm` | Fast, driving | 10 Procella |
+| Track       | Mood                  | Levels                            |
+| ----------- | --------------------- | --------------------------------- |
+| `menu`      | Calm, wide, hopeful   | Level selector and other menus    |
+| `discovery` | Curious, light        | 1 Verdania, 6 Maris               |
+| `heat`      | Tense, low percussion | 2 Ferrum, 5 Caldera               |
+| `ice`       | Sparse, glassy, cold  | 3 Glacius, 12 Terminus            |
+| `dust`      | Dry, slow, windy      | 4 Aridus, 7 Cavus                 |
+| `hazard`    | Uneasy, pulsing       | 8 Toxina, 11 Ferrox               |
+| `wonder`    | Strange, shimmering   | 9 Crystalis                       |
+| `storm`     | Fast, driving         | 10 Procella                       |
+| `farewell`  | Warm, resolved        | The false ending and the credits  |
+| `outro`     | Tense, then rising    | The transmission and the wormhole |
 
 - A level's track starts at Launch and loops through the whole mission, including orbit. Tracks crossfade over about 1 s when screens change.
-- The intro keeps its own track (section 8). When it ends, the `menu` track fades in.
+- The intro keeps its own track (section 8). The ending has `farewell` and then `outro`, with silence between them (section 8.1). `outro` grows over its first bars, one layer at a time, so that it lasts the whole transmission before it loops. When the intro or the ending ends, the `menu` track fades in.
 - Short stings play on Mission Complete and on failure, replacing the track.
 
 **Sound effects**
 
-| Event or state | Sound | Type |
-|---|---|---|
-| Orbit collision | Metallic crash, varied by obstacle | One shot |
-| Shield absorbs a hit | Energy deflection | One shot |
-| Explosion | Deep blast with debris | One shot |
-| Soft landing | Light thud with leg creak | One shot |
-| Hard landing | Heavy impact with metal stress | One shot |
-| Lake bed hit | Muffled underwater thud | One shot |
-| Takeoff or hop | Engine ignition burst | One shot |
-| Submerging | Splash into muffled bubbles | One shot |
-| Surfacing | Water breaking | One shot |
-| Mineral collected | Rising chime | One shot |
-| Item collected | Longer, distinct chime | One shot |
-| Mineral exposed | Crack with a glassy ring | One shot |
-| Radar pulse | Ping: base pitch with nothing in range, higher for a strong module signal, highest when a mineral or module is in range | One shot |
-| Early-escape warning, low fuel, low battery | Warning beep, rate-limited | One shot |
-| Bay door opening | Low rumble with a final clunk | One shot |
-| Signal light turning green | Short beep, higher for the third | One shot |
-| Engine lighting for the exit | Engine ignition burst | One shot |
-| Lander airlock at the end of the launch | Hiss and clunk | One shot |
-| Achievement, UI click, UI back | Short UI sounds | One shot |
-| Thrusters firing | Engine roar | Loop |
-| Boost | Louder, higher engine | Loop |
-| Turbines running | Soft whir with bubbles | Loop |
-| Laser firing | Buzz and sizzle | Loop |
-| Wind on the planet | Air, with volume following wind strength | Loop |
-| Underwater ambience | Muffled low hum | Loop |
+| Event or state                              | Sound                                                                                                                   | Type     |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | -------- |
+| Orbit collision                             | Metallic crash, varied by obstacle                                                                                      | One shot |
+| Shield absorbs a hit                        | Energy deflection                                                                                                       | One shot |
+| Explosion                                   | Deep blast with debris                                                                                                  | One shot |
+| Soft landing                                | Light thud with leg creak                                                                                               | One shot |
+| Hard landing                                | Heavy impact with metal stress                                                                                          | One shot |
+| Lake bed hit                                | Muffled underwater thud                                                                                                 | One shot |
+| Takeoff or hop                              | Engine ignition burst                                                                                                   | One shot |
+| Submerging                                  | Splash into muffled bubbles                                                                                             | One shot |
+| Surfacing                                   | Water breaking                                                                                                          | One shot |
+| Mineral collected                           | Rising chime                                                                                                            | One shot |
+| Item collected                              | Longer, distinct chime                                                                                                  | One shot |
+| Mineral exposed                             | Crack with a glassy ring                                                                                                | One shot |
+| Radar pulse                                 | Ping: base pitch with nothing in range, higher for a strong module signal, highest when a mineral or module is in range | One shot |
+| Early-escape warning, low fuel, low battery | Warning beep, rate-limited                                                                                              | One shot |
+| Bay door opening                            | Low rumble with a final clunk                                                                                           | One shot |
+| Signal light turning green                  | Short beep, higher for the third                                                                                        | One shot |
+| Engine lighting for the exit                | Engine ignition burst                                                                                                   | One shot |
+| Lander airlock at the end of the launch     | Hiss and clunk                                                                                                          | One shot |
+| Achievement, UI click, UI back              | Short UI sounds                                                                                                         | One shot |
+| Thrusters firing                            | Engine roar                                                                                                             | Loop     |
+| Boost                                       | Louder, higher engine                                                                                                   | Loop     |
+| Turbines running                            | Soft whir with bubbles                                                                                                  | Loop     |
+| Laser firing                                | Buzz and sizzle                                                                                                         | Loop     |
+| Wind on the planet                          | Air, with volume following wind strength                                                                                | Loop     |
+| Underwater ambience                         | Muffled low hum                                                                                                         | Loop     |
 
 **Rules**
 
@@ -943,14 +1026,14 @@ Audio lives in the `app` layer. A pure function, `cuesFor(events, state)`, turns
 
 Target device: a mid-range laptop with integrated graphics, at 1080p.
 
-| Metric | Budget |
-|---|---|
-| Frame rate in mission | 60 fps, with 1% lows at or above 45 fps |
-| `step()` | Under 1 ms on average |
-| Largest single-frame stall in a mission | Under 50 ms |
-| Level load, from Launch to control | Under 2 s |
-| Initial JS bundle, compressed, excluding the lazily loaded mission code and audio | Under 300 KB |
-| Laser digging | Under 2 ms per frame |
+| Metric                                                                            | Budget                                  |
+| --------------------------------------------------------------------------------- | --------------------------------------- |
+| Frame rate in mission                                                             | 60 fps, with 1% lows at or above 45 fps |
+| `step()`                                                                          | Under 1 ms on average                   |
+| Largest single-frame stall in a mission                                           | Under 50 ms                             |
+| Level load, from Launch to control                                                | Under 2 s                               |
+| Initial JS bundle, compressed, excluding the lazily loaded mission code and audio | Under 300 KB                            |
+| Laser digging                                                                     | Under 2 ms per frame                    |
 
 **Known problems from the POC to solve up front:**
 
@@ -964,15 +1047,15 @@ Budgets must be measured in a visible window. Hidden or background tabs throttle
 
 **Measured by the owner, 2026-11-05, with `?perf` on a development build,** at 1920 x 1080 on an NVIDIA GeForce RTX. This is not the target device, which has integrated graphics. The readout covers the last 600 frames, and its load time leaves out downloading the mission code.
 
-| Level | Phase | Settings | fps | 1% lows | Worst frame | `step()` | Load | Within budget |
-|---|---|---|---|---|---|---|---|---|
-| Ferrum | Not recorded | Before shared lights | 99 | 47 | 22 ms | 0.039 ms | 431 ms | Yes |
-| Terminus | Descent | Before shared lights | 37 | 29 | 35 ms | 0.070 ms | 523 ms | **No** |
-| Terminus | Descent | Shared lights | 88 | 32 | 35 ms | 0.063 ms | 396 ms | **No: 1% lows** |
-| Terminus | Descent | Shared lights, pixel ratio 1 | 138 | 57 | 28 ms | 0.052 ms | 389 ms | Yes |
-| Terminus | Descent | Shared lights, planet detail 40 | 102 | 47 | 21 ms | 0.053 ms | 141 ms | Yes |
-| Terminus | Orbit | Pixel ratio capped at 1 | 144 | 134 | 8 ms | 0.059 ms | 388 ms | Yes |
-| Terminus | Surface | Pixel ratio capped at 1 | 144 | 132 | 8 ms | 0.102 ms | 396 ms | Yes |
+| Level    | Phase        | Settings                        | fps | 1% lows | Worst frame | `step()` | Load   | Within budget   |
+| -------- | ------------ | ------------------------------- | --- | ------- | ----------- | -------- | ------ | --------------- |
+| Ferrum   | Not recorded | Before shared lights            | 99  | 47      | 22 ms       | 0.039 ms | 431 ms | Yes             |
+| Terminus | Descent      | Before shared lights            | 37  | 29      | 35 ms       | 0.070 ms | 523 ms | **No**          |
+| Terminus | Descent      | Shared lights                   | 88  | 32      | 35 ms       | 0.063 ms | 396 ms | **No: 1% lows** |
+| Terminus | Descent      | Shared lights, pixel ratio 1    | 138 | 57      | 28 ms       | 0.052 ms | 389 ms | Yes             |
+| Terminus | Descent      | Shared lights, planet detail 40 | 102 | 47      | 21 ms       | 0.053 ms | 141 ms | Yes             |
+| Terminus | Orbit        | Pixel ratio capped at 1         | 144 | 134     | 8 ms        | 0.059 ms | 388 ms | Yes             |
+| Terminus | Surface      | Pixel ratio capped at 1         | 144 | 132     | 8 ms        | 0.102 ms | 396 ms | Yes             |
 
 The 144 fps look like the monitor's refresh limit. The high part of the descent is the most expensive moment, when the planet fills the screen, and its cost follows the number of pixels. So the pixel ratio stays capped at 1 unless a player chooses High (D-24, D-29). An integrated graphics card, the target device, is still to be measured.
 
@@ -984,8 +1067,15 @@ One `localStorage` key, `se3d_save`, validated with zod and versioned:
 {
   "version": 1,
   "introSeen": true,
-  "settings": { "language": "es", "theme": "dark", "playerName": "Explorer", "quality": "medium",
-                "musicVolume": 0.5, "sfxVolume": 0.8, "reducedFlash": false },
+  "settings": {
+    "language": "es",
+    "theme": "dark",
+    "playerName": "Explorer",
+    "quality": "medium",
+    "musicVolume": 0.5,
+    "sfxVolume": 0.8,
+    "reducedFlash": false
+  },
   "tools": ["turbines", "laser"],
   "levels": {
     "1": { "completions": 3, "bestScore": 2450, "bestTime": 150.2, "stars": 2 }
@@ -1037,20 +1127,20 @@ Latest two versions of Chrome, Edge, Firefox and Safari, with WebGL2. Without We
 
 **Mission HUD**
 
-| Element | Shown in |
-|---|---|
-| HP, shield charges | All live states |
-| Planet and phase name | All live states |
-| Distance to atmosphere (%) and boost state | Orbit |
-| Altitude, vertical speed, impact speed with safe limit (green or red, with a text label) | Planet |
-| Gravity multiplier, thrusters or turbines | Planet |
-| Fuel gauge with an escape reserve mark | Planet |
-| Battery and laser gauges | Planet, when the tool is available |
-| Wind arrow and strength | Planet, airborne and out of water |
-| Compass: arrow, distance, type | Planet |
-| Minerals `n / total`, cargo items | Planet |
-| Module signal status, and the last distance to a buried mineral (section 7.3) | Planet |
-| Short prompts (contextual, see below) | All live states |
+| Element                                                                                  | Shown in                           |
+| ---------------------------------------------------------------------------------------- | ---------------------------------- |
+| HP, shield charges                                                                       | All live states                    |
+| Planet and phase name                                                                    | All live states                    |
+| Distance to atmosphere (%) and boost state                                               | Orbit                              |
+| Altitude, vertical speed, impact speed with safe limit (green or red, with a text label) | Planet                             |
+| Gravity multiplier, thrusters or turbines                                                | Planet                             |
+| Fuel gauge with an escape reserve mark                                                   | Planet                             |
+| Battery and laser gauges                                                                 | Planet, when the tool is available |
+| Wind arrow and strength                                                                  | Planet, airborne and out of water  |
+| Compass: arrow, distance, type                                                           | Planet                             |
+| Minerals `n / total`, cargo items                                                        | Planet                             |
+| Module signal status, and the last distance to a buried mineral (section 7.3)            | Planet                             |
+| Short prompts (contextual, see below)                                                    | All live states                    |
 
 The escape reserve mark comes from a small simulation of a full-thrust climb from the ground to the escape altitude, including drag, with the mission's parameters.
 
@@ -1070,26 +1160,26 @@ This covers the level selector, briefing, dossier, settings, storage, leaderboar
 
 **Tokens.** They live in `ui/styles.css`, in the `:root` block for light and in the `.night, :root[data-theme='dark']` block for dark. Colors are written as lowercase hex, because the contrast tests read them that way.
 
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `--color-bg` | `#f4f5fa` | `#080a16` | Page |
-| `--color-surface` | `#ffffff` | `#0f1327` | Cards, dialogs |
-| `--color-surface-2` | `#eceef8` | `#151a33` | Inputs, tiles, cards inside dialogs |
-| `--color-surface-3` | `#dfe3f4` | `#1d2345` | Bars, switch track, toast |
-| `--color-line` | `rgb(20 22 43 / 12%)` | `rgb(159 176 255 / 16%)` | Decorative dividers only |
-| `--color-border` | `#6a6f8f` | `#7078a8` | Controls, at least 3:1 |
-| `--color-text` | `#14162b` | `#eef0ff` | |
-| `--color-muted` | `#4a4f6e` | `#aeb4d6` | |
-| `--color-accent` | `#2f3fb5` | `#9fb0ff` | |
-| `--color-accent-text` | `#ffffff` | `#0b0d1c` | |
-| `--color-accent-soft` | `rgb(47 63 181 / 9%)` | `rgb(159 176 255 / 13%)` | Hover, selected, hint background |
-| `--color-star-fill` | `#f5b93a` | `#ffc857` | |
-| `--color-star-stroke` | `#8f6100` | `#ffc857` | The light fill alone is too faint, so its outline carries the 3:1 |
-| `--color-success` | `#0a7361` | `#5ee0c1` | |
-| `--color-danger` | `#b3261e` | `#ff9a9a` | |
-| `--color-scrim` | `rgb(20 22 43 / 52%)` | `rgb(4 5 12 / 74%)` | Behind menu dialogs |
-| `--shadow-dialog` | `0 24px 60px rgb(20 22 43 / 22%)` | `0 24px 60px rgb(0 0 0 / 55%)` | Menus only |
-| `--color-locked-1/2/3` | `#d5d9ea` `#a9afcb` `#6f7595` | `#5b6190` `#2c3157` `#12152b` | Locked planet orb |
+| Token                  | Light                             | Dark                           | Use                                                               |
+| ---------------------- | --------------------------------- | ------------------------------ | ----------------------------------------------------------------- |
+| `--color-bg`           | `#f4f5fa`                         | `#080a16`                      | Page                                                              |
+| `--color-surface`      | `#ffffff`                         | `#0f1327`                      | Cards, dialogs                                                    |
+| `--color-surface-2`    | `#eceef8`                         | `#151a33`                      | Inputs, tiles, cards inside dialogs                               |
+| `--color-surface-3`    | `#dfe3f4`                         | `#1d2345`                      | Bars, switch track, toast                                         |
+| `--color-line`         | `rgb(20 22 43 / 12%)`             | `rgb(159 176 255 / 16%)`       | Decorative dividers only                                          |
+| `--color-border`       | `#6a6f8f`                         | `#7078a8`                      | Controls, at least 3:1                                            |
+| `--color-text`         | `#14162b`                         | `#eef0ff`                      |                                                                   |
+| `--color-muted`        | `#4a4f6e`                         | `#aeb4d6`                      |                                                                   |
+| `--color-accent`       | `#2f3fb5`                         | `#9fb0ff`                      |                                                                   |
+| `--color-accent-text`  | `#ffffff`                         | `#0b0d1c`                      |                                                                   |
+| `--color-accent-soft`  | `rgb(47 63 181 / 9%)`             | `rgb(159 176 255 / 13%)`       | Hover, selected, hint background                                  |
+| `--color-star-fill`    | `#f5b93a`                         | `#ffc857`                      |                                                                   |
+| `--color-star-stroke`  | `#8f6100`                         | `#ffc857`                      | The light fill alone is too faint, so its outline carries the 3:1 |
+| `--color-success`      | `#0a7361`                         | `#5ee0c1`                      |                                                                   |
+| `--color-danger`       | `#b3261e`                         | `#ff9a9a`                      |                                                                   |
+| `--color-scrim`        | `rgb(20 22 43 / 52%)`             | `rgb(4 5 12 / 74%)`            | Behind menu dialogs                                               |
+| `--shadow-dialog`      | `0 24px 60px rgb(20 22 43 / 22%)` | `0 24px 60px rgb(0 0 0 / 55%)` | Menus only                                                        |
+| `--color-locked-1/2/3` | `#d5d9ea` `#a9afcb` `#6f7595`     | `#5b6190` `#2c3157` `#12152b`  | Locked planet orb                                                 |
 
 Shapes: radius 12 for controls, 14 to 20 for cards and tiles, 28 for dialogs. Spacing: 4, 8, 12, 16, 24, 32, 48. Touch targets are at least 44 px. These are visual values, so they stay in CSS and not in `core/constants.ts`.
 
@@ -1113,11 +1203,11 @@ Shapes: radius 12 for controls, 14 to 20 for cards and tiles, 28 for dialogs. Sp
 
 **Achievement shields.**
 
-| State | When | Look |
-|---|---|---|
-| `earned` | It has a date | Metal rim in the tier's color, dark enamel face in both themes, glyph in the tier's light tone, chevrons |
-| `locked` | Not earned, not concealed | Dashed outline, surface fill, muted glyph, small lock |
-| `hidden` | Concealed | The same as locked, with `?` in place of the glyph |
+| State    | When                      | Look                                                                                                     |
+| -------- | ------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `earned` | It has a date             | Metal rim in the tier's color, dark enamel face in both themes, glyph in the tier's light tone, chevrons |
+| `locked` | Not earned, not concealed | Dashed outline, surface fill, muted glyph, small lock                                                    |
+| `hidden` | Concealed                 | The same as locked, with `?` in place of the glyph                                                       |
 
 Bronze has 1 chevron, silver 2 and gold 3, so a tier is never shown by color alone (section 10.3). Each `li` keeps its `aria-label` and the shield is `aria-hidden`. The state also reads as text: the earned date, or "Locked". The screen shows a progress bar and a count per tier. The grid has 6 columns on desktop and 2 on compact, and the earned date never wraps.
 
@@ -2456,33 +2546,113 @@ Feature: Module signals
     Then the prompt is "hopSignal"
 ```
 
+### 12.16 Cinematics
+
+```gherkin
+@ui
+Feature: Cinematics
+
+  @CIN-01
+  Scenario: The story draws its shots in 3D
+    Given a new save and the cinematics on
+    When the player presses Begin
+    Then the 3D shot "intro-city" is drawn behind the story
+
+  @CIN-02
+  Scenario: Reduced motion keeps the drawn scenes
+    Given the system prefers reduced motion
+    And a new save and the cinematics on
+    When the player presses Begin
+    Then no 3D shot is drawn
+    And the active scene is "city"
+
+  @CIN-03
+  Scenario: The congratulations screen leads into the credits
+    Given level 12 has never been completed
+    When level 12 is completed
+    Then a congratulations screen is shown
+    When the player presses Back to missions
+    Then the credits roll
+    And the ending cannot be skipped yet
+
+  @CIN-04
+  Scenario: The ending plays to the selector
+    Given the ending is replayed
+    When the false ending and the credits pass
+    Then each line of the transmission shows in order
+    And the overlay dissolves after the last shot
+    And the level selector shows
+
+  @CIN-05
+  Scenario: The ending can be skipped
+    Given the ending is replayed
+    When the player presses Skip
+    Then the level selector shows
+
+  @CIN-06
+  Scenario: The ending changes its music for the surprise
+    Given the ending is replayed
+    Then the music track is "farewell"
+    When the false ending and the credits pass
+    And the first line of the transmission passes
+    Then the music track is "outro"
+    When the player presses Skip
+    Then the music track is "menu"
+
+  @CIN-07
+  Scenario Outline: Replay ending needs the last level
+    Given a save where level 12 <state>
+    Then the Replay ending control is <shown>
+
+    Examples:
+      | state             | shown     |
+      | was completed     | shown     |
+      | was not completed | not shown |
+
+  @CIN-08
+  Scenario: The transmission follows the language
+    Given the language is Spanish and the ending is replayed
+    When the false ending and the credits pass
+    Then the transmission line 1 is in Spanish
+
+  @CIN-09
+  Scenario: The credits roll between the false ending and the transmission
+    Given the ending is replayed
+    When the false ending passes
+    Then the credits roll
+    And no line of the transmission shows
+    When the credits pass
+    Then the transmission line 1 shows
+```
+
 ## 13. Unit tests
 
 Scenarios cover behavior end to end. Unit tests cover the pure functions directly. Each area below needs its tests before its code.
 
-| ID | Module | What to test |
-|---|---|---|
-| T-FLT | `core/flight` | Gravity, thrust, drag and wind integration. `impact` formula. Landing classification at each threshold boundary. Hop rules. In-water test at the boundary. Burn rates. |
-| T-TER | `core/terrain` | `height()` is deterministic per seed. `groundY` matches the local-frame mapping. `craterDepth` at center, edge and outside. Crater merge rule. Patch regeneration leaves `groundY` unchanged. |
-| T-ORB | `core/orbit` | Sphere collision. Field wrap on both axes. Spawn within limits. Same seed gives the same obstacles. |
-| T-TOOL | `core/tools` | Radar range and rounding. Cooldown. Detection state. Digging rate and charge. Exposure rule. |
-| T-MIS | `core/mission` | Every state transition, including illegal ones. Escape arming. Stranded timers, and their reset when conditions change. Event emission. |
-| T-LOAD | `meta/loadout` | `applyLoadout` for each module and for stacking. No mutation of level data. 3-slot limit. |
-| T-PROG | `meta/progress` | Unlocking. Tool unlocking. `commit` for each ending. Item removal. Mineral totals. |
-| T-SCORE | `meta/score` | Formula, floors, boundaries. Stars. Best-result rules. Top 10 ordering and ties (older run stays ahead). Campaign total. |
-| T-ACH | `meta/achievements` | Every achievement's true and false cases. Already-unlocked achievements stay unchanged. |
-| T-SAVE | `app/persistence` | Parse, validate, partial recovery, migrations, tampering, unavailable storage. |
-| T-CON | `content` | Schema and integrity rules of section 12.14. |
-| T-I18N | `i18n` | Same keys, no empty values, interpolation variables match. |
-| T-INTRO | `intro` | Scene selection by paragraph. Seen flag rules. |
-| T-AUDIO | `app/audio` | `cuesFor` for every event in section 9.4. Loops start and stop with their state. Warnings are rate-limited. Every level's track exists in the catalog. |
-| T-ARCH | Build | ESLint import rules. `core` and `meta` build with no DOM types. |
-| T-VM | `app/viewmodels` | Every viewmodel, from state to what the screen shows. |
-| T-UI | `ui` | Each component with React Testing Library: what it shows for its props, and which callback each control calls. |
-| T-LOOK | `ui/styles.css`, `app/screens/StyleGuide.tsx` | Every text and control pair of section 11.1 in both themes, `.night` equal to dark, fonts present and credited, no `100vh`, no `backdrop-filter`. The style guide shows every token, icon, world, achievement and `ui` component, stores nothing, and is absent from the production build. |
-| T-RENDER | `render` pure functions | Camera blend, fog curve, phase blending, color ramp. The bay's distance and the launch camera. The orbit attitude, with the lander's center on the collision sphere. |
-| T-LAUNCH | `content/launch`, `app` | The steps of the timeline at each boundary, on the full and the short launch. The timeline adds up to `DEPARTURE_TIME`. A restart plays the short one. Sounds and prompts follow the steps. |
-| T-TEST | `features/support` | Active scenario filter. Every active ID exists in a `.feature` file. |
+| ID       | Module                                                                         | What to test                                                                                                                                                                                                                                                                                                                           |
+| -------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T-FLT    | `core/flight`                                                                  | Gravity, thrust, drag and wind integration. `impact` formula. Landing classification at each threshold boundary. Hop rules. In-water test at the boundary. Burn rates.                                                                                                                                                                 |
+| T-TER    | `core/terrain`                                                                 | `height()` is deterministic per seed. `groundY` matches the local-frame mapping. `craterDepth` at center, edge and outside. Crater merge rule. Patch regeneration leaves `groundY` unchanged.                                                                                                                                          |
+| T-ORB    | `core/orbit`                                                                   | Sphere collision. Field wrap on both axes. Spawn within limits. Same seed gives the same obstacles.                                                                                                                                                                                                                                    |
+| T-TOOL   | `core/tools`                                                                   | Radar range and rounding. Cooldown. Detection state. Digging rate and charge. Exposure rule.                                                                                                                                                                                                                                           |
+| T-MIS    | `core/mission`                                                                 | Every state transition, including illegal ones. Escape arming. Stranded timers, and their reset when conditions change. Event emission.                                                                                                                                                                                                |
+| T-LOAD   | `meta/loadout`                                                                 | `applyLoadout` for each module and for stacking. No mutation of level data. 3-slot limit.                                                                                                                                                                                                                                              |
+| T-PROG   | `meta/progress`                                                                | Unlocking. Tool unlocking. `commit` for each ending. Item removal. Mineral totals.                                                                                                                                                                                                                                                     |
+| T-SCORE  | `meta/score`                                                                   | Formula, floors, boundaries. Stars. Best-result rules. Top 10 ordering and ties (older run stays ahead). Campaign total.                                                                                                                                                                                                               |
+| T-ACH    | `meta/achievements`                                                            | Every achievement's true and false cases. Already-unlocked achievements stay unchanged.                                                                                                                                                                                                                                                |
+| T-SAVE   | `app/persistence`                                                              | Parse, validate, partial recovery, migrations, tampering, unavailable storage.                                                                                                                                                                                                                                                         |
+| T-CON    | `content`                                                                      | Schema and integrity rules of section 12.14.                                                                                                                                                                                                                                                                                           |
+| T-I18N   | `i18n`                                                                         | Same keys, no empty values, interpolation variables match.                                                                                                                                                                                                                                                                             |
+| T-INTRO  | `intro`                                                                        | Scene selection by paragraph. Seen flag rules.                                                                                                                                                                                                                                                                                         |
+| T-AUDIO  | `app/audio`                                                                    | `cuesFor` for every event in section 9.4. Loops start and stop with their state. Warnings are rate-limited. Every level's track exists in the catalog.                                                                                                                                                                                 |
+| T-ARCH   | Build                                                                          | ESLint import rules. `core` and `meta` build with no DOM types.                                                                                                                                                                                                                                                                        |
+| T-VM     | `app/viewmodels`                                                               | Every viewmodel, from state to what the screen shows.                                                                                                                                                                                                                                                                                  |
+| T-UI     | `ui`                                                                           | Each component with React Testing Library: what it shows for its props, and which callback each control calls.                                                                                                                                                                                                                         |
+| T-LOOK   | `ui/styles.css`, `app/screens/StyleGuide.tsx`                                  | Every text and control pair of section 11.1 in both themes, `.night` equal to dark, fonts present and credited, no `100vh`, no `backdrop-filter`. The style guide shows every token, icon, world, achievement and `ui` component, stores nothing, and is absent from the production build.                                             |
+| T-RENDER | `render` pure functions                                                        | Camera blend, fog curve, phase blending, color ramp. The bay's distance and the launch camera. The orbit attitude, with the lander's center on the collision sphere.                                                                                                                                                                   |
+| T-LAUNCH | `content/launch`, `app`                                                        | The steps of the timeline at each boundary, on the full and the short launch. The timeline adds up to `DEPARTURE_TIME`. A restart plays the short one. Sounds and prompts follow the steps.                                                                                                                                            |
+| T-CINEMA | `content/cinematics`, `render/calc/cinematic`, `render/models`, `app`, `intro` | A shot for every paragraph and line. The clock, fades and paths of a shot at their boundaries. The ship disappears at the end of the entry. The models of the ship and the wormhole. The ending's state machine, its montage and its music. The credits and the build settings they read. Its overlay and how `RootScreen` reaches it. |
+| T-TEST   | `features/support`                                                             | Active scenario filter. Every active ID exists in a `.feature` file.                                                                                                                                                                                                                                                                   |
 
 Coverage target: 90% lines in `core` and `meta`. No coverage target for meshes, materials and shaders in `render`.
 
@@ -2513,7 +2683,7 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 - Flight, landing, hopping, wind, water, turbines, terrain and craters, radar, laser, multiple minerals, escape, failure causes, orbit.
 - Reference pilot, playing a fixture level in Node.
 
-**Done when:** the pilot completes the fixture level in Node. Scenarios: ORB-01 to ORB-07, ORB-09 to ORB-11, FLT-*, WAT-01 to WAT-07, MIN-*, ESC-*. Tests: T-FLT, T-TER, T-ORB, T-TOOL, T-MIS.
+**Done when:** the pilot completes the fixture level in Node. Scenarios: ORB-01 to ORB-07, ORB-09 to ORB-11, FLT-_, WAT-01 to WAT-07, MIN-_, ESC-*. Tests: T-FLT, T-TER, T-ORB, T-TOOL, T-MIS.
 
 ### Stage 2: Rendering and vertical slice
 
@@ -2572,7 +2742,7 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 - Leaderboard screen stored in the save, player name.
 - Achievements, toasts, achievements screen.
 
-**Done when:** scenarios SCO-*, ACH-* and SAV-05 pass.
+**Done when:** scenarios SCO-_, ACH-_ and SAV-05 pass.
 
 ### Stage 7: Story intro
 
@@ -2639,6 +2809,18 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 
 **Done when:** T-LAUNCH passes, `npm run ci` passes, and the owner has looked at a launch and at orbit on a real level.
 
+### Stage 9.8: 3D cinematics
+
+**Goal:** the intro and the ending play in 3D, and the ending opens the way to a farther region (section 8, D-47, D-48). The new planets of that region are not part of this stage.
+
+- The cinematic player, and its loading on demand.
+- The outside of the mothership, the city, the deep-sleep chamber and the wormhole.
+- The shots of the intro over the fallback of SVG scenes.
+- The false ending with its montage, the credits, the transmission, the entry into the wormhole and Replay ending.
+- The `farewell` and `outro` tracks and the `transmission` and `wormhole` cues.
+
+**Done when:** scenarios CIN-* and T-CINEMA pass, `npm run ci` passes, no performance budget regresses, and the owner has watched both with sound, in both languages.
+
 ### Stage 10: Release
 
 **Goal:** public version 1.0. This is the stage where `infra` gets built.
@@ -2654,94 +2836,99 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 
 ### Decisions made
 
-| ID | Decision | Reason |
-|---|---|---|
-| D-01 | Turbines switch automatically, with no mode key | The POC worked this way and it plays well. The 2D game's `m` key adds a step without adding a choice. |
-| D-02 | Fixed level layouts, not random per run | Learnable levels, fair scores and provable solvability. The POC's random placement was only for testing variety. |
-| D-03 | Modules are permanent, found once, with 3 loadout slots, and stack | Permanent items match "go back for it", and slots create the choice. Consumables would mean grinding the same level for supplies. |
-| D-04 | 3 HP, plus modules | Validated in the POC. |
-| D-05 | Progress, scores and the leaderboard are stored in `localStorage`, with no backend | Owner's decision. |
-| D-06 | Minerals have no use beyond being required to complete a level, and there are many kinds with different shapes and colors | Owner's decision. |
-| D-07 | Every level has music, which may vary between levels, plus sound effects for all key events | Owner's decision. |
-| D-08 | The intro stays 2D (SVG and CSS) | It already exists, looks good and matches "as in the original". A 3D version adds cost and no story value. |
-| D-10 | Fuel starts counting at descent, and orbit is free | Validated in the POC. Orbit is about dodging, and the planet is about fuel. |
-| D-09 | There is no character named Roger | Owner's decision. The lander is "the lander", and the player is "you". |
-| D-11 | Radar is free, and the laser is the limited resource | Radar exists to make the laser worth aiming. The owner stated that relationship directly. |
-| D-12 | Monorepo with `frontend` and `infra` workspaces. Frontend is built first, and infra in Stage 10 | Owner's decision. |
-| D-14 | Score is the main metric, and best time is kept per level | The 2D game's only goal was best time, and this game asks for a points board. |
-| D-15 | Hosting is a private S3 bucket behind CloudFront on a subdomain, with an existing hosted zone and wildcard certificate. The infrastructure is AWS CDK and is deployed only from a local machine. Its AWS values and the subdomain live only in `infra/.env`, and Claude neither reads that file nor deploys | Owner's decision on 2026-11-05. The stack is this repo's own, modeled on the arcade monorepo's, whose shared package this repo cannot import. |
-| D-16 | The repository is local for now, and `npm run ci` is the gate. The owner adds the remote | Owner's decision. The workflow of D-33 exists before the remote, and so has not run yet. |
-| D-33 | Every new commit on `main` in the remote publishes the frontend, by merge or push, once `npm run ci` passes. The workflow never touches the infrastructure. It reads its AWS keys, region, bucket and distribution from GitHub secrets | Owner's decision on 2026-11-05. A workflow cannot read a `.env` that is not in the repository, so these secrets are the one place outside `.env` that holds such values. |
-| D-34 | Only hashed files under `assets/` are cached as immutable. Everything else revalidates on each load | A new deployment must reach players at once, and the music and sound files keep their names between builds. |
-| D-36 | The CSP allows no `eval`, and `zod` runs in its `jitless` mode | `zod` otherwise tries `new Function` to compile its checks, and the browser reports each refusal. Its checks run only when loading saves and level data, so the slower mode costs nothing a player would notice. |
-| D-35 | A path that does not exist gets `index.html` with status 404, not 200 | The game has no routes, so a 200 would answer a missing sound or script with a page, and hide the fault. A mistyped address still opens the game. |
-| D-17 | Tests are locked, and scenarios activate through a manifest (section 3.6) | Owner's rule, also used in the arcade monorepo. Copying all scenarios in Stage 0 would otherwise leave `main` red. |
-| D-18 | `@sim` scenarios and unit tests use frozen constants | Stage 5 can retune values without changing tests. |
-| D-19 | `core` receives resolved `MissionParams` instead of a module list | `core` may not import `meta`, where `applyLoadout` lives. |
-| D-20 | `ui` is purely presentational, and containers in `app/screens` connect it (section 3.7) | Makes components testable alone and keeps the layer rules strict. |
-| D-21 | `@ui` scenarios run on a development build, except SET-05 | Production builds have no debug API, by section 10.4, and the scenarios need one to set up a mission. |
-| D-22 | The level selector's top bar also has the language switch, besides Settings | The language is the first thing a new player may need, before any menu. |
-| D-23 | Fuel, par times and the extra rules of section 6.4 come from the reference pilot, and human playtests may still change them | The pilot gives a repeatable measure, but it is not a person. The human playtest of Stage 5 is still pending. |
-| D-24 | The pixel ratio is capped at 1 until the quality setting of Stage 8 | Frame rate on Terminus followed the pixel count, and this alone brought the 1% lows within budget. High-density screens look softer for now. |
-| D-25 | Stage 5 merged and Stage 6 started with the human playtest of levels 1 to 3 and the integrated-graphics measurement still pending | Owner's decision on 2026-11-05: no other person is available to play for now. Both remain open, and the full playthrough of Stage 10 is the latest they can happen. |
-| D-26 | Score weights and achievement thresholds live in `content/`, not in `core/constants.ts` | They are not simulation values, `meta` can read `content` directly, and adding them to `GameConstants` would force a change to the frozen test constants. |
-| D-27 | Under Playwright's `--mode e2e`, the intro does not open by itself unless a scenario asks for it through `window.__e2eAutoIntro` | The scenarios of earlier stages start from a new save and test what lies behind the intro. Their steps are locked, and an overlay on every one of them would test nothing new. Other builds always open it. |
-| D-28 | The game's music and sound effects are original, generated by `tools/make-audio.ts` and committed as WAV files | No outside license to track, no download, and loops that close without a gap. Each file keeps its name, so a licensed recording can replace it later with an entry in `CREDITS.md`. Nobody has judged by ear how they sound yet. |
-| D-30 | Focus trapping lives in one function in `app`, not in each dialog | `ui` components may only hold local UI state (section 3.7), and there are nine dialogs. They all keep `role="dialog"` and `aria-modal`, which is what the function reads. |
-| D-31 | Touch also gets pause and boost buttons, beyond the list in section 5.7 | A touch player has no `Esc` or `Shift`, so orbit's boost and the pause menu would be out of reach. |
-| D-37 | The menu redesign is Stage 9.5, before the release, with no other stage renumbered | Owner's decision on 2026-11-05. Stage numbers appear in the scenario manifest and in earlier decisions. |
-| D-38 | The three fonts are self-hosted from `ui/fonts/`, not `public/`, about 92 KB in all | Owner's decision on 2026-11-05. The CSP allows only `font-src 'self'`. Hashed files can be cached as immutable (D-34), and fonts do not count toward the JS budget. |
-| D-39 | Pause, result and controls help are always dark | Owner's decision on 2026-11-05. They lie over the mission, as they did before with fixed colors. The `.night` class gives them the dark tokens, instead of those fixed colors. |
-| D-40 | Orbs replace the emoji on screen, and `icon` stays in the views | Owner's decision on 2026-11-05. Tests read `icon`, and removing it would gain nothing. |
-| D-41 | Labels and values are separate only in the result, leaderboard and dossier. On level cards and in the briefing they are one line. `Stars` keeps its text hidden | Owner's decision on 2026-11-05, who approved changing the tests of those three screens. A lone number on a level card would fail the scenario that no numeric id is visible. |
-| D-42 | `ui` reads an achievement's tier and a module's family from `content`, and the score viewmodel only adds the counts per tier | `ui` may import `content` (section 3.3), and it is data, not a calculation. It leaves `ToastView` and the summary as they are. |
-| D-43 | The visual reference is a development-only page that draws the real components, not a document with values or pictures, and proposal exports are not kept | Owner's decision on 2026-11-06. A copy of the values or a screenshot drifts from the code with no one noticing, and a page of real components cannot. T-LOOK makes it complete. |
-| D-44 | A radar pulse reads modules in three levels (weak, strong, located), with no distance or direction until located. `RADAR_STRONG_SIGNAL` is a separate export of `core/constants.ts`, and the new state and view fields for items are optional | Owner's decision on 2026-11-06, who chose three levels over a yes or no signal: from the landing point, 9 of 12 items are out of radar range, and a hot-or-cold reading makes the search a choice that spends fuel. Keeping these apart leaves the frozen constants and the locked fixtures as they are. The 100 m value is a first estimate until playtests. |
-| D-45 | A restart plays only the exit of the launch, and the mission clock starts with `ORBIT` | Owner's decision on 2026-11-06, who approved changing the test that counted the clock from `DEPARTURE`. A player restarts often, and 7 s each time would wear. Counting the launch would then reward restarting. |
-| D-46 | The launch's timings live in `content/launch.ts`, not in `core`, which only knows `DEPARTURE_TIME`. `TEST_CONSTANTS.DEPARTURE_TIME` stays 3 | Nothing in `core` depends on the steps, and a new field of `GameConstants` would change the frozen constants. ORB-01 still checks what it tests, that the phase changes at `DEPARTURE_TIME`. T-LAUNCH checks that the real value matches the timeline. |
-| D-29 | The automatic default of the quality setting only picks Low or Medium, and only on a first load with no save. It does not run under `--mode e2e` | High raises the pixel ratio above 1, which is what broke the 1% lows in section 10.1, so it stays the player's choice. Scenarios need a stable setting. |
+| ID   | Decision                                                                                                                                                                                                                                                                                                    | Reason                                                                                                                                                                                                                                                                                                                                                        |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D-01 | Turbines switch automatically, with no mode key                                                                                                                                                                                                                                                             | The POC worked this way and it plays well. The 2D game's `m` key adds a step without adding a choice.                                                                                                                                                                                                                                                         |
+| D-02 | Fixed level layouts, not random per run                                                                                                                                                                                                                                                                     | Learnable levels, fair scores and provable solvability. The POC's random placement was only for testing variety.                                                                                                                                                                                                                                              |
+| D-03 | Modules are permanent, found once, with 3 loadout slots, and stack                                                                                                                                                                                                                                          | Permanent items match "go back for it", and slots create the choice. Consumables would mean grinding the same level for supplies.                                                                                                                                                                                                                             |
+| D-04 | 3 HP, plus modules                                                                                                                                                                                                                                                                                          | Validated in the POC.                                                                                                                                                                                                                                                                                                                                         |
+| D-05 | Progress, scores and the leaderboard are stored in `localStorage`, with no backend                                                                                                                                                                                                                          | Owner's decision.                                                                                                                                                                                                                                                                                                                                             |
+| D-06 | Minerals have no use beyond being required to complete a level, and there are many kinds with different shapes and colors                                                                                                                                                                                   | Owner's decision.                                                                                                                                                                                                                                                                                                                                             |
+| D-07 | Every level has music, which may vary between levels, plus sound effects for all key events                                                                                                                                                                                                                 | Owner's decision.                                                                                                                                                                                                                                                                                                                                             |
+| D-08 | Replaced by D-47. The intro stayed 2D (SVG and CSS)                                                                                                                                                                                                                                                         | It already existed, looked good and matched "as in the original".                                                                                                                                                                                                                                                                                             |
+| D-10 | Fuel starts counting at descent, and orbit is free                                                                                                                                                                                                                                                          | Validated in the POC. Orbit is about dodging, and the planet is about fuel.                                                                                                                                                                                                                                                                                   |
+| D-09 | There is no character named Roger                                                                                                                                                                                                                                                                           | Owner's decision. The lander is "the lander", and the player is "you".                                                                                                                                                                                                                                                                                        |
+| D-11 | Radar is free, and the laser is the limited resource                                                                                                                                                                                                                                                        | Radar exists to make the laser worth aiming. The owner stated that relationship directly.                                                                                                                                                                                                                                                                     |
+| D-12 | Monorepo with `frontend` and `infra` workspaces. Frontend is built first, and infra in Stage 10                                                                                                                                                                                                             | Owner's decision.                                                                                                                                                                                                                                                                                                                                             |
+| D-14 | Score is the main metric, and best time is kept per level                                                                                                                                                                                                                                                   | The 2D game's only goal was best time, and this game asks for a points board.                                                                                                                                                                                                                                                                                 |
+| D-15 | Hosting is a private S3 bucket behind CloudFront on a subdomain, with an existing hosted zone and wildcard certificate. The infrastructure is AWS CDK and is deployed only from a local machine. Its AWS values and the subdomain live only in `infra/.env`, and Claude neither reads that file nor deploys | Owner's decision on 2026-11-05. The stack is this repo's own, modeled on the arcade monorepo's, whose shared package this repo cannot import.                                                                                                                                                                                                                 |
+| D-16 | The repository is local for now, and `npm run ci` is the gate. The owner adds the remote                                                                                                                                                                                                                    | Owner's decision. The workflow of D-33 exists before the remote, and so has not run yet.                                                                                                                                                                                                                                                                      |
+| D-33 | Every new commit on `main` in the remote publishes the frontend, by merge or push, once `npm run ci` passes. The workflow never touches the infrastructure. It reads its AWS keys, region, bucket and distribution from GitHub secrets                                                                      | Owner's decision on 2026-11-05. A workflow cannot read a `.env` that is not in the repository, so these secrets are the one place outside `.env` that holds such values.                                                                                                                                                                                      |
+| D-34 | Only hashed files under `assets/` are cached as immutable. Everything else revalidates on each load                                                                                                                                                                                                         | A new deployment must reach players at once, and the music and sound files keep their names between builds.                                                                                                                                                                                                                                                   |
+| D-36 | The CSP allows no `eval`, and `zod` runs in its `jitless` mode                                                                                                                                                                                                                                              | `zod` otherwise tries `new Function` to compile its checks, and the browser reports each refusal. Its checks run only when loading saves and level data, so the slower mode costs nothing a player would notice.                                                                                                                                              |
+| D-35 | A path that does not exist gets `index.html` with status 404, not 200                                                                                                                                                                                                                                       | The game has no routes, so a 200 would answer a missing sound or script with a page, and hide the fault. A mistyped address still opens the game.                                                                                                                                                                                                             |
+| D-17 | Tests are locked, and scenarios activate through a manifest (section 3.6)                                                                                                                                                                                                                                   | Owner's rule, also used in the arcade monorepo. Copying all scenarios in Stage 0 would otherwise leave `main` red.                                                                                                                                                                                                                                            |
+| D-18 | `@sim` scenarios and unit tests use frozen constants                                                                                                                                                                                                                                                        | Stage 5 can retune values without changing tests.                                                                                                                                                                                                                                                                                                             |
+| D-19 | `core` receives resolved `MissionParams` instead of a module list                                                                                                                                                                                                                                           | `core` may not import `meta`, where `applyLoadout` lives.                                                                                                                                                                                                                                                                                                     |
+| D-20 | `ui` is purely presentational, and containers in `app/screens` connect it (section 3.7)                                                                                                                                                                                                                     | Makes components testable alone and keeps the layer rules strict.                                                                                                                                                                                                                                                                                             |
+| D-21 | `@ui` scenarios run on a development build, except SET-05                                                                                                                                                                                                                                                   | Production builds have no debug API, by section 10.4, and the scenarios need one to set up a mission.                                                                                                                                                                                                                                                         |
+| D-22 | The level selector's top bar also has the language switch, besides Settings                                                                                                                                                                                                                                 | The language is the first thing a new player may need, before any menu.                                                                                                                                                                                                                                                                                       |
+| D-23 | Fuel, par times and the extra rules of section 6.4 come from the reference pilot, and human playtests may still change them                                                                                                                                                                                 | The pilot gives a repeatable measure, but it is not a person. The human playtest of Stage 5 is still pending.                                                                                                                                                                                                                                                 |
+| D-24 | The pixel ratio is capped at 1 until the quality setting of Stage 8                                                                                                                                                                                                                                         | Frame rate on Terminus followed the pixel count, and this alone brought the 1% lows within budget. High-density screens look softer for now.                                                                                                                                                                                                                  |
+| D-25 | Stage 5 merged and Stage 6 started with the human playtest of levels 1 to 3 and the integrated-graphics measurement still pending                                                                                                                                                                           | Owner's decision on 2026-11-05: no other person is available to play for now. Both remain open, and the full playthrough of Stage 10 is the latest they can happen.                                                                                                                                                                                           |
+| D-26 | Score weights and achievement thresholds live in `content/`, not in `core/constants.ts`                                                                                                                                                                                                                     | They are not simulation values, `meta` can read `content` directly, and adding them to `GameConstants` would force a change to the frozen test constants.                                                                                                                                                                                                     |
+| D-27 | Under Playwright's `--mode e2e`, the intro does not open by itself unless a scenario asks for it through `window.__e2eAutoIntro`                                                                                                                                                                            | The scenarios of earlier stages start from a new save and test what lies behind the intro. Their steps are locked, and an overlay on every one of them would test nothing new. Other builds always open it.                                                                                                                                                   |
+| D-28 | The game's music and sound effects are original, generated by `tools/make-audio.ts` and committed as WAV files                                                                                                                                                                                              | No outside license to track, no download, and loops that close without a gap. Each file keeps its name, so a licensed recording can replace it later with an entry in `CREDITS.md`. Nobody has judged by ear how they sound yet.                                                                                                                              |
+| D-30 | Focus trapping lives in one function in `app`, not in each dialog                                                                                                                                                                                                                                           | `ui` components may only hold local UI state (section 3.7), and there are nine dialogs. They all keep `role="dialog"` and `aria-modal`, which is what the function reads.                                                                                                                                                                                     |
+| D-31 | Touch also gets pause and boost buttons, beyond the list in section 5.7                                                                                                                                                                                                                                     | A touch player has no `Esc` or `Shift`, so orbit's boost and the pause menu would be out of reach.                                                                                                                                                                                                                                                            |
+| D-37 | The menu redesign is Stage 9.5, before the release, with no other stage renumbered                                                                                                                                                                                                                          | Owner's decision on 2026-11-05. Stage numbers appear in the scenario manifest and in earlier decisions.                                                                                                                                                                                                                                                       |
+| D-38 | The three fonts are self-hosted from `ui/fonts/`, not `public/`, about 92 KB in all                                                                                                                                                                                                                         | Owner's decision on 2026-11-05. The CSP allows only `font-src 'self'`. Hashed files can be cached as immutable (D-34), and fonts do not count toward the JS budget.                                                                                                                                                                                           |
+| D-39 | Pause, result and controls help are always dark                                                                                                                                                                                                                                                             | Owner's decision on 2026-11-05. They lie over the mission, as they did before with fixed colors. The `.night` class gives them the dark tokens, instead of those fixed colors.                                                                                                                                                                                |
+| D-40 | Orbs replace the emoji on screen, and `icon` stays in the views                                                                                                                                                                                                                                             | Owner's decision on 2026-11-05. Tests read `icon`, and removing it would gain nothing.                                                                                                                                                                                                                                                                        |
+| D-41 | Labels and values are separate only in the result, leaderboard and dossier. On level cards and in the briefing they are one line. `Stars` keeps its text hidden                                                                                                                                             | Owner's decision on 2026-11-05, who approved changing the tests of those three screens. A lone number on a level card would fail the scenario that no numeric id is visible.                                                                                                                                                                                  |
+| D-42 | `ui` reads an achievement's tier and a module's family from `content`, and the score viewmodel only adds the counts per tier                                                                                                                                                                                | `ui` may import `content` (section 3.3), and it is data, not a calculation. It leaves `ToastView` and the summary as they are.                                                                                                                                                                                                                                |
+| D-43 | The visual reference is a development-only page that draws the real components, not a document with values or pictures, and proposal exports are not kept                                                                                                                                                   | Owner's decision on 2026-11-06. A copy of the values or a screenshot drifts from the code with no one noticing, and a page of real components cannot. T-LOOK makes it complete.                                                                                                                                                                               |
+| D-44 | A radar pulse reads modules in three levels (weak, strong, located), with no distance or direction until located. `RADAR_STRONG_SIGNAL` is a separate export of `core/constants.ts`, and the new state and view fields for items are optional                                                               | Owner's decision on 2026-11-06, who chose three levels over a yes or no signal: from the landing point, 9 of 12 items are out of radar range, and a hot-or-cold reading makes the search a choice that spends fuel. Keeping these apart leaves the frozen constants and the locked fixtures as they are. The 100 m value is a first estimate until playtests. |
+| D-45 | A restart plays only the exit of the launch, and the mission clock starts with `ORBIT`                                                                                                                                                                                                                      | Owner's decision on 2026-11-06, who approved changing the test that counted the clock from `DEPARTURE`. A player restarts often, and 7 s each time would wear. Counting the launch would then reward restarting.                                                                                                                                              |
+| D-46 | The launch's timings live in `content/launch.ts`, not in `core`, which only knows `DEPARTURE_TIME`. `TEST_CONSTANTS.DEPARTURE_TIME` stays 3                                                                                                                                                                 | Nothing in `core` depends on the steps, and a new field of `GameConstants` would change the frozen constants. ORB-01 still checks what it tests, that the phase changes at `DEPARTURE_TIME`. T-LAUNCH checks that the real value matches the timeline.                                                                                                        |
+| D-47 | The intro and the ending are 3D, drawn by `render/cinematics/` and loaded on demand. The SVG scenes stay as the fallback, and the 3D drawing is off under `--mode e2e` unless a scenario asks for it                                                                                                        | Owner's decision on 2026-11-06, which replaces D-08. The fallback keeps the story for reduced motion, for machines without WebGL 2 and during the load, and keeps the intro's existing tests true. A controlled clock would draw every frame of a long story on a software renderer.                                                                          |
+| D-48 | The ending opens with a false ending, and only then the transmission. The Back to missions button leads into it, and never past it                                                                                                                                                                          | Owner's decision on 2026-11-06. The player should believe that the game has ended, so that the message is a surprise.                                                                                                                                                                                                                                         |
+| D-49 | The intro's narration is a transmission from Central Command, in the box of the ending. The SVG scenes never show while the 3D code loads                                                                                                                                                                   | Owner's decision on 2026-11-06, because the text was hard to read over the shots and the old art should not be seen. The SVG scenes stay for reduced motion and for a failed build, and the intro's locked tests still read them.                                                                                                                             |
+| D-50 | The congratulations come from Central Command in the box, over the approach, and say that it was not too late. They move on by themselves, 2 s of pause go by, and "Wait…" interrupts. The Earth shot leaves the ending                                                                                     | Owner's decision on 2026-11-06, for the tone of an apparent success that something new suddenly breaks. Everything stays on the lander and the ship until the interruption, which replaces the earlier opening line.                                                                                                                                          |
+| D-51 | The false ending is a montage of the lander's return, Earth and the city lighting up again, over its own warm track. Credits roll over black, and only after 3 s of silence does "Wait…" interrupt. The author, the site and the repository of the credits come from the build's settings                   | Owner's decision on 2026-11-09, to make the closure believable before the surprise. A new track marks the new mission. The credits' values stay out of source, as D-15 asks of names and domains, and the workflow passes them from repository variables.                                                                                                     |
+| D-29 | The automatic default of the quality setting only picks Low or Medium, and only on a first load with no save. It does not run under `--mode e2e`                                                                                                                                                            | High raises the pixel ratio above 1, which is what broke the 1% lows in section 10.1, so it stays the player's choice. Scenarios need a stable setting.                                                                                                                                                                                                       |
 
 ### Open decisions, with the default used in this spec
 
 The spec works as written with these defaults. Changing one later has the impact noted.
 
-| ID | Question | Default | Impact of changing |
-|---|---|---|---|
+| ID   | Question       | Default                                                                                                                     | Impact of changing                    |
+| ---- | -------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
 | D-13 | Which license? | Undefined for now, by the owner's decision. No license file, and audio assets must be licensed for use in a game regardless | Decide before making the repo public. |
 
 ## 16. What to port
 
 Copy the POC into the new repo as `reference/poc/` for Stages 1 and 2, and delete it after Stage 2.
 
-| From | Path | Use for |
-|---|---|---|
-| POC | `src/main.js`, `updateFlight`, `updateTools`, `checkMinerals`, `explode` | Rules in `core`. Rewrite as pure TypeScript, do not copy structure |
-| POC | `src/planet.js` | Height function, color ramp, tangent frame, craters, terrain patch, site search |
-| POC | `src/models.js` | Lander, ship, pirates, crystal, asteroids, fireball. "Roger" appears in POC code and text, and must not be carried over |
-| POC | `spec.md` | History of the rules |
-| POC | `tools/reference-pilot.js` | Starting point for the reference pilot in section 6.4. It plays one mission through the POC's `window.dbg` |
-| 2D game | `jesus9ias/arcade`, `space-explorer/spec.md` | Reference for pause, dossier and level rules |
-| 2D game | `frontend/src/components/IntroSequence.tsx`, `IntroScene.tsx`, `IntroScenes.tsx`, `IntroShip.tsx`, `useIntro.ts` | Intro |
-| 2D game | `frontend/src/lib/constants/intro.ts` and the intro CSS in `global.css` | Timeline, timing and motion |
-| 2D game | `frontend/src/i18n/en.json`, `es.json` | Story and 12 planets' lore, replacing "rover" |
-| 2D game | `frontend/src/lib/levels/` | `massEarths`, sky colors, level identity |
-| 2D game | `frontend/public/audio/intro.mp3`, `CREDITS.md` | Intro music and attribution |
-| 2D game | `frontend/src/components/LevelSelectScreen.tsx`, `PlanetInfoModal.tsx`, `TouchControls.tsx` | Starting point for those screens |
+| From    | Path                                                                                                             | Use for                                                                                                                 |
+| ------- | ---------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| POC     | `src/main.js`, `updateFlight`, `updateTools`, `checkMinerals`, `explode`                                         | Rules in `core`. Rewrite as pure TypeScript, do not copy structure                                                      |
+| POC     | `src/planet.js`                                                                                                  | Height function, color ramp, tangent frame, craters, terrain patch, site search                                         |
+| POC     | `src/models.js`                                                                                                  | Lander, ship, pirates, crystal, asteroids, fireball. "Roger" appears in POC code and text, and must not be carried over |
+| POC     | `spec.md`                                                                                                        | History of the rules                                                                                                    |
+| POC     | `tools/reference-pilot.js`                                                                                       | Starting point for the reference pilot in section 6.4. It plays one mission through the POC's `window.dbg`              |
+| 2D game | `jesus9ias/arcade`, `space-explorer/spec.md`                                                                     | Reference for pause, dossier and level rules                                                                            |
+| 2D game | `frontend/src/components/IntroSequence.tsx`, `IntroScene.tsx`, `IntroScenes.tsx`, `IntroShip.tsx`, `useIntro.ts` | Intro                                                                                                                   |
+| 2D game | `frontend/src/lib/constants/intro.ts` and the intro CSS in `global.css`                                          | Timeline, timing and motion                                                                                             |
+| 2D game | `frontend/src/i18n/en.json`, `es.json`                                                                           | Story and 12 planets' lore, replacing "rover"                                                                           |
+| 2D game | `frontend/src/lib/levels/`                                                                                       | `massEarths`, sky colors, level identity                                                                                |
+| 2D game | `frontend/public/audio/intro.mp3`, `CREDITS.md`                                                                  | Intro music and attribution                                                                                             |
+| 2D game | `frontend/src/components/LevelSelectScreen.tsx`, `PlanetInfoModal.tsx`, `TouchControls.tsx`                      | Starting point for those screens                                                                                        |
 
 ## 17. Lessons from the POC
 
 Each of these cost a debugging session. The scenarios named here exist so they do not return.
 
-| Lesson | Guarded by |
-|---|---|
-| A hard position clamp feels like a stuck key. Players read it as an input bug, not a boundary. | ORB-03 |
-| Held keys survive losing window focus unless they are released explicitly. | INP-01 |
-| Holding the brake through touchdown bounces the lander unless a hop needs a fresh press. | FLT-12 |
-| Checking the escape altitude from the first frame ends the mission on entry. | ESC-04 |
-| Any change to gravity, escape altitude or burn rate can make a level unwinnable. | CON-07 |
+| Lesson                                                                                                                | Guarded by                  |
+| --------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| A hard position clamp feels like a stuck key. Players read it as an input bug, not a boundary.                        | ORB-03                      |
+| Held keys survive losing window focus unless they are released explicitly.                                            | INP-01                      |
+| Holding the brake through touchdown bounces the lander unless a hop needs a fresh press.                              | FLT-12                      |
+| Checking the escape altitude from the first frame ends the mission on entry.                                          | ESC-04                      |
+| Any change to gravity, escape altitude or burn rate can make a level unwinnable.                                      | CON-07                      |
 | A hit that blinks the model can hide it during the explosion on the same frame. Blink state must be reset on explode. | ESC-09, with a render check |
-| Fog hides stars unless their material turns fog off. | Stage 2 visual check |
-| Transparent terrain and water overdraw other transparent objects unless render order is explicit. | Section 9.3 |
-| The camera needs to clear hills, or a slope hides the lander. | Section 9.3 |
-| Hidden browser panes run at about 1 fps, so real-time tests through them are meaningless. Test through `step()`. | Section 3.4 |
-| Flat shading shows triangles on large surfaces. It suits hard objects, not planets. | Section 9.1 |
+| Fog hides stars unless their material turns fog off.                                                                  | Stage 2 visual check        |
+| Transparent terrain and water overdraw other transparent objects unless render order is explicit.                     | Section 9.3                 |
+| The camera needs to clear hills, or a slope hides the lander.                                                         | Section 9.3                 |
+| Hidden browser panes run at about 1 fps, so real-time tests through them are meaningless. Test through `step()`.      | Section 3.4                 |
+| Flat shading shows triangles on large surfaces. It suits hard objects, not planets.                                   | Section 9.1                 |

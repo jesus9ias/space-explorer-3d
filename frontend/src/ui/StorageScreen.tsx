@@ -18,7 +18,10 @@ function Preview({ src, alt }: { src: string | undefined; alt: string }) {
 
 export function StorageScreen({ view, previews, onClose }: StorageScreenProps) {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<'minerals' | 'modules'>('minerals');
+  const [tab, setTab] = useState<'minerals' | 'modules' | 'relics'>('minerals');
+  const tabs = view.relics
+    ? (['minerals', 'modules', 'relics'] as const)
+    : (['minerals', 'modules'] as const);
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Escape') onClose();
   };
@@ -34,7 +37,7 @@ export function StorageScreen({ view, previews, onClose }: StorageScreenProps) {
       >
         <h2 id="storage-title">{t('storage.title')}</h2>
         <div className="segmented" role="tablist">
-          {(['minerals', 'modules'] as const).map((name) => (
+          {tabs.map((name) => (
             <button
               key={name}
               type="button"
@@ -48,7 +51,34 @@ export function StorageScreen({ view, previews, onClose }: StorageScreenProps) {
           ))}
         </div>
 
-        {tab === 'minerals' ? (
+        {tab === 'relics' && view.relics ? (
+          <ul className="storage-list">
+            {view.relics.map((relic) => {
+              const name = relic.found ? t(`relic.${relic.relicId}.name`) : t('storage.unknown');
+              return (
+                <li
+                  key={relic.id}
+                  className="storage-item"
+                  aria-label={name}
+                  data-silhouette={!relic.found}
+                >
+                  <span className="storage-item__tile" data-family="relic">
+                    <Icon name="relic" size={28} />
+                  </span>
+                  <div>
+                    <h3>{name}</h3>
+                    {relic.found && (
+                      <>
+                        <p>{t(`relic.${relic.relicId}.lore`)}</p>
+                        <p>{t('storage.foundOn', { planet: relic.planet })}</p>
+                      </>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        ) : tab === 'minerals' ? (
           <ul className="storage-list">
             {view.minerals.map((mineral) => {
               const name = mineral.found ? t(`mineral.${mineral.kind}.name`) : t('storage.unknown');

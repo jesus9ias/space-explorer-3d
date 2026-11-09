@@ -13,6 +13,7 @@ import {
   mineralEcho,
 } from '../../core/tools/tools';
 import type {
+  CombatHudView,
   CompassView,
   HudView,
   MineralEchoView,
@@ -57,6 +58,25 @@ function compassView(state: MissionState): CompassView {
     siteType: reading.siteType,
     distance: Math.round(reading.distance),
     angleDegrees: angleOf(reading.dx, reading.dz),
+    ...(reading.held && { held: true }),
+  };
+}
+
+/** The locked target, an alien charging, and the relics in cargo (spec 18.11). */
+function combatView(state: MissionState): CombatHudView | null {
+  if (state.aliens.length === 0) return null;
+  const target = state.aliens.find((alien) => alien.id === state.target && alien.alive);
+  const { lander } = state;
+  return {
+    target: target
+      ? {
+          kind: target.kind,
+          hpPercent: percent(target.hp, state.combat.ALIEN_KINDS[target.kind].hp),
+          distance: Math.round(Math.hypot(target.x - lander.x, target.z - lander.z)),
+        }
+      : null,
+    lockedOn: state.aliens.some((alien) => alien.alive && alien.charge > 0),
+    relics: state.relics.filter((relic) => relic.collected).length,
   };
 }
 
@@ -126,6 +146,7 @@ function planetView(state: MissionState): PlanetHudView {
     cargoItems: state.items.filter((item) => item.collected).length,
     signal: signalView(state),
     mineralEcho: mineralEchoView(state),
+    combat: combatView(state),
   };
 }
 
@@ -178,7 +199,9 @@ function promptFor(state: MissionState, extras: HudExtras): PromptView | null {
   if (isInWater(state.params.level, lander.y, state.constants)) {
     return prompt(state.params.tools.includes('turbines') ? 'turbines' : 'sinking');
   }
-  if (extras.laserHeld && !lander.parked) return prompt('landFirst');
+  if (state.noTarget) return prompt('noTarget');
+  if (extras.laserHeld && !lander.parked && !state.target) return prompt('landFirst');
+  if (state.target && !state.firing) return prompt('fire');
   if (phase === 'ESCAPE') {
     if (lander.parked) return itemSitePrompt(state) ?? prompt('escapeHold');
     return prompt('escapeClimb', { metres: Math.ceil(state.constants.START_ALTITUDE - lander.y) });
@@ -218,6 +241,7 @@ const TOUCH_PROMPTS = new Set([
   'escapeHold',
   'cannotDrive',
   'radarFound',
+  'fire',
 ]);
 
 /** With no keyboard, the prompts name the on-screen buttons. */

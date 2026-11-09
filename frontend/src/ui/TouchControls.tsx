@@ -6,6 +6,8 @@ interface TouchControlsProps {
   showBoost: boolean;
   showLaser: boolean;
   showRadar: boolean;
+  /** Only on a mission with aliens (spec 18.11). */
+  showFire?: boolean;
   onHold(action: TouchAction): void;
   onRelease(action: TouchAction): void;
   onPause(): void;
@@ -64,6 +66,7 @@ export function TouchControls({
   showBoost,
   showLaser,
   showRadar,
+  showFire = false,
   onHold,
   onRelease,
   onPause,
@@ -90,6 +93,7 @@ export function TouchControls({
         {showBoost && <HoldButton action="boost" {...hold} />}
         {showRadar && <HoldButton action="radar" {...hold} />}
         {showLaser && <HoldButton action="laser" {...hold} />}
+        {showFire && <HoldButton action="fire" {...hold} />}
         <HoldButton action="thrust" {...hold} />
       </div>
     </div>

@@ -1,5 +1,5 @@
 import type { LevelConfig, ToolId } from '../../content/types';
-import type { GameConstants } from '../constants';
+import type { CombatConstants, GameConstants } from '../constants';
 
 /** Effective values for one mission. meta/loadout computes them (spec 3.4). */
 export interface MissionParams {
@@ -24,4 +24,8 @@ export interface MissionOptions {
   /** No orbit collisions. Only for the reference pilot and development builds. */
   orbitGod?: boolean;
   constants?: GameConstants;
+  /** Region II values. Tests pass frozen ones (D-56). */
+  combat?: CombatConstants;
+  /** Ids of relic drops already in storage: their aliens drop nothing (spec 18.6). */
+  ownedRelics?: string[];
 }

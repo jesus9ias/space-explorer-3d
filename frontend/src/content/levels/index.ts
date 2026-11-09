@@ -1,16 +1,28 @@
-import type { LevelConfig, Region } from '../types';
+import type { AlienSite, LevelConfig, Region } from '../types';
 import { BAKED_SITES } from './baked-sites';
 import { LEVEL_DEFINITIONS } from './definitions';
 
 export const LEVELS: LevelConfig[] = LEVEL_DEFINITIONS.map(
-  ({ counts, mineralKind, itemPlacements, ...definition }) => {
+  ({ counts, mineralKind, itemPlacements, xaugork, ...definition }) => {
     const baked = BAKED_SITES[definition.slug];
     if (!baked) throw new Error(`Level ${definition.slug} is not baked: run npm run bake`);
+    const mineralId = (index: number) => `${definition.slug}-${index + 1}`;
+    const aliens: AlienSite[] = (baked.aliens ?? []).map((alien, i) => ({
+      id: `${definition.slug}.alien-${i + 1}`,
+      kind: alien.kind,
+      x: alien.x,
+      z: alien.z,
+      ...(alien.y !== undefined && { y: alien.y }),
+      ...(alien.guards !== undefined && { guards: mineralId(alien.guards) }),
+      ...(alien.holds !== undefined && { drop: { mineral: mineralId(alien.holds) } }),
+      ...(alien.relic && xaugork?.relic && { drop: { relic: xaugork.relic.id } }),
+    }));
     return {
       ...definition,
+      ...(aliens.length > 0 && { aliens }),
       landingDir: baked.landingDir,
       minerals: baked.minerals.map((site, i) => ({
-        id: `${definition.slug}-${i + 1}`,
+        id: mineralId(i),
         type: site.type,
         x: site.x,
         z: site.z,

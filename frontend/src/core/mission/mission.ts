@@ -1,4 +1,5 @@
-import { CONSTANTS, TIME_EPSILON } from '../constants';
+import { createCombat, heldMineralIds, stepCombat } from '../combat/combat';
+import { COMBAT, CONSTANTS, TIME_EPSILON } from '../constants';
 import { stepFlight } from '../flight/flight';
 import { spawnAsteroid, stepOrbit, waitingPirate } from '../orbit/orbit';
 import { groundY } from '../terrain/terrain';
@@ -32,7 +33,9 @@ function siteHeight(
 
 export function createMission(params: MissionParams, options: MissionOptions): MissionState {
   const constants = options.constants ?? CONSTANTS;
+  const combat = options.combat ?? COMBAT;
   const { level } = params;
+  const held = heldMineralIds(level);
   const rng = { state: options.orbitSeed };
 
   const asteroids = Array.from({ length: level.orbit.asteroids }, () =>
@@ -47,7 +50,8 @@ export function createMission(params: MissionParams, options: MissionOptions): M
     x: site.x,
     y: siteHeight(params, site.type, site.x, site.z, constants),
     z: site.z,
-    exposed: site.type !== 'buried',
+    // A carrier holds its mineral until it falls (spec 18.5).
+    exposed: site.type !== 'buried' && !held.has(site.id),
     collected: false,
     detected: params.allMineralsDetected,
     beaconTime: 0,
@@ -72,6 +76,7 @@ export function createMission(params: MissionParams, options: MissionOptions): M
     phase: 'DEPARTURE',
     params,
     constants,
+    combat,
     orbitGod: options.orbitGod ?? false,
     rng,
     time: 0,
@@ -103,6 +108,10 @@ export function createMission(params: MissionParams, options: MissionOptions): M
     escapeArmed: false,
     escapeWarnCooldown: 0,
     failure: null,
+    ...createCombat(level, combat, options.ownedRelics ?? []),
+    target: null,
+    firing: false,
+    noTarget: false,
   };
 }
 
@@ -116,6 +125,8 @@ function copyForStep(state: MissionState): MissionState {
     wind: { ...state.wind },
     minerals: state.minerals.map((mineral) => ({ ...mineral })),
     items: state.items.map((item) => ({ ...item })),
+    aliens: state.aliens.map((alien) => ({ ...alien })),
+    relics: state.relics.map((relic) => ({ ...relic })),
   };
 }
 
@@ -155,7 +166,9 @@ export function step(
       stepFlight(next, input, dt, events);
       if (next.phase === 'DESCENT' || next.phase === 'SURFACE' || next.phase === 'ESCAPE') {
         stepTools(next, input, dt, events);
-        stepEscape(next, dt, events);
+        stepCombat(next, input, dt, events);
+        // A shot can destroy the lander in this step.
+        if ((next.phase as string) !== 'EXPLODING') stepEscape(next, dt, events);
       }
       break;
     case 'EXPLODING':

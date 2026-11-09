@@ -1,5 +1,5 @@
-import type { ModuleId, SiteType } from '../../content/types';
-import type { DamageSource, FailureCause, MissionPhase } from './types';
+import type { AlienKind, ModuleId, RelicId, SiteType } from '../../content/types';
+import type { AlienDrop, DamageSource, FailureCause, MissionPhase, Point } from './types';
 
 export type RadarResult =
   | { result: 'found'; count: number }
@@ -32,6 +32,11 @@ export type GameEvent =
   | { type: 'SignalLeftBehind' }
   | { type: 'EscapeWarning'; metresLeft: number }
   | { type: 'Exploded'; cause: FailureCause }
+  | { type: 'AlienCharging'; id: string }
+  /** at: where the shot went, for the drawing. */
+  | { type: 'AlienFired'; id: string; hit: boolean; at?: Point }
+  | { type: 'AlienDestroyed'; id: string; kind: AlienKind; drop: AlienDrop | null }
+  | { type: 'RelicCollected'; id: string; relicId: RelicId }
   | { type: 'MissionCompleted' }
   | { type: 'MissionFailed'; cause: FailureCause }
   | { type: 'MissionAborted'; collected: number; required: number };

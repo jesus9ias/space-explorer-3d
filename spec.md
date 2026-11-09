@@ -2782,7 +2782,7 @@ Feature: Combat on the planet
   @sim @CMB-12
   Scenario: Aliens are there again on the next run
     Given a mission where every alien was destroyed and the mission was completed
-    When a new mission starts on that level
+    When a new mission starts on level 13
     Then every alien is alive
 
   @sim @CMB-13
@@ -2939,7 +2939,7 @@ Feature: Relics
 
   @sim @REL-04
   Scenario: An owned relic does not drop again
-    Given storage holds the shard of level 15
+    Given the shard of level 15 is already in storage
     When its alien is destroyed on a new run
     Then it drops nothing
 
@@ -3288,7 +3288,7 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 - Models, HUD, prompts, Fire button and sounds for all of it.
 - The reference pilot fights.
 
-**Done when:** scenarios CMB-*, REL-01 to REL-04, CON-09 and CON-10 pass, and CON-07 and CON-12 hold with aliens.
+**Done when:** scenarios CMB-*, REL-01 to REL-04, CON-09 and CON-10 pass, and CON-07 holds with aliens. CON-12 waits for Stage 11.5, because its rules include the Warlord.
 
 ### Stage 11.2: Weather
 
@@ -3315,7 +3315,7 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 - The Warlord in `core`: arrival, shield, disruptor, armor, volleys, drones, defeat and key.
 - Its model, HUD bar, sounds and `warlord` track. The briefing of level 24 and the Warlord marker.
 
-**Done when:** scenarios BOS-*, REL-05, REL-06, REG-07, REG-08 and CON-11 pass, and the reference pilot meets section 18.10 on level 24.
+**Done when:** scenarios BOS-*, REL-05, REL-06, REG-07, REG-08, CON-11 and CON-12 pass, and the reference pilot meets section 18.10 on every Region II level.
 
 ### Stage 11.6: Balance and polish of Region II
 
@@ -3648,24 +3648,24 @@ Each of these must hold for levels 13 to 24, in CI, besides the rules of section
 - On level 24, with every relic, it defeats the Warlord and escapes with the key.
 - Level 24's laser without power cells is less than what the pilot spends to defeat the Warlord, and with 3 cells it is enough.
 
-**Results of the Stage 11.0 calibration**, before aliens and weather (reference pilot, no modules, 20 orbit seeds). The fuel left falls from about 32% to 17% across the region. The battery is about 1.6 times what the pilot used under water, and at least 100 on a level with water. Combat and weather will change these values in Stages 11.1 to 11.5, which re-run the calibration.
+**Results of the Stage 11.1 calibration**, with the aliens and before the weather (reference pilot, no modules, 20 orbit seeds). The pilot fires at every alien in reach on its way and hops out of a shot, and finished every run with all its HP. It leaves the relic's alien alone unless it passes by. The fuel left falls from about 32% to 18% across the region. The battery is about 1.6 times what the pilot used under water, and at least 100 on a level with water. The laser is about 1.5 times what the pilot spent, digging included. Weather and the Warlord will change these values in Stages 11.2 to 11.5, which re-run the calibration.
 
-| #   | Level     | Fuel used | Fuel | Fuel left | Battery | Pilot time | Par   |
-| --- | --------- | --------- | ---- | --------- | ------- | ---------- | ----- |
-| 13  | Umbra     | 109       | 160  | 32%       | 60      | 177 s      | 230 s |
-| 14  | Pyra      | 98        | 145  | 32%       | 60      | 150 s      | 195 s |
-| 15  | Nimbara   | 91        | 130  | 30%       | 60      | 151 s      | 195 s |
-| 16  | Thalassa  | 82        | 115  | 29%       | 240     | 173 s      | 225 s |
-| 17  | Vitriola  | 79        | 110  | 28%       | 470     | 167 s      | 215 s |
-| 18  | Fulgora   | 137       | 185  | 26%       | 60      | 175 s      | 230 s |
-| 19  | Glaciem   | 178       | 235  | 24%       | 100     | 223 s      | 290 s |
-| 20  | Spectra   | 150       | 195  | 23%       | 240     | 222 s      | 290 s |
-| 21  | Tempestas | 167       | 215  | 22%       | 60      | 200 s      | 260 s |
-| 22  | Scoria    | 151       | 190  | 20%       | 60      | 184 s      | 240 s |
-| 23  | Mordrax   | 201       | 250  | 20%       | 100     | 232 s      | 300 s |
-| 24  | Xaugor    | 190       | 230  | 17%       | 100     | 219 s      | 285 s |
+| #   | Level     | Fuel used | Fuel | Fuel left | Battery | Laser used | Laser | Pilot time | Par   |
+| --- | --------- | --------- | ---- | --------- | ------- | ---------- | ----- | ---------- | ----- |
+| 13  | Umbra     | 112       | 165  | 32%       | 60      | 4.7 s      | 8 s   | 181 s      | 235 s |
+| 14  | Pyra      | 108       | 155  | 30%       | 60      | 5.0 s      | 8 s   | 164 s      | 215 s |
+| 15  | Nimbara   | 97        | 135  | 28%       | 60      | 7.2 s      | 11 s  | 158 s      | 205 s |
+| 16  | Thalassa  | 123       | 170  | 28%       | 100     | 5.0 s      | 8 s   | 203 s      | 265 s |
+| 17  | Vitriola  | 87        | 120  | 27%       | 470     | 8.2 s      | 13 s  | 175 s      | 230 s |
+| 18  | Fulgora   | 206       | 275  | 25%       | 60      | 8.5 s      | 13 s  | 241 s      | 315 s |
+| 19  | Glaciem   | 211       | 280  | 25%       | 100     | 7.7 s      | 12 s  | 253 s      | 330 s |
+| 20  | Spectra   | 248       | 325  | 24%       | 240     | 10.2 s     | 16 s  | 303 s      | 395 s |
+| 21  | Tempestas | 202       | 260  | 22%       | 60      | 12.3 s     | 19 s  | 230 s      | 300 s |
+| 22  | Scoria    | 231       | 290  | 20%       | 60      | 12.2 s     | 19 s  | 244 s      | 315 s |
+| 23  | Mordrax   | 284       | 350  | 19%       | 100     | 12.7 s     | 20 s  | 298 s      | 385 s |
+| 24  | Xaugor    | 225       | 275  | 18%       | 100     | 12.2 s     | 19 s  | 241 s      | 315 s |
 
-The pilot uses less fuel on the watery levels than on the dry ones, because it sinks to the sea bed and swims there on the battery. Region II's mean fuel, 180, is about 1.7 times Region I's.
+Region II's mean fuel, 233, is about 2.2 times Region I's. The carriers' minerals and the fights add most of the difference from Stage 11.0.
 
 ### 18.11 Look, HUD and sound
 

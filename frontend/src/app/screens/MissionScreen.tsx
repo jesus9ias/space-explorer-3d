@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LAUNCH } from '../../content/launch';
 import { CONSTANTS } from '../../core/constants';
-import { itemsInCargo } from '../../core/mission/escape';
+import { aliensDestroyed, itemsInCargo, relicsInCargo } from '../../core/mission/escape';
 import { applyLoadout } from '../../meta/loadout';
 import { runResultOf } from '../../meta/score';
 import { createMissionRenderer } from '../../render/mission-renderer';
@@ -94,6 +94,7 @@ function MissionOverlay({
           showBoost={hud.orbit !== null}
           showLaser={(hud.planet?.laserPercent ?? null) !== null}
           showRadar={hud.planet !== null}
+          showFire={(hud.planet?.combat ?? null) !== null}
           onHold={keyboard.hold}
           onRelease={keyboard.release}
           onPause={controller.pause}
@@ -126,6 +127,7 @@ export default function MissionScreen({
   unlockedTools,
   loadout,
   collectedItems,
+  ownedRelics = [],
   summary,
   audio,
   quality = 'medium',
@@ -156,6 +158,7 @@ export default function MissionScreen({
       const controller = createMissionController({
         params: applyLoadout(level, loadout, unlockedTools, CONSTANTS),
         collectedItems: [...collectedItems],
+        ownedRelics: [...ownedRelics],
         restartDepartureTime: LAUNCH.exitSeconds,
         orbitGod: debug.god,
         nextSeed: () => Math.floor(Math.random() * MAX_SEED),
@@ -204,7 +207,11 @@ export default function MissionScreen({
               phase === 'COMPLETE'
                 ? { result: runResultOf(controller.state), stats: controller.runStats }
                 : undefined;
-            latestOnEnded.current(phase, itemsInCargo(controller.state), run);
+            const { state } = controller;
+            latestOnEnded.current(phase, itemsInCargo(state), run, {
+              relics: relicsInCargo(state),
+              aliensDestroyed: aliensDestroyed(state),
+            });
           }
           reported = true;
         } else {

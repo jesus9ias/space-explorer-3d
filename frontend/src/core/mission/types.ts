@@ -1,5 +1,12 @@
-import type { MineralKind, ModuleId, SiteType, ToolId } from '../../content/types';
-import type { GameConstants } from '../constants';
+import type {
+  AlienKind,
+  MineralKind,
+  ModuleId,
+  RelicId,
+  SiteType,
+  ToolId,
+} from '../../content/types';
+import type { CombatConstants, GameConstants } from '../constants';
 import type { RandomState } from '../random';
 import type { Crater } from '../terrain/terrain';
 import type { RadarReading } from './events';
@@ -13,6 +20,8 @@ export interface InputFrame {
   boost: boolean;
   laser: boolean;
   radarPressed: boolean;
+  /** F held: the lander fires at the locked alien (spec 18.5). */
+  fire?: boolean;
 }
 
 export type MissionPhase =
@@ -28,9 +37,51 @@ export type MissionPhase =
   | 'ABORTED';
 
 export type FailureCause =
-  'collision' | 'crash' | 'hard-landing' | 'lake-bed' | 'lava' | 'stranded' | 'battery';
+  'collision' | 'crash' | 'hard-landing' | 'lake-bed' | 'lava' | 'stranded' | 'battery' | 'shot';
 
-export type DamageSource = 'asteroid' | 'pirate' | 'landing' | 'lake-bed';
+export type DamageSource = 'asteroid' | 'pirate' | 'landing' | 'lake-bed' | 'alien';
+
+/** What an alien leaves when destroyed: the id of a mineral, or of a relic drop. */
+export type AlienDrop = { kind: 'mineral'; id: string } | { kind: 'relic'; id: string };
+
+export interface Point {
+  x: number;
+  y: number;
+  z: number;
+}
+
+/** An alien of the Xaugork on the planet (spec 18.5). Its position is its center. */
+export interface AlienState {
+  id: string;
+  kind: AlienKind;
+  x: number;
+  y: number;
+  z: number;
+  /** A drone circles this point. */
+  homeX: number;
+  homeZ: number;
+  angle: number;
+  hp: number;
+  alive: boolean;
+  cooldown: number;
+  /** Seconds of charge left. 0 when not charging. */
+  charge: number;
+  /** Where the charge aims: the lander's center when it began. */
+  lock: Point | null;
+  drop: AlienDrop | null;
+}
+
+/** A relic, hidden until its alien falls (spec 18.6). */
+export interface RelicState {
+  /** The drop id, such as umbra.power_cell. */
+  id: string;
+  relicId: RelicId;
+  x: number;
+  y: number;
+  z: number;
+  dropped: boolean;
+  collected: boolean;
+}
 
 export type Propulsion = 'thrusters' | 'turbines';
 
@@ -103,6 +154,7 @@ export interface MissionState {
   phase: MissionPhase;
   params: MissionParams;
   constants: GameConstants;
+  combat: CombatConstants;
   orbitGod: boolean;
   rng: RandomState;
   /** Mission clock: from the start of ORBIT to the end, without pauses. */
@@ -131,4 +183,11 @@ export interface MissionState {
   escapeArmed: boolean;
   escapeWarnCooldown: number;
   failure: FailureCause | null;
+  aliens: AlienState[];
+  relics: RelicState[];
+  /** The alien the lander's fire is locked on. */
+  target: string | null;
+  firing: boolean;
+  /** Fire is held with no alien to lock on. */
+  noTarget: boolean;
 }

@@ -1,0 +1,133 @@
+import * as THREE from 'three';
+import type { AlienKind } from '../../content/types';
+
+/** The Xaugork's shared look: dark purple carapace and a sickly green glow (spec 18.11). */
+const CARAPACE = 0x2a1438;
+const PLATE = 0x45235c;
+const GLOW = 0x7dff3a;
+const RELIC_COLOR = 0x8cff5a;
+const RELIC_EMISSIVE = 0x2fbf1a;
+
+export interface AlienModel {
+  group: THREE.Group;
+  /** The parts that glow brighter as a charge builds. */
+  glow: THREE.MeshStandardMaterial;
+}
+
+function materials() {
+  const carapace = new THREE.MeshStandardMaterial({
+    color: CARAPACE,
+    roughness: 0.55,
+    metalness: 0.3,
+    flatShading: true,
+  });
+  const plate = new THREE.MeshStandardMaterial({
+    color: PLATE,
+    roughness: 0.4,
+    metalness: 0.5,
+    flatShading: true,
+  });
+  const glow = new THREE.MeshStandardMaterial({
+    color: GLOW,
+    emissive: GLOW,
+    emissiveIntensity: 0.6,
+    flatShading: true,
+  });
+  return { carapace, plate, glow };
+}
+
+type Add = (
+  geometry: THREE.BufferGeometry,
+  material: THREE.Material,
+  x?: number,
+  y?: number,
+  z?: number,
+) => THREE.Mesh;
+
+/** Each model is centered on the alien's center, as the simulation places it. */
+const BUILDERS: Record<AlienKind, (add: Add, m: ReturnType<typeof materials>) => void> = {
+  // A squat turret on three claws, with one green eye.
+  sentinel(add, m) {
+    add(new THREE.DodecahedronGeometry(0.9), m.carapace, 0, 0, 0).scale.set(1.2, 0.8, 1.2);
+    add(new THREE.ConeGeometry(0.5, 0.9, 5), m.plate, 0, 0.75, 0);
+    for (let i = 0; i < 3; i++) {
+      const angle = (i / 3) * Math.PI * 2;
+      const claw = add(
+        new THREE.ConeGeometry(0.18, 1.4, 4),
+        m.plate,
+        Math.cos(angle) * 0.9,
+        -0.9,
+        Math.sin(angle) * 0.9,
+      );
+      claw.rotation.set(Math.sin(angle) * 0.6, 0, -Math.cos(angle) * 0.6);
+    }
+    add(new THREE.CylinderGeometry(0.12, 0.2, 1.4, 6), m.plate, 0, 0.3, 0.9).rotation.x =
+      Math.PI / 2;
+    add(new THREE.IcosahedronGeometry(0.28), m.glow, 0, 0.3, 1.6);
+  },
+  // Larger, with the mineral it holds visible in a cage at its center.
+  carrier(add, m) {
+    for (let i = 0; i < 6; i++) {
+      const angle = (i / 6) * Math.PI * 2;
+      const bar = add(
+        new THREE.BoxGeometry(0.16, 2.8, 0.16),
+        m.carapace,
+        Math.cos(angle) * 1.25,
+        0,
+        Math.sin(angle) * 1.25,
+      );
+      bar.rotation.y = -angle;
+    }
+    add(new THREE.CylinderGeometry(1.5, 1.7, 0.4, 6), m.plate, 0, -1.4, 0);
+    add(new THREE.ConeGeometry(1.5, 0.9, 6), m.plate, 0, 1.6, 0);
+    add(new THREE.TorusGeometry(1.3, 0.08, 6, 18), m.glow, 0, 0.5, 0).rotation.x = Math.PI / 2;
+  },
+  // A hovering eye with two fins.
+  drone(add, m) {
+    add(new THREE.OctahedronGeometry(0.7), m.carapace, 0, 0, 0).scale.set(1.4, 0.7, 1);
+    add(new THREE.IcosahedronGeometry(0.25), m.glow, 0, 0, 0.75);
+    for (const side of [-1, 1]) {
+      add(new THREE.BoxGeometry(1.2, 0.06, 0.6), m.plate, side * 1.1, 0.1, -0.1).rotation.z =
+        side * 0.35;
+    }
+  },
+  // A narrow, swept craft.
+  interceptor(add, m) {
+    add(new THREE.ConeGeometry(0.5, 2.6, 5), m.carapace, 0, 0, 0).rotation.x = Math.PI / 2;
+    for (const side of [-1, 1]) {
+      const wing = add(new THREE.BoxGeometry(1.8, 0.08, 1), m.plate, side * 1, 0, -0.4);
+      wing.rotation.y = side * 0.5;
+    }
+    add(new THREE.IcosahedronGeometry(0.22), m.glow, 0, 0.2, 1.1);
+  },
+};
+
+export function createAlienModel(kind: AlienKind): AlienModel {
+  const group = new THREE.Group();
+  const m = materials();
+  BUILDERS[kind]((geometry, material, x = 0, y = 0, z = 0) => {
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(x, y, z);
+    group.add(mesh);
+    return mesh;
+  }, m);
+  return { group, glow: m.glow };
+}
+
+/** Every relic shares one look, unlike minerals and modules: a glyph with a green glow (spec 18.11). */
+export function createRelicModel(): THREE.Group {
+  const group = new THREE.Group();
+  const material = new THREE.MeshStandardMaterial({
+    color: RELIC_COLOR,
+    emissive: RELIC_EMISSIVE,
+    emissiveIntensity: 1.2,
+    flatShading: true,
+  });
+  const frame = new THREE.MeshStandardMaterial({ color: CARAPACE, flatShading: true });
+  group.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.55), material));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.07, 4, 6), frame);
+  group.add(ring);
+  const crossbar = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, 0.08), frame);
+  group.add(crossbar);
+  return group;
+}

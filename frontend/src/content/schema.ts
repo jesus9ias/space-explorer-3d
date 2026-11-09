@@ -20,7 +20,22 @@ const moduleId = z.enum([
   'shocks',
 ]);
 
-const siteType = z.enum(['surface', 'underwater', 'buried']);
+const siteType = z.enum(['surface', 'underwater', 'buried', 'carried']);
+
+const alienSite = z.object({
+  id: z.string().min(1),
+  kind: z.enum(['sentinel', 'carrier', 'drone', 'interceptor']),
+  x: z.number(),
+  z: z.number(),
+  y: z.number().positive().optional(),
+  guards: z.string().min(1).optional(),
+  drop: z
+    .union([
+      z.object({ mineral: z.string().min(1) }),
+      z.object({ relic: z.enum(['disruptor_shard', 'prism_lens', 'power_cell']) }),
+    ])
+    .optional(),
+});
 
 const mineralSite = z.object({
   id: z.string().min(1),
@@ -98,4 +113,5 @@ export const levelSchema = z.object({
     'siege',
   ]),
   recommended: z.array(moduleId),
+  aliens: z.array(alienSite).optional(),
 });

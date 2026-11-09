@@ -21,6 +21,7 @@ const CAUSE_OF_DAMAGE: Record<DamageSource, FailureCause> = {
   pirate: 'collision',
   landing: 'hard-landing',
   'lake-bed': 'lake-bed',
+  alien: 'shot',
 };
 
 /** Removes 1 HP, and destroys the lander when none remain. */

@@ -31,6 +31,7 @@ import {
   resetProgress,
   setPlayerName,
   type CommittedItem,
+  type FrontierCargo,
   type MissionEnding,
 } from '../../meta/progress';
 import { createNewSave, type Save, type Theme } from '../../meta/save';
@@ -73,12 +74,19 @@ export interface MissionProps {
   unlockedTools: readonly ToolId[];
   loadout: readonly ModuleId[];
   collectedItems: readonly string[];
+  /** Relic drops in storage, which do not drop again (spec 18.6). */
+  ownedRelics?: readonly string[];
   /** What the commit of the mission recorded, once it has ended in COMPLETE. */
   summary?: CompleteSummaryView | null;
   audio?: AudioDirector | undefined;
   quality?: QualityLevel;
   reducedFlash?: boolean;
-  onEnded(ending: MissionEnding, items?: readonly CommittedItem[], run?: CompletedRun): void;
+  onEnded(
+    ending: MissionEnding,
+    items?: readonly CommittedItem[],
+    run?: CompletedRun,
+    frontier?: FrontierCargo,
+  ): void;
   onExploded?: () => void;
   onExit(): void;
   onReplay(): void;
@@ -261,6 +269,7 @@ export function RootScreen({
       ending: MissionEnding,
       items: readonly CommittedItem[] = [],
       run?: CompletedRun,
+      frontier?: FrontierCargo,
     ) => {
       const first = !store.getSnapshot().levels[levelId]?.completions;
       if (ending === 'COMPLETE' && levelId === ENDING_LEVEL_ID && first) {
@@ -268,7 +277,7 @@ export function RootScreen({
       }
       const date = localDate();
       const { before, after } = saveAndAnnounce((previous) =>
-        commitMission(previous, levelId, ending, items, { run, date }),
+        commitMission(previous, levelId, ending, items, { run, date, frontier }),
       );
       setSummary(
         ending === 'COMPLETE' && run
@@ -285,6 +294,7 @@ export function RootScreen({
             unlockedTools={save.tools}
             loadout={save.loadout}
             collectedItems={save.storage.itemsCollected}
+            ownedRelics={save.frontier.relics}
             summary={summary}
             audio={audio}
             quality={save.settings.quality}

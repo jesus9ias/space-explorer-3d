@@ -11,6 +11,8 @@ const MAX_STEPS = 60 * 60 * 20;
 const STEER_DEADBAND = 1;
 const FINE_STEER_DISTANCE = 5;
 const FINE_STEER_DEADBAND = 0.25;
+/** Seconds of an alien's charge left when a parked pilot hops out of its aim. */
+const HOP_BEFORE_SHOT = 0.6;
 
 const IDLE: InputFrame = {
   moveX: 0,
@@ -44,7 +46,22 @@ function altitude(state: MissionState): number {
 }
 
 function brake(state: MissionState): InputFrame {
-  return { ...IDLE, thrust: state.lander.vy < -Math.max(5, altitude(state) * 0.25) };
+  return { ...IDLE, thrust: state.lander.vy < -Math.max(5, altitude(state) * 0.25), fire: true };
+}
+
+/** An alien about to fire at where the lander is now. */
+function aboutToBeHit(state: MissionState): boolean {
+  const { lander } = state;
+  const centerY = lander.y + state.constants.LANDER_CENTER_HEIGHT;
+  return state.aliens.some(
+    (alien) =>
+      alien.alive &&
+      alien.charge > 0 &&
+      alien.charge < HOP_BEFORE_SHOT &&
+      alien.lock !== null &&
+      Math.hypot(alien.lock.x - lander.x, alien.lock.y - centerY, alien.lock.z - lander.z) <
+        state.combat.ALIEN_SHOT_RADIUS,
+  );
 }
 
 function steer(state: MissionState, dx: number, dz: number): Pick<InputFrame, 'moveX' | 'moveY'> {
@@ -71,6 +88,9 @@ function fly(state: MissionState, target: MineralState | ItemState): InputFrame 
     'detected' in target && target.type === 'buried' && !target.detected && distance < 45;
 
   if (lander.parked) {
+    // Fight first: a hop dodges a shot, and a target in sight is fired at before digging.
+    if (aboutToBeHit(state)) return { ...IDLE, thrust: true, thrustPressed: true };
+    if (state.target !== null) return { ...IDLE, fire: true };
     const onSite = target.type === 'buried' && distance < 1.5 && !target.exposed;
     if (onSite) return { ...IDLE, laser: true };
     return { ...IDLE, thrust: true, thrustPressed: true, radarPressed };
@@ -82,7 +102,7 @@ function fly(state: MissionState, target: MineralState | ItemState): InputFrame 
   else if (distance > 5) thrust = lander.vy < (12 - height) * 0.5;
   else thrust = lander.vy < -Math.max(4, height * 0.4);
 
-  return { ...IDLE, ...steer(state, dx, dz), thrust, radarPressed };
+  return { ...IDLE, ...steer(state, dx, dz), thrust, radarPressed, fire: true };
 }
 
 /** Nearest to the landing point first, as a fixed route. */
@@ -104,7 +124,7 @@ function decide(state: MissionState, wantsItem: (item: ItemState) => boolean): I
       const target = nextTarget(state, wantsItem);
       if (target) return fly(state, target);
       // Full thrust all the way, deliberately not optimal (spec 6.4).
-      return { ...IDLE, thrust: true, thrustPressed: state.lander.parked };
+      return { ...IDLE, thrust: true, thrustPressed: state.lander.parked, fire: true };
     }
     default:
       return IDLE;

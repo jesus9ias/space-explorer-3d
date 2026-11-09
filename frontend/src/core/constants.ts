@@ -114,5 +114,33 @@ export const WIND_NOISE = {
   STRENGTH_VARIATION: 0.4,
 };
 
+/**
+ * The values of Region II's combat (spec 18.12). They live apart from GameConstants, so that the
+ * frozen constants of the earlier tests stay as they are (D-56).
+ */
+export const COMBAT = {
+  ALIEN_GUARD_RADIUS: 15,
+  ALIEN_SHOT_RADIUS: 2,
+  /** Height of a ground alien's center above the ground. */
+  ALIEN_CENTER_HEIGHT: 1.5,
+  DRONE_HEIGHT: 12,
+  DRONE_ORBIT_RADIUS: 20,
+  DRONE_ORBIT_RATE: 0.4,
+  LOS_STEP: 2,
+  LOS_MARGIN: 1.5,
+  LASER_RANGE: 45,
+  LASER_DPS: 2,
+  LASER_FIRE_DRAIN: 1,
+  POWER_CELL_LASER: 4,
+  ALIEN_KINDS: {
+    sentinel: { hp: 2, sight: 60, charge: 1.2, cooldown: 2.5 },
+    carrier: { hp: 4, sight: 60, charge: 1.2, cooldown: 3 },
+    drone: { hp: 1, sight: 70, charge: 1, cooldown: 2 },
+    interceptor: { hp: 1, sight: 120, charge: 1, cooldown: 2.5 },
+  },
+};
+
+export type CombatConstants = typeof COMBAT;
+
 /** Absorbs floating point error when a timer that adds dt is compared to its limit. */
 export const TIME_EPSILON = 1e-9;

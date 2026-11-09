@@ -6,7 +6,16 @@ import type { InputFrame, ItemState, MineralState, MissionState } from '../missi
 import { digCrater, groundY } from '../terrain/terrain';
 
 export type CompassReading =
-  | { kind: 'mineral'; id: string; siteType: SiteType; dx: number; dz: number; distance: number }
+  | {
+      kind: 'mineral';
+      id: string;
+      siteType: SiteType;
+      dx: number;
+      dz: number;
+      distance: number;
+      /** A carrier still holds it (spec 18.5). */
+      held?: boolean;
+    }
   | { kind: 'use-radar' }
   | { kind: 'escape'; metresLeft: number }
   | null;
@@ -130,7 +139,8 @@ function updateExposure(state: MissionState, events: GameEvent[]): void {
     groundY(level, state.craters, site.x, site.z) <= site.y + c.EXPOSE_MARGIN;
 
   for (const mineral of state.minerals) {
-    if (!mineral.exposed && isUncovered(mineral)) {
+    // A carried mineral is uncovered by its carrier's fall, not by digging.
+    if (mineral.type !== 'carried' && !mineral.exposed && isUncovered(mineral)) {
       mineral.exposed = true;
       events.push({ type: 'MineralExposed', id: mineral.id });
     }
@@ -284,5 +294,6 @@ export function compass(state: MissionState): CompassReading {
     dx: mineral.x - state.lander.x,
     dz: mineral.z - state.lander.z,
     distance,
+    ...(mineral.type === 'carried' && !mineral.exposed && { held: true }),
   };
 }

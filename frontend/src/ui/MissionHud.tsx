@@ -64,6 +64,7 @@ function Compass({ compass }: { compass: CompassView }) {
           site: t(`site.${compass.siteType}`),
         })}
       </div>
+      {compass.held && <div>{t('hud.heldByCarrier')}</div>}
     </div>
   );
 }
@@ -139,6 +140,9 @@ function PlanetPanel({ planet }: { planet: PlanetHudView }) {
         {t('hud.minerals', { collected: planet.mineralsCollected, total: planet.mineralsTotal })}
       </div>
       {planet.cargoItems > 0 && <div>{t('hud.cargo', { count: planet.cargoItems })}</div>}
+      {planet.combat && planet.combat.relics > 0 && (
+        <div>{t('hud.relics', { count: planet.combat.relics })}</div>
+      )}
     </>
   );
 }
@@ -173,6 +177,20 @@ export function MissionHud({ view }: { view: HudView }) {
           <Compass compass={planet.compass} />
           {planet.mineralEcho && <MineralEcho echo={planet.mineralEcho} />}
           {planet.signal && <Signal signal={planet.signal} />}
+          {planet.combat?.target && (
+            <div className="hud-box hud-box--target">
+              {t('hud.target', {
+                kind: t(`alien.${planet.combat.target.kind}`),
+                percent: planet.combat.target.hpPercent,
+                distance: planet.combat.target.distance,
+              })}
+            </div>
+          )}
+          {planet.combat?.lockedOn && (
+            <div className="hud-box hud-box--warning" role="alert">
+              {t('hud.lockedOn')}
+            </div>
+          )}
         </div>
       )}
       {prompt && <div className="hud-prompt">{t(`prompt.${prompt.key}`, prompt.params)}</div>}

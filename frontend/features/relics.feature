@@ -21,7 +21,7 @@ Feature: Relics
 
   @sim @REL-04
   Scenario: An owned relic does not drop again
-    Given storage holds the shard of level 15
+    Given the shard of level 15 is already in storage
     When its alien is destroyed on a new run
     Then it drops nothing
 

@@ -251,7 +251,7 @@ describe('T-CMB: drops (spec 18.5)', () => {
   it('a relic drops, and is collected by contact', () => {
     const base = parkedAt(newCombatMission());
     const relic = relicAt(base, 'power_cell', 0, 1);
-    const drone = alienAt(base, 'drone', 0, 20, {
+    const drone = alienAt(base, 'drone', 0, 1, {
       drop: { kind: 'relic', id: relic.id },
       cooldown: 99,
       hp: 0.01,

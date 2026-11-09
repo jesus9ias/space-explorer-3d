@@ -182,3 +182,27 @@ export function buildPatchHeights(
   }
   return heights;
 }
+
+/**
+ * Whether the segment from a to b clears the ground, craters included, sampled every `step`
+ * metres and ignoring `margin` metres at each end (spec 18.5).
+ */
+export function lineIsClear(
+  level: LevelConfig,
+  craters: readonly Crater[],
+  a: { x: number; y: number; z: number },
+  b: { x: number; y: number; z: number },
+  step: number,
+  margin: number,
+): boolean {
+  const length = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
+  if (length <= 2 * margin) return true;
+  const samples = Math.max(1, Math.ceil((length - 2 * margin) / step));
+  for (let i = 0; i <= samples; i++) {
+    const t = (margin + ((length - 2 * margin) * i) / samples) / length;
+    const x = a.x + (b.x - a.x) * t;
+    const z = a.z + (b.z - a.z) * t;
+    if (groundY(level, craters, x, z) > a.y + (b.y - a.y) * t) return false;
+  }
+  return true;
+}

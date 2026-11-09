@@ -11,6 +11,7 @@ import {
   createLanderView,
   createSitesView,
 } from './views/lander-views';
+import { createCombatView } from './views/combat-views';
 import { createTerrainView } from './views/terrain-view';
 import {
   createLaunchBayView,
@@ -75,6 +76,7 @@ export function createMissionRenderer(
     createLaunchBayView(scene),
     createLanderView(level, scene),
     createSitesView(level, scene),
+    createCombatView(level, scene),
     createEffectsView(level, scene, quality.reducedFlash),
     createAmbienceView(level, scene, reducedMotion, quality.particleDensity),
     createCameraView(level, camera, reducedMotion || quality.reducedFlash === true),

@@ -1,9 +1,21 @@
-import type { SiteType } from '../types';
+import type { AlienKind, SiteType } from '../types';
+
+export interface BakedAlien {
+  kind: AlienKind;
+  x: number;
+  z: number;
+  y?: number;
+  /** The index of the mineral it guards, or of the one a carrier holds. */
+  guards?: number;
+  holds?: number;
+  relic?: true;
+}
 
 export interface BakedLevel {
   landingDir: [number, number, number];
   minerals: { type: SiteType; x: number; z: number }[];
   items: { x: number; z: number }[];
+  aliens?: BakedAlien[];
 }
 
 // Written by tools/bake-levels.ts. Do not edit by hand.
@@ -32,6 +44,7 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         z: 34.75,
       },
     ],
+    aliens: [],
   },
   ferrum: {
     landingDir: [-0.06, 0.24, 0.04],
@@ -58,6 +71,7 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         z: -87.63,
       },
     ],
+    aliens: [],
   },
   glacius: {
     landingDir: [0.05, -0.44, -0.4],
@@ -94,6 +108,7 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         z: -105.83,
       },
     ],
+    aliens: [],
   },
   aridus: {
     landingDir: [-0.32, 0.02, -0.02],
@@ -120,6 +135,7 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         z: 50.9,
       },
     ],
+    aliens: [],
   },
   caldera: {
     landingDir: [0.5, -0.38, 0.37],
@@ -146,6 +162,7 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         z: 37.4,
       },
     ],
+    aliens: [],
   },
   maris: {
     landingDir: [0.16, -0.16, 0.13],
@@ -177,6 +194,7 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         z: 6.98,
       },
     ],
+    aliens: [],
   },
   cavus: {
     landingDir: [0.06, -0.48, 0.33],
@@ -208,6 +226,7 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         z: 27.22,
       },
     ],
+    aliens: [],
   },
   toxina: {
     landingDir: [0.04, -0.13, 0.25],
@@ -239,6 +258,7 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         z: 78.77,
       },
     ],
+    aliens: [],
   },
   crystalis: {
     landingDir: [-0.05, 0.37, 0.16],
@@ -270,6 +290,7 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         z: -90.09,
       },
     ],
+    aliens: [],
   },
   procella: {
     landingDir: [0.16, -0.46, -0.32],
@@ -301,6 +322,7 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         z: 5.94,
       },
     ],
+    aliens: [],
   },
   ferrox: {
     landingDir: [0.18, -0.4, 0.21],
@@ -337,6 +359,7 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         z: 48.84,
       },
     ],
+    aliens: [],
   },
   terminus: {
     landingDir: [0.12, 0.44, 0.09],
@@ -373,6 +396,7 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
       },
     ],
     items: [],
+    aliens: [],
   },
   umbra: {
     landingDir: [0.34, -0.35, 0.27],
@@ -392,8 +416,33 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         x: 121.65,
         z: 23.12,
       },
+      {
+        type: 'carried',
+        x: -80.02,
+        z: 110.1,
+      },
     ],
     items: [],
+    aliens: [
+      {
+        kind: 'carrier',
+        x: -80.02,
+        z: 110.1,
+        holds: 3,
+      },
+      {
+        kind: 'sentinel',
+        x: -4.35,
+        z: -220.42,
+        relic: true,
+      },
+      {
+        kind: 'sentinel',
+        x: -134.37,
+        z: -32.97,
+        guards: 0,
+      },
+    ],
   },
   pyra: {
     landingDir: [0.46, -0.35, 0.43],
@@ -413,8 +462,45 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         x: -72.56,
         z: 111.25,
       },
+      {
+        type: 'carried',
+        x: -88.65,
+        z: -124.15,
+      },
     ],
     items: [],
+    aliens: [
+      {
+        kind: 'carrier',
+        x: -88.65,
+        z: -124.15,
+        holds: 3,
+      },
+      {
+        kind: 'drone',
+        x: -183.04,
+        z: 103.13,
+        relic: true,
+      },
+      {
+        kind: 'sentinel',
+        x: -154.98,
+        z: -54.14,
+        guards: 0,
+      },
+      {
+        kind: 'sentinel',
+        x: -111.44,
+        z: -69.57,
+        guards: 1,
+      },
+      {
+        kind: 'sentinel',
+        x: -65.91,
+        z: 103.91,
+        guards: 2,
+      },
+    ],
   },
   nimbara: {
     landingDir: [-0.34, -0.22, 0.38],
@@ -434,8 +520,51 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         x: 232.97,
         z: 33.74,
       },
+      {
+        type: 'carried',
+        x: 79.66,
+        z: -112.6,
+      },
     ],
     items: [],
+    aliens: [
+      {
+        kind: 'carrier',
+        x: 79.66,
+        z: -112.6,
+        holds: 3,
+      },
+      {
+        kind: 'drone',
+        x: 212.25,
+        z: -64.32,
+        relic: true,
+      },
+      {
+        kind: 'sentinel',
+        x: 157.63,
+        z: 12.77,
+        guards: 0,
+      },
+      {
+        kind: 'sentinel',
+        x: 150.31,
+        z: 204.41,
+        guards: 1,
+      },
+      {
+        kind: 'sentinel',
+        x: 223.23,
+        z: 37.78,
+        guards: 2,
+      },
+      {
+        kind: 'interceptor',
+        x: 1.21,
+        z: -0.88,
+        y: 281.65,
+      },
+    ],
   },
   thalassa: {
     landingDir: [0.25, 0.32, -0.11],
@@ -455,8 +584,51 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         x: -50.13,
         z: -201.39,
       },
+      {
+        type: 'carried',
+        x: 46.7,
+        z: -141.49,
+      },
     ],
     items: [],
+    aliens: [
+      {
+        kind: 'carrier',
+        x: 46.7,
+        z: -141.49,
+        holds: 3,
+      },
+      {
+        kind: 'drone',
+        x: -134.02,
+        z: -197.5,
+        relic: true,
+      },
+      {
+        kind: 'sentinel',
+        x: 117.48,
+        z: -16.82,
+        guards: 1,
+      },
+      {
+        kind: 'sentinel',
+        x: -46.79,
+        z: -206.75,
+        guards: 2,
+      },
+      {
+        kind: 'drone',
+        x: 46.7,
+        z: -141.49,
+        guards: 3,
+      },
+      {
+        kind: 'interceptor',
+        x: -28.82,
+        z: -6.85,
+        y: 331.82,
+      },
+    ],
   },
   vitriola: {
     landingDir: [0.35, -0.13, -0.28],
@@ -481,8 +653,57 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         x: -68.46,
         z: 150.01,
       },
+      {
+        type: 'carried',
+        x: 36.98,
+        z: 241.88,
+      },
     ],
     items: [],
+    aliens: [
+      {
+        kind: 'carrier',
+        x: 36.98,
+        z: 241.88,
+        holds: 4,
+      },
+      {
+        kind: 'sentinel',
+        x: -6.34,
+        z: 135.13,
+        relic: true,
+      },
+      {
+        kind: 'sentinel',
+        x: 71.36,
+        z: 214.02,
+        guards: 1,
+      },
+      {
+        kind: 'sentinel',
+        x: 77.29,
+        z: 166.39,
+        guards: 2,
+      },
+      {
+        kind: 'drone',
+        x: -68.46,
+        z: 150.01,
+        guards: 3,
+      },
+      {
+        kind: 'drone',
+        x: 36.98,
+        z: 241.88,
+        guards: 4,
+      },
+      {
+        kind: 'interceptor',
+        x: -0.83,
+        z: -0.84,
+        y: 226.3,
+      },
+    ],
   },
   fulgora: {
     landingDir: [-0.05, 0.08, -0.46],
@@ -502,8 +723,74 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         x: 123.21,
         z: 182.13,
       },
+      {
+        type: 'carried',
+        x: 55.24,
+        z: -177.5,
+      },
+      {
+        type: 'carried',
+        x: -84.12,
+        z: 236.2,
+      },
     ],
     items: [],
+    aliens: [
+      {
+        kind: 'carrier',
+        x: 55.24,
+        z: -177.5,
+        holds: 3,
+      },
+      {
+        kind: 'carrier',
+        x: -84.12,
+        z: 236.2,
+        holds: 4,
+      },
+      {
+        kind: 'drone',
+        x: 103.1,
+        z: 99.14,
+        relic: true,
+      },
+      {
+        kind: 'sentinel',
+        x: 23.9,
+        z: -264.94,
+        guards: 0,
+      },
+      {
+        kind: 'sentinel',
+        x: 139.73,
+        z: 8.95,
+        guards: 1,
+      },
+      {
+        kind: 'sentinel',
+        x: 129.31,
+        z: 172.87,
+        guards: 2,
+      },
+      {
+        kind: 'drone',
+        x: 55.24,
+        z: -177.5,
+        guards: 3,
+      },
+      {
+        kind: 'interceptor',
+        x: -0.01,
+        z: 52.64,
+        y: 315.51,
+      },
+      {
+        kind: 'interceptor',
+        x: -24.77,
+        z: 0.94,
+        y: 381.92,
+      },
+    ],
   },
   glaciem: {
     landingDir: [-0.18, -0.08, -0.39],
@@ -528,8 +815,63 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         x: -240.85,
         z: 97.78,
       },
+      {
+        type: 'carried',
+        x: 101.81,
+        z: -109.27,
+      },
     ],
     items: [],
+    aliens: [
+      {
+        kind: 'carrier',
+        x: 101.81,
+        z: -109.27,
+        holds: 4,
+      },
+      {
+        kind: 'sentinel',
+        x: 58.45,
+        z: -206.76,
+        relic: true,
+      },
+      {
+        kind: 'sentinel',
+        x: 118.11,
+        z: -174.02,
+        guards: 1,
+      },
+      {
+        kind: 'sentinel',
+        x: -189.67,
+        z: 98.94,
+        guards: 2,
+      },
+      {
+        kind: 'drone',
+        x: -240.85,
+        z: 97.78,
+        guards: 3,
+      },
+      {
+        kind: 'drone',
+        x: 101.81,
+        z: -109.27,
+        guards: 4,
+      },
+      {
+        kind: 'interceptor',
+        x: 0.01,
+        z: 1.75,
+        y: 267.54,
+      },
+      {
+        kind: 'interceptor',
+        x: -1.55,
+        z: 5.37,
+        y: 507.78,
+      },
+    ],
   },
   spectra: {
     landingDir: [0.01, -0.49, -0.45],
@@ -554,8 +896,80 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         x: 157.29,
         z: -167.55,
       },
+      {
+        type: 'carried',
+        x: -195.35,
+        z: 74.34,
+      },
+      {
+        type: 'carried',
+        x: -1.7,
+        z: -125.63,
+      },
     ],
     items: [],
+    aliens: [
+      {
+        kind: 'carrier',
+        x: -195.35,
+        z: 74.34,
+        holds: 4,
+      },
+      {
+        kind: 'carrier',
+        x: -1.7,
+        z: -125.63,
+        holds: 5,
+      },
+      {
+        kind: 'drone',
+        x: 192.83,
+        z: 175.03,
+        relic: true,
+      },
+      {
+        kind: 'sentinel',
+        x: 173.56,
+        z: -23.34,
+        guards: 1,
+      },
+      {
+        kind: 'sentinel',
+        x: 142.44,
+        z: -213.84,
+        guards: 2,
+      },
+      {
+        kind: 'sentinel',
+        x: 161.53,
+        z: -155.06,
+        guards: 3,
+      },
+      {
+        kind: 'sentinel',
+        x: -206.59,
+        z: 80.18,
+        guards: 4,
+      },
+      {
+        kind: 'drone',
+        x: -1.7,
+        z: -125.63,
+        guards: 5,
+      },
+      {
+        kind: 'interceptor',
+        x: 31.82,
+        z: 35.34,
+        y: 494.2,
+      },
+      {
+        kind: 'interceptor',
+        x: 11.68,
+        z: 57.73,
+        y: 324.11,
+      },
+    ],
   },
   tempestas: {
     landingDir: [-0.06, -0.13, -0.44],
@@ -575,8 +989,86 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         x: 162.03,
         z: 220.32,
       },
+      {
+        type: 'carried',
+        x: -250.06,
+        z: 55.24,
+      },
+      {
+        type: 'carried',
+        x: -201.51,
+        z: -79.28,
+      },
     ],
     items: [],
+    aliens: [
+      {
+        kind: 'carrier',
+        x: -250.06,
+        z: 55.24,
+        holds: 3,
+      },
+      {
+        kind: 'carrier',
+        x: -201.51,
+        z: -79.28,
+        holds: 4,
+      },
+      {
+        kind: 'sentinel',
+        x: 127.87,
+        z: 168.24,
+        relic: true,
+      },
+      {
+        kind: 'sentinel',
+        x: -133.22,
+        z: -73.15,
+        guards: 0,
+      },
+      {
+        kind: 'sentinel',
+        x: -245.03,
+        z: -115.13,
+        guards: 1,
+      },
+      {
+        kind: 'sentinel',
+        x: 150.28,
+        z: 213.84,
+        guards: 2,
+      },
+      {
+        kind: 'drone',
+        x: -250.06,
+        z: 55.24,
+        guards: 3,
+      },
+      {
+        kind: 'drone',
+        x: -201.51,
+        z: -79.28,
+        guards: 4,
+      },
+      {
+        kind: 'drone',
+        x: -128.49,
+        z: -68.62,
+        guards: 0,
+      },
+      {
+        kind: 'interceptor',
+        x: -1.16,
+        z: -0.95,
+        y: 406.72,
+      },
+      {
+        kind: 'interceptor',
+        x: 3.64,
+        z: 3.87,
+        y: 532.87,
+      },
+    ],
   },
   scoria: {
     landingDir: [0, -0.11, 0.2],
@@ -596,8 +1088,92 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         x: 193.68,
         z: -31.08,
       },
+      {
+        type: 'carried',
+        x: 74.23,
+        z: -127.67,
+      },
+      {
+        type: 'carried',
+        x: 228.7,
+        z: -143.18,
+      },
     ],
     items: [],
+    aliens: [
+      {
+        kind: 'carrier',
+        x: 74.23,
+        z: -127.67,
+        holds: 3,
+      },
+      {
+        kind: 'carrier',
+        x: 228.7,
+        z: -143.18,
+        holds: 4,
+      },
+      {
+        kind: 'drone',
+        x: -49.53,
+        z: -207.98,
+        relic: true,
+      },
+      {
+        kind: 'sentinel',
+        x: 3.94,
+        z: 215,
+        guards: 0,
+      },
+      {
+        kind: 'sentinel',
+        x: -37.67,
+        z: 127.03,
+        guards: 1,
+      },
+      {
+        kind: 'sentinel',
+        x: 190.92,
+        z: -24.09,
+        guards: 2,
+      },
+      {
+        kind: 'sentinel',
+        x: 79.54,
+        z: -122.47,
+        guards: 3,
+      },
+      {
+        kind: 'drone',
+        x: 228.7,
+        z: -143.18,
+        guards: 4,
+      },
+      {
+        kind: 'drone',
+        x: -10.26,
+        z: 217.94,
+        guards: 0,
+      },
+      {
+        kind: 'interceptor',
+        x: -5.84,
+        z: -8.35,
+        y: 482.96,
+      },
+      {
+        kind: 'interceptor',
+        x: -1.23,
+        z: -37.96,
+        y: 408.55,
+      },
+      {
+        kind: 'interceptor',
+        x: -6.03,
+        z: 35.52,
+        y: 253.89,
+      },
+    ],
   },
   mordrax: {
     landingDir: [-0.1, 0.19, -0.03],
@@ -622,8 +1198,98 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         x: 112.26,
         z: 137.89,
       },
+      {
+        type: 'carried',
+        x: -132.46,
+        z: 59.38,
+      },
+      {
+        type: 'carried',
+        x: 141,
+        z: 217.65,
+      },
     ],
     items: [],
+    aliens: [
+      {
+        kind: 'carrier',
+        x: -132.46,
+        z: 59.38,
+        holds: 4,
+      },
+      {
+        kind: 'carrier',
+        x: 141,
+        z: 217.65,
+        holds: 5,
+      },
+      {
+        kind: 'sentinel',
+        x: 192.43,
+        z: 114.54,
+        relic: true,
+      },
+      {
+        kind: 'sentinel',
+        x: 74.18,
+        z: -278.72,
+        guards: 0,
+      },
+      {
+        kind: 'sentinel',
+        x: 261.34,
+        z: -144.27,
+        guards: 1,
+      },
+      {
+        kind: 'sentinel',
+        x: -183.07,
+        z: -79.83,
+        guards: 2,
+      },
+      {
+        kind: 'sentinel',
+        x: 121.31,
+        z: 129.22,
+        guards: 3,
+      },
+      {
+        kind: 'drone',
+        x: -132.46,
+        z: 59.38,
+        guards: 4,
+      },
+      {
+        kind: 'drone',
+        x: 141,
+        z: 217.65,
+        guards: 5,
+      },
+      {
+        kind: 'drone',
+        x: 72.12,
+        z: -291.68,
+        guards: 0,
+      },
+      {
+        kind: 'interceptor',
+        x: 26.24,
+        z: 13.29,
+        y: 457.5,
+      },
+      {
+        kind: 'interceptor',
+        x: -57.12,
+        z: -10.57,
+        y: 305.75,
+      },
+      {
+        kind: 'interceptor',
+        x: -58.5,
+        z: -9.13,
+        y: 376.52,
+      },
+    ],
   },
   xaugor: {
     landingDir: [0.09, 0.1, 0],
@@ -648,7 +1314,97 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         x: 249.53,
         z: -78.16,
       },
+      {
+        type: 'carried',
+        x: 55.37,
+        z: 140.68,
+      },
+      {
+        type: 'carried',
+        x: 210.9,
+        z: -74.56,
+      },
     ],
     items: [],
+    aliens: [
+      {
+        kind: 'carrier',
+        x: 55.37,
+        z: 140.68,
+        holds: 4,
+      },
+      {
+        kind: 'carrier',
+        x: 210.9,
+        z: -74.56,
+        holds: 5,
+      },
+      {
+        kind: 'sentinel',
+        x: 222.13,
+        z: -190.85,
+        guards: 1,
+      },
+      {
+        kind: 'sentinel',
+        x: -112.53,
+        z: 156.34,
+        guards: 2,
+      },
+      {
+        kind: 'sentinel',
+        x: 243.04,
+        z: -76.04,
+        guards: 3,
+      },
+      {
+        kind: 'sentinel',
+        x: 61.43,
+        z: 141.28,
+        guards: 4,
+      },
+      {
+        kind: 'sentinel',
+        x: 219.2,
+        z: -69.65,
+        guards: 5,
+      },
+      {
+        kind: 'drone',
+        x: -107.31,
+        z: -160.7,
+        guards: 0,
+      },
+      {
+        kind: 'drone',
+        x: 216.44,
+        z: -199.43,
+        guards: 1,
+      },
+      {
+        kind: 'drone',
+        x: -108.5,
+        z: 149.59,
+        guards: 2,
+      },
+      {
+        kind: 'interceptor',
+        x: 1.7,
+        z: 41.74,
+        y: 432.29,
+      },
+      {
+        kind: 'interceptor',
+        x: 55.67,
+        z: -9.04,
+        y: 500.04,
+      },
+      {
+        kind: 'interceptor',
+        x: 44.23,
+        z: 34.2,
+        y: 311.58,
+      },
+    ],
   },
 };

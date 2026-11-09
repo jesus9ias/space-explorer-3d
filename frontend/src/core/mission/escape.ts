@@ -11,6 +11,15 @@ export function itemsInCargo(state: MissionState): { id: string; moduleId: Modul
     .map((item) => ({ id: item.id, moduleId: item.moduleId }));
 }
 
+/** Relics collected so far, unconfirmed like items (spec 18.6). */
+export function relicsInCargo(state: MissionState): string[] {
+  return state.relics.filter((relic) => relic.collected).map((relic) => relic.id);
+}
+
+export function aliensDestroyed(state: MissionState): number {
+  return state.aliens.filter((alien) => !alien.alive).length;
+}
+
 export function missionResult(state: MissionState): { collected: number; required: number } {
   return {
     collected: state.minerals.filter((mineral) => mineral.collected).length,

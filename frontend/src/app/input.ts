@@ -25,6 +25,7 @@ const GAME_KEYS = new Set([
   'ShiftRight',
   'KeyE',
   'KeyQ',
+  'KeyF',
 ]);
 
 /** The key that each on-screen control stands for, so that both drive the same frame. */
@@ -37,6 +38,7 @@ const TOUCH_KEYS: Record<TouchAction, string> = {
   boost: 'ShiftLeft',
   laser: 'KeyE',
   radar: 'KeyQ',
+  fire: 'KeyF',
 };
 
 export const isTouchDevice = (device: Pick<Navigator, 'maxTouchPoints'>): boolean =>
@@ -59,6 +61,8 @@ export function frameFromKeys(held: ReadonlySet<string>, pressed: ReadonlySet<st
     boost: held.has('ShiftLeft') || held.has('ShiftRight'),
     laser: held.has('KeyE'),
     radarPressed: pressed.has('KeyQ'),
+    // Only when held, so that frames from before Region II stay as they were.
+    ...(held.has('KeyF') && { fire: true }),
   };
 }
 

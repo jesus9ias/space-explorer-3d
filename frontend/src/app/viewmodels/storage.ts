@@ -1,4 +1,4 @@
-import { levelById } from '../../content/levels';
+import { ENDING_LEVEL_ID, levelById, levelsOfRegion } from '../../content/levels';
 import { MINERALS } from '../../content/minerals';
 import { moduleById, MODULES, originOfModule } from '../../content/modules';
 import type { LevelConfig, ModuleId, ToolId } from '../../content/types';
@@ -6,6 +6,18 @@ import type { GameConstants } from '../../core/constants';
 import { applyLoadout, slotsFor } from '../../meta/loadout';
 import type { Save } from '../../meta/save';
 import type { LoadoutView, StorageView } from '../../ui/view-types';
+
+/** Every relic drop of Region II, unknown until found (spec 18.6). */
+function relicsView(save: Save): NonNullable<StorageView['relics']> {
+  return levelsOfRegion(2).flatMap((level) =>
+    (level.aliens ?? []).flatMap((alien) => {
+      if (!alien.drop || !('relic' in alien.drop)) return [];
+      const id = `${level.slug}.${alien.drop.relic}`;
+      const found = save.frontier.relics.includes(id);
+      return [{ id, relicId: alien.drop.relic, planet: found ? level.name : null, found }];
+    }),
+  );
+}
 
 export function storageView(save: Save): StorageView {
   return {
@@ -22,6 +34,8 @@ export function storageView(save: Save): StorageView {
         equipped: save.loadout.includes(id),
       };
     }),
+    // The Relics tab opens with Region II (spec 18.6).
+    ...((save.levels[ENDING_LEVEL_ID]?.completions ?? 0) > 0 && { relics: relicsView(save) }),
   };
 }
 

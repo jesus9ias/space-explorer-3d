@@ -36,6 +36,43 @@ const chime = (notesHz: readonly number[], gap: number, ring: number): Sound => 
 const beep = (hz: number, seconds: number): Sound => clean(tone(seconds, hz, [1, 0.2]), 0.008);
 
 const CUES: Record<CueId, () => Sound> = {
+  // Region II, spec 18.11. A Xaugork weapon charging: a rising, wavering whine.
+  alien_charge: () =>
+    clean(
+      scaled(
+        tone(1.2, (t) => 300 + 500 * t + 30 * Math.sin(t * 60), [1, 0.4, 0.2]),
+        0.5,
+      ),
+      0.05,
+    ),
+  // The shot: a hard, falling zap.
+  alien_shot: () =>
+    add(
+      scaled(
+        decay(
+          tone(0.4, (t) => 1400 - 2600 * t, [1, 0.5, 0.3]),
+          0.001,
+          0.08,
+        ),
+        0.8,
+      ),
+      scaled(burst(0.4, 51, 5000, 0.04), 0.4),
+    ),
+  // An alien falls apart: a crackle and a low thump.
+  alien_destroyed: () =>
+    add(
+      scaled(burst(1, 52, 3000, 0.18), 0.8),
+      scaled(
+        decay(
+          tone(1, (t) => 90 - 40 * t),
+          0.002,
+          0.2,
+        ),
+        0.7,
+      ),
+    ),
+  // A relic: a strange, glassy chord, unlike the mineral's chime.
+  relic: () => chime([392, 554, 740, 1047], 0.09, 0.35),
   // A radio opening a channel: static and three beeps.
   transmission: () => {
     const out = scaled(highPass(noise(1.2, 41), 1800), 0.12);

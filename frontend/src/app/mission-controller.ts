@@ -15,6 +15,8 @@ export interface MissionControllerOptions {
   restartDepartureTime?: number;
   orbitGod?: boolean;
   collectedItems?: string[];
+  /** Relic drops already in storage (spec 18.6). */
+  ownedRelics?: string[];
   nextSeed(): number;
 }
 
@@ -52,6 +54,7 @@ export function createMissionController(options: MissionControllerOptions): Miss
     createMission(options.params, {
       orbitSeed: options.nextSeed(),
       collectedItems: options.collectedItems ?? [],
+      ownedRelics: options.ownedRelics ?? [],
       orbitGod: options.orbitGod,
       constants,
     });

@@ -45,6 +45,10 @@ Written by `tools/make-audio.ts` (`npm run audio -w frontend`), with no outside 
 - sfx/ui_back.wav
 - sfx/transmission.wav
 - sfx/wormhole.wav
+- sfx/alien_charge.wav
+- sfx/alien_shot.wav
+- sfx/alien_destroyed.wav
+- sfx/relic.wav
 - sfx/loop_thrusters.wav
 - sfx/loop_boost.wav
 - sfx/loop_turbines.wav

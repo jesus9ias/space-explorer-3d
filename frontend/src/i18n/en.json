@@ -53,12 +53,17 @@
     "signalStrong": "Unknown signal: strong",
     "signalLocated": "Module: {{distance}} m ({{site}})",
     "signalNeedsTool": "Needs a tool you do not have yet",
-    "mineralEcho": "Buried mineral: ~{{metres}} m"
+    "mineralEcho": "Buried mineral: ~{{metres}} m",
+    "heldByCarrier": "held by a carrier: destroy it",
+    "relics": "Relics in cargo: {{count}} (unconfirmed)",
+    "target": "Target: {{kind}} · {{percent}}% · {{distance}} m",
+    "lockedOn": "Locked on: move!"
   },
   "site": {
     "surface": "surface",
     "underwater": "underwater",
-    "buried": "buried"
+    "buried": "buried",
+    "carried": "carried"
   },
   "prompt": {
     "launchDoor": "The bay door is opening…",
@@ -98,7 +103,10 @@
     "touch_dig": "Hold Laser to dig here",
     "touch_escapeHold": "All minerals on board! Hold Thrust to escape",
     "touch_cannotDrive": "The lander can't drive: press Thrust to hop",
-    "touch_radarFound": "Buried mineral located! Land on the beacon and dig with Laser"
+    "touch_radarFound": "Buried mineral located! Land on the beacon and dig with Laser",
+    "fire": "F: fire at the target",
+    "noTarget": "No target in range",
+    "touch_fire": "Fire: shoot the target"
   },
   "pause": {
     "title": "Paused",
@@ -147,7 +155,8 @@
     "lake-bed": "The lander hit the lake bed too hard, once too often.",
     "lava": "The lander touched the lava and was destroyed.",
     "stranded": "The lander ran out of fuel and is stranded on the planet.",
-    "battery": "The battery died underwater, and the turbines can't lift the lander out."
+    "battery": "The battery died underwater, and the turbines can't lift the lander out.",
+    "shot": "Shot down by the Xaugork."
   },
   "tip": {
     "collision": "Tip: keep moving, and watch for asteroids coming straight at you.",
@@ -156,7 +165,8 @@
     "lake-bed": "Tip: hold Space to slow down before reaching the bottom.",
     "lava": "Tip: stay above the lava. It destroys the lander on contact, whatever its HP.",
     "stranded": "Tip: the mark on the fuel gauge is what the escape needs. Stay above it.",
-    "battery": "Tip: watch the battery, and leave the water before it runs out."
+    "battery": "Tip: watch the battery, and leave the water before it runs out.",
+    "shot": "Tip: move or hop while an alien charges. Its shot lands where it aimed."
   },
   "planet": {
     "info": {
@@ -352,7 +362,8 @@
     "laser": "Laser: {{value}} s",
     "hp": "HP: {{value}}",
     "launch": "Launch",
-    "back": "Back"
+    "back": "Back",
+    "carried": "{{count}} held by carriers"
   },
   "settings": {
     "title": "Settings",
@@ -687,7 +698,8 @@
     "foundOn": "Found on {{planet}}",
     "fromPlanet": "From {{planet}}",
     "equipped": "Equipped",
-    "close": "Close"
+    "close": "Close",
+    "relics": "Relics"
   },
   "loadout": {
     "title": "Loadout",
@@ -736,6 +748,27 @@
     "boost": "Boost",
     "laser": "Laser",
     "radar": "Radar",
-    "pause": "Pause"
+    "pause": "Pause",
+    "fire": "Fire"
+  },
+  "alien": {
+    "sentinel": "sentinel",
+    "carrier": "carrier",
+    "drone": "drone",
+    "interceptor": "interceptor"
+  },
+  "relic": {
+    "disruptor_shard": {
+      "name": "Disruptor Shard",
+      "lore": "One of three pieces of a Xaugork device that can break a shield."
+    },
+    "prism_lens": {
+      "name": "Prism Lens",
+      "lore": "A Xaugork crystal that focuses a beam enough to pierce their armor."
+    },
+    "power_cell": {
+      "name": "Power Cell",
+      "lore": "Xaugork energy, enough for a few more seconds of laser in the last fight."
+    }
   }
 }

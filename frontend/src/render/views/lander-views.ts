@@ -225,7 +225,12 @@ export function createSitesView(level: LevelConfig, scene: THREE.Scene): View {
     lit: LitSite[],
   ): void {
     const { crystal, beacon, lightColor } = model;
-    const showCrystal = site !== undefined && terrainFade > 0 && site.exposed && !site.collected;
+    // A carried mineral shows in its carrier's cage before it falls (spec 18.11).
+    const showCrystal =
+      site !== undefined &&
+      terrainFade > 0 &&
+      (site.exposed || site.type === 'carried') &&
+      !site.collected;
     crystal.shapes.forEach((shape) => {
       shape.visible = showCrystal;
     });

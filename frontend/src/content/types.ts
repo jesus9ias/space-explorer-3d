@@ -70,7 +70,26 @@ export type TrackId =
 
 export type Liquid = 'none' | 'water' | 'acid' | 'lava';
 
-export type SiteType = 'surface' | 'underwater' | 'buried';
+/** A carried mineral is held by a carrier until it falls (spec 18.5). */
+export type SiteType = 'surface' | 'underwater' | 'buried' | 'carried';
+
+export type AlienKind = 'sentinel' | 'carrier' | 'drone' | 'interceptor';
+
+export type RelicId = 'disruptor_shard' | 'prism_lens' | 'power_cell';
+
+/** An alien of the Xaugork, baked like the sites (spec 18.5, 18.12). */
+export interface AlienSite {
+  id: string;
+  kind: AlienKind;
+  /** For a drone, the center of its circle. */
+  x: number;
+  z: number;
+  /** An interceptor's altitude. */
+  y?: number;
+  /** The id of the mineral site it guards. */
+  guards?: string;
+  drop?: { mineral: string } | { relic: RelicId };
+}
 
 export interface MineralSite {
   id: string;
@@ -124,4 +143,6 @@ export interface LevelConfig {
   parTime: number;
   music: TrackId;
   recommended: ModuleId[];
+  /** Region II only (spec 18.5). */
+  aliens?: AlienSite[];
 }

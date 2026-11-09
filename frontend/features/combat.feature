@@ -70,7 +70,7 @@ Feature: Combat on the planet
   @sim @CMB-12
   Scenario: Aliens are there again on the next run
     Given a mission where every alien was destroyed and the mission was completed
-    When a new mission starts on that level
+    When a new mission starts on level 13
     Then every alien is alive
 
   @sim @CMB-13

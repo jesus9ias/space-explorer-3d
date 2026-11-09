@@ -26,6 +26,8 @@ const PATHS = {
   surface: 'M3 18h18M7 18l3-7 3 4 2-3 3 6',
   underwater: 'M3 10c2.5-3 4.5 3 7 0s4.5 3 7 0M3 16c2.5-3 4.5 3 7 0s4.5 3 7 0',
   buried: 'M3 8h18M6 12h12M9 16h6M12 19v.01',
+  carried: 'M8 4h8l3 5-7 11-7-11zM5 9h14M12 9v11',
+  relic: 'M12 3l7 9-7 9-7-9zM12 3v18M5 12h14M9 8h6M9 16h6',
   chip: 'M7 7h10v10H7zM10 4v3M14 4v3M10 17v3M14 17v3M4 10h3M4 14h3M17 10h3M17 14h3',
   fuel: 'M12 3.5s6 6.2 6 10.5a6 6 0 0 1-12 0c0-4.3 6-10.5 6-10.5zM9.5 15.5h5',
   battery: 'M3 8h16v8H3zM19 11h2v2h-2M7 11v2M11 11v2',

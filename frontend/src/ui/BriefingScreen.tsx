@@ -5,7 +5,7 @@ import { moduleIcon } from './module-icons';
 import { PlanetOrb } from './PlanetOrb';
 import type { BriefingView, LoadoutView } from './view-types';
 
-const SITE_TYPES = ['surface', 'underwater', 'buried'] as const;
+const SITE_TYPES = ['surface', 'underwater', 'buried', 'carried'] as const;
 const ORB_SIZE = 120;
 
 interface BriefingScreenProps {
@@ -93,7 +93,7 @@ export function BriefingScreen({
           {view.slug && <p className="briefing__tip">{t(`briefingTip.${view.slug}`)}</p>}
           <section className="briefing__group">
             <h2>{t('briefing.minerals')}</h2>
-            {SITE_TYPES.filter((type) => view.minerals[type] > 0).map((type) => (
+            {SITE_TYPES.filter((type) => (view.minerals[type] ?? 0) > 0).map((type) => (
               <p key={type} className="briefing__site">
                 <Icon name={type} />
                 <span>{t(`briefing.${type}`, { count: view.minerals[type] })}</span>

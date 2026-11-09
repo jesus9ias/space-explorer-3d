@@ -9,6 +9,11 @@ const FIRST_LEVEL_ID = 1;
 
 export type MissionEnding = 'COMPLETE' | 'FAILED' | 'ABORTED';
 
+export interface FrontierCargo {
+  relics: readonly string[];
+  aliensDestroyed: number;
+}
+
 export interface CommittedItem {
   id: string;
   moduleId: ModuleId;
@@ -19,6 +24,8 @@ export interface CommitOptions {
   run?: CompletedRun | undefined;
   /** meta has no clock, so the date comes from the caller. */
   date?: string;
+  /** Region II: relics in cargo and aliens destroyed (spec 18.6, 18.11). */
+  frontier?: FrontierCargo | undefined;
 }
 
 /** Level 1 is always open. Level N+1 opens when level N is completed (spec 7.1). */
@@ -40,7 +47,7 @@ export function commitMission(
   levelId: number,
   ending: MissionEnding,
   items: readonly CommittedItem[] = [],
-  { run, date = '' }: CommitOptions = {},
+  { run, date = '', frontier }: CommitOptions = {},
 ): Save {
   if (ending !== 'COMPLETE') return save;
 
@@ -64,6 +71,13 @@ export function commitMission(
         ...items.map((item) => item.id),
       ]),
     },
+    frontier: frontier
+      ? {
+          ...save.frontier,
+          relics: withoutRepeats([...save.frontier.relics, ...frontier.relics]),
+          aliensDestroyed: save.frontier.aliensDestroyed + frontier.aliensDestroyed,
+        }
+      : save.frontier,
   };
   const after = run
     ? recordRun(committed, levelId, {

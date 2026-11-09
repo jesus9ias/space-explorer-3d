@@ -254,10 +254,6 @@ Given('a drone guarding a site', function (this: SimWorld) {
   this.begin(withAliens(base, [alienAt(base, 'drone', 120, 0, { cooldown: 99 })]));
 });
 
-When('{int} seconds pass', function (this: SimWorld, seconds: number) {
-  this.advance(seconds);
-});
-
 Then(
   'it has moved along a circle of {int} metres around the site, {int} metres above the ground',
   function (this: SimWorld, radius: number, height: number) {
@@ -318,6 +314,7 @@ Then('it digs', function (this: SimWorld) {
 
 Given('a mission on level {int}', function (this: SimWorld, id: number) {
   levelId = id;
+  this.save = newSave();
   const state = realMission(levelById(id), { ...newSave(), tools: ['turbines', 'laser'] });
   this.begin(parkedAt(state));
 });
@@ -428,7 +425,7 @@ Then('storage does not hold the shard of level {int}', function (this: SimWorld,
   assert.deepEqual(this.save!.frontier.relics, []);
 });
 
-Given('storage holds the shard of level {int}', function (this: SimWorld, id: number) {
+Given('the shard of level {int} is already in storage', function (this: SimWorld, id: number) {
   levelId = id;
   this.save = { ...newSave(), frontier: { ...newSave().frontier, relics: [SHARD] } };
 });

@@ -140,6 +140,7 @@ export function briefingView(
       surface: count('surface'),
       underwater: count('underwater'),
       buried: count('buried'),
+      ...(count('carried') > 0 && { carried: count('carried') }),
     },
     fuel: params.fuel,
     battery: params.tools.includes('turbines') ? params.battery : null,

@@ -79,6 +79,14 @@ function cueForEvent(event: GameEvent): Cue | null {
       return plain(WARNING);
     case 'PhaseChanged':
       return event.from === 'DEPARTURE' ? plain('airlock') : null;
+    case 'AlienCharging':
+      return plain('alien_charge');
+    case 'AlienFired':
+      return plain('alien_shot');
+    case 'AlienDestroyed':
+      return plain('alien_destroyed');
+    case 'RelicCollected':
+      return plain('relic');
     default:
       return null;
   }
@@ -93,7 +101,7 @@ function loopsFor(state: MissionState, underwater: boolean): LoopLevels {
   const loops: LoopLevels = {};
   if (state.propulsion === 'thrusters') loops.thrusters = 1;
   if (state.propulsion === 'turbines') loops.turbines = 1;
-  if (state.lasing) loops.laser = 1;
+  if (state.lasing || state.firing) loops.laser = 1;
   if (underwater) {
     loops.underwater = 1;
     return loops;

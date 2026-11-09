@@ -1,10 +1,19 @@
 import type { AchievementTier } from '../content/achievements';
-import type { MineralKind, ModuleId, SiteType, ToolId, WorldType } from '../content/types';
+import type {
+  AlienKind,
+  MineralKind,
+  ModuleId,
+  RelicId,
+  SiteType,
+  ToolId,
+  WorldType,
+} from '../content/types';
 
 /** What the screens show. Viewmodels in app/viewmodels compute these (spec 3.7). */
 
 /** What an on-screen control can hold. */
-export type TouchAction = 'up' | 'down' | 'left' | 'right' | 'thrust' | 'boost' | 'laser' | 'radar';
+export type TouchAction =
+  'up' | 'down' | 'left' | 'right' | 'thrust' | 'boost' | 'laser' | 'radar' | 'fire';
 
 export interface PromptView {
   key: string;
@@ -12,7 +21,14 @@ export interface PromptView {
 }
 
 export type CompassView =
-  | { kind: 'mineral'; siteType: SiteType; distance: number; angleDegrees: number }
+  | {
+      kind: 'mineral';
+      siteType: SiteType;
+      distance: number;
+      angleDegrees: number;
+      /** A carrier still holds it (spec 18.5). */
+      held?: boolean;
+    }
   | { kind: 'use-radar' }
   | { kind: 'escape'; metresLeft: number }
   | null;
@@ -59,6 +75,15 @@ export interface PlanetHudView {
   /** Null when every remaining item is in cargo, which its own line already says. */
   signal?: SignalView | null;
   mineralEcho?: MineralEchoView | null;
+  /** Region II only (spec 18.11). */
+  combat?: CombatHudView | null;
+}
+
+export interface CombatHudView {
+  target: { kind: AlienKind; hpPercent: number; distance: number } | null;
+  /** An alien is charging at the lander. */
+  lockedOn: boolean;
+  relics: number;
 }
 
 export interface HudView {
@@ -135,7 +160,8 @@ export interface BriefingView {
   levelId: number;
   slug?: string;
   name: string;
-  minerals: Record<SiteType, number>;
+  /** Carried minerals only in Region II (spec 18.5). */
+  minerals: Record<Exclude<SiteType, 'carried'>, number> & { carried?: number };
   fuel: number;
   battery: number | null;
   laser: number | null;
@@ -145,6 +171,8 @@ export interface BriefingView {
 export interface StorageView {
   minerals: { kind: MineralKind; planet: string; found: boolean; count: number }[];
   modules: { id: ModuleId; found: boolean; planet: string | null; equipped: boolean }[];
+  /** Region II's relics, once it is open (spec 18.6). */
+  relics?: { id: string; relicId: RelicId; planet: string | null; found: boolean }[];
 }
 
 export interface LoadoutView {

@@ -42,6 +42,11 @@ export const CUE_IDS = [
   'ui_back',
   'transmission',
   'wormhole',
+  // Region II, spec 18.11
+  'alien_charge',
+  'alien_shot',
+  'alien_destroyed',
+  'relic',
 ] as const;
 export type CueId = (typeof CUE_IDS)[number];
 
@@ -69,6 +74,6 @@ export const UNDERWATER_CUTOFF_HZ = 500;
 export const OPEN_CUTOFF_HZ = 20000;
 export const CUTOFF_FADE_SECONDS = 0.15;
 
-export const CRASH_RATE = { asteroid: 1, pirate: 1.25 };
+export const CRASH_RATE = { asteroid: 1, pirate: 1.25, alien: 0.8 };
 export const RADAR_RATE = { nothing: 1, strongSignal: 1.25, inRange: 1.5 };
 export const SIGNAL_RATE = { green: 1, allGreen: 1.5 };

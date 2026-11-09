@@ -53,12 +53,17 @@
     "signalStrong": "Señal desconocida: fuerte",
     "signalLocated": "Módulo: {{distance}} m ({{site}})",
     "signalNeedsTool": "Falta una herramienta que aún no tienes",
-    "mineralEcho": "Mineral enterrado: ~{{metres}} m"
+    "mineralEcho": "Mineral enterrado: ~{{metres}} m",
+    "heldByCarrier": "lo lleva un portador: destrúyelo",
+    "relics": "Reliquias en la bodega: {{count}} (sin confirmar)",
+    "target": "Objetivo: {{kind}} · {{percent}} % · {{distance}} m",
+    "lockedOn": "Te apuntan: ¡muévete!"
   },
   "site": {
     "surface": "superficie",
     "underwater": "bajo el agua",
-    "buried": "enterrado"
+    "buried": "enterrado",
+    "carried": "transportado"
   },
   "prompt": {
     "launchDoor": "La compuerta de la bahía se abre…",
@@ -98,7 +103,10 @@
     "touch_dig": "Mantén Láser para excavar aquí",
     "touch_escapeHold": "¡Todos los minerales a bordo! Mantén Empuje para escapar",
     "touch_cannotDrive": "El módulo no puede rodar: pulsa Empuje para saltar",
-    "touch_radarFound": "¡Mineral enterrado localizado! Aterriza en la baliza y excava con Láser"
+    "touch_radarFound": "¡Mineral enterrado localizado! Aterriza en la baliza y excava con Láser",
+    "fire": "F: dispara al objetivo",
+    "noTarget": "Ningún objetivo al alcance",
+    "touch_fire": "Disparar: dispara al objetivo"
   },
   "pause": {
     "title": "En pausa",
@@ -147,7 +155,8 @@
     "lake-bed": "El módulo golpeó el lecho del lago con demasiada fuerza una vez de más.",
     "lava": "El módulo tocó la lava y quedó destruido.",
     "stranded": "El módulo se quedó sin combustible y está varado en el planeta.",
-    "battery": "La batería se agotó bajo el agua y las turbinas no pueden sacar el módulo."
+    "battery": "La batería se agotó bajo el agua y las turbinas no pueden sacar el módulo.",
+    "shot": "Derribado por los Xaugork."
   },
   "tip": {
     "collision": "Consejo: no dejes de moverte y vigila los asteroides que vienen directo hacia ti.",
@@ -156,7 +165,8 @@
     "lake-bed": "Consejo: mantén Espacio para frenar antes de llegar al fondo.",
     "lava": "Consejo: mantente sobre la lava. Destruye el módulo al contacto, sin importar sus PV.",
     "stranded": "Consejo: la marca del indicador de combustible es lo que necesita el escape. Mantente por encima.",
-    "battery": "Consejo: vigila la batería y sal del agua antes de que se agote."
+    "battery": "Consejo: vigila la batería y sal del agua antes de que se agote.",
+    "shot": "Consejo: muévete o salta mientras un alien carga. Su disparo cae donde apuntó."
   },
   "planet": {
     "info": {
@@ -352,7 +362,8 @@
     "laser": "Láser: {{value}} s",
     "hp": "PV: {{value}}",
     "launch": "Despegar",
-    "back": "Volver"
+    "back": "Volver",
+    "carried": "{{count}} en manos de portadores"
   },
   "settings": {
     "title": "Ajustes",
@@ -687,7 +698,8 @@
     "foundOn": "Hallado en {{planet}}",
     "fromPlanet": "De {{planet}}",
     "equipped": "Equipado",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "relics": "Reliquias"
   },
   "loadout": {
     "title": "Equipamiento",
@@ -736,6 +748,27 @@
     "boost": "Turbo",
     "laser": "Láser",
     "radar": "Radar",
-    "pause": "Pausa"
+    "pause": "Pausa",
+    "fire": "Disparar"
+  },
+  "alien": {
+    "sentinel": "centinela",
+    "carrier": "portador",
+    "drone": "dron",
+    "interceptor": "interceptor"
+  },
+  "relic": {
+    "disruptor_shard": {
+      "name": "Fragmento del disruptor",
+      "lore": "Una de las tres piezas de un artefacto Xaugork capaz de romper un escudo."
+    },
+    "prism_lens": {
+      "name": "Lente prismática",
+      "lore": "Un cristal Xaugork que concentra un rayo lo bastante para atravesar su blindaje."
+    },
+    "power_cell": {
+      "name": "Celda de energía",
+      "lore": "Energía Xaugork, suficiente para unos segundos más de láser en la última pelea."
+    }
   }
 }

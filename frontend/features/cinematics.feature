@@ -16,17 +16,18 @@ Feature: Cinematics
     And the active scene is "city"
 
   @CIN-03
-  Scenario: The congratulations screen leads into the transmission
+  Scenario: The congratulations screen leads into the credits
     Given level 12 has never been completed
     When level 12 is completed
     Then a congratulations screen is shown
     When the player presses Back to missions
-    Then the transmission line 1 shows
+    Then the credits roll
+    And the ending cannot be skipped yet
 
   @CIN-04
   Scenario: The ending plays to the selector
     Given the ending is replayed
-    When the approach passes
+    When the false ending and the credits pass
     Then each line of the transmission shows in order
     And the overlay dissolves after the last shot
     And the level selector shows
@@ -38,8 +39,11 @@ Feature: Cinematics
     Then the level selector shows
 
   @CIN-06
-  Scenario: The ending has its own music
+  Scenario: The ending changes its music for the surprise
     Given the ending is replayed
+    Then the music track is "farewell"
+    When the false ending and the credits pass
+    And the first line of the transmission passes
     Then the music track is "outro"
     When the player presses Skip
     Then the music track is "menu"
@@ -57,5 +61,14 @@ Feature: Cinematics
   @CIN-08
   Scenario: The transmission follows the language
     Given the language is Spanish and the ending is replayed
-    When the approach passes
+    When the false ending and the credits pass
     Then the transmission line 1 is in Spanish
+
+  @CIN-09
+  Scenario: The credits roll between the false ending and the transmission
+    Given the ending is replayed
+    When the false ending passes
+    Then the credits roll
+    And no line of the transmission shows
+    When the credits pass
+    Then the transmission line 1 shows

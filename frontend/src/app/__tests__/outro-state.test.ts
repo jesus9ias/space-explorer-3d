@@ -1,62 +1,118 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import {
-  OUTRO_APPROACH_SHOT,
+  OUTRO_CREDITS_MS,
   OUTRO_ENTRY_MS,
   OUTRO_ENTRY_SHOT,
   OUTRO_LINES,
+  OUTRO_MONTAGE,
+  OUTRO_MUSIC_FROM_LINE,
   OUTRO_PAUSE_MS,
-  OUTRO_REPLAY_APPROACH_MS,
 } from '../../content/cinematics';
-import { initialOutro, outroReducer, outroShot, outroStepMs } from '../outro-state';
+import type { OutroView } from '../../intro/outro-view';
+import {
+  initialOutro,
+  outroReducer,
+  outroShot,
+  outroSkippable,
+  outroStepMs,
+  outroTrack,
+} from '../outro-state';
+
+const view = (phase: OutroView['phase'], line = 0): OutroView => ({
+  phase,
+  line,
+  exiting: false,
+});
 
 describe('T-CINEMA: the state of the ending', () => {
-  it('starts with the pause after the congratulations screen', () => {
-    expect(initialOutro(false)).toEqual({ phase: 'pause', line: 0, exiting: false });
+  it('starts a replay with the first shot of the montage', () => {
+    expect(initialOutro('replay')).toEqual(view('montage', 0));
   });
 
-  it('starts with the approach when it is replayed', () => {
-    expect(initialOutro(true)).toEqual({ phase: 'approach', line: 0, exiting: false });
+  it('goes on with the montage when the congratulations move on by themselves', () => {
+    expect(initialOutro('montage')).toEqual(view('montage', 1));
   });
 
-  it('goes through the pause, every line, the entry and the exit', () => {
-    let view = initialOutro(true);
-    view = outroReducer(view, { type: 'advance' });
-    expect(view).toEqual({ phase: 'pause', line: 0, exiting: false });
-    view = outroReducer(view, { type: 'advance' });
-    expect(view).toEqual({ phase: 'message', line: 0, exiting: false });
-    for (let line = 1; line < OUTRO_LINES.length; line++) {
-      view = outroReducer(view, { type: 'advance' });
-      expect(view.line).toBe(line);
+  it('goes straight to the credits from Back to missions', () => {
+    expect(initialOutro('credits')).toEqual(view('credits'));
+  });
+
+  it('goes through the montage, the credits, the pause, every line, the entry and the exit', () => {
+    let state = initialOutro('replay');
+    for (let line = 1; line < OUTRO_MONTAGE.length; line++) {
+      state = outroReducer(state, { type: 'advance' });
+      expect(state).toEqual(view('montage', line));
     }
-    view = outroReducer(view, { type: 'advance' });
-    expect(view.phase).toBe('entry');
-    expect(view.exiting).toBe(false);
-    view = outroReducer(view, { type: 'advance' });
-    expect(view.exiting).toBe(true);
+    state = outroReducer(state, { type: 'advance' });
+    expect(state).toEqual(view('credits'));
+    state = outroReducer(state, { type: 'advance' });
+    expect(state).toEqual(view('pause'));
+    state = outroReducer(state, { type: 'advance' });
+    expect(state).toEqual(view('message', 0));
+    for (let line = 1; line < OUTRO_LINES.length; line++) {
+      state = outroReducer(state, { type: 'advance' });
+      expect(state).toEqual(view('message', line));
+    }
+    state = outroReducer(state, { type: 'advance' });
+    expect(state).toEqual(view('entry'));
+    state = outroReducer(state, { type: 'advance' });
+    expect(state.exiting).toBe(true);
   });
 
-  it('skips to the exit from anywhere', () => {
-    expect(outroReducer(initialOutro(false), { type: 'skip' }).exiting).toBe(true);
+  it('skips to the exit', () => {
+    expect(outroReducer(view('message', 2), { type: 'skip' }).exiting).toBe(true);
   });
 
   it('does not move on once it is leaving', () => {
-    const leaving = outroReducer(initialOutro(false), { type: 'skip' });
+    const leaving = outroReducer(view('message'), { type: 'skip' });
     expect(outroReducer(leaving, { type: 'advance' })).toEqual(leaving);
   });
 
   it('knows the shot and the length of each step', () => {
-    expect(outroShot(initialOutro(true))).toBe(OUTRO_APPROACH_SHOT);
-    expect(outroStepMs(initialOutro(true))).toBe(OUTRO_REPLAY_APPROACH_MS);
-    expect(outroShot(initialOutro(false))).toBe(OUTRO_LINES[0]!.shot);
-    expect(outroStepMs(initialOutro(false))).toBe(OUTRO_PAUSE_MS);
-    OUTRO_LINES.forEach(({ shot, durationMs }, line) => {
-      const view = { phase: 'message', line, exiting: false } as const;
-      expect(outroShot(view)).toBe(shot);
-      expect(outroStepMs(view)).toBe(durationMs);
+    OUTRO_MONTAGE.forEach(({ shot, durationMs }, line) => {
+      expect(outroShot(view('montage', line))).toBe(shot);
+      expect(outroStepMs(view('montage', line))).toBe(durationMs);
     });
-    const entry = { phase: 'entry', line: 0, exiting: false } as const;
-    expect(outroShot(entry)).toBe(OUTRO_ENTRY_SHOT);
-    expect(outroStepMs(entry)).toBe(OUTRO_ENTRY_MS);
+    expect(outroShot(view('credits'))).toBeNull();
+    expect(outroStepMs(view('credits'))).toBe(OUTRO_CREDITS_MS);
+    expect(outroShot(view('pause'))).toBeNull();
+    expect(outroStepMs(view('pause'))).toBe(OUTRO_PAUSE_MS);
+    OUTRO_LINES.forEach(({ shot, durationMs }, line) => {
+      expect(outroShot(view('message', line))).toBe(shot);
+      expect(outroStepMs(view('message', line))).toBe(durationMs);
+    });
+    expect(outroShot(view('entry'))).toBe(OUTRO_ENTRY_SHOT);
+    expect(outroStepMs(view('entry'))).toBe(OUTRO_ENTRY_MS);
+  });
+
+  it('plays the farewell until the credits end, then silence, then the new mission', () => {
+    expect(outroTrack(view('montage', 0))).toBe('farewell');
+    expect(outroTrack(view('montage', OUTRO_MONTAGE.length - 1))).toBe('farewell');
+    expect(outroTrack(view('credits'))).toBe('farewell');
+    expect(outroTrack(view('pause'))).toBeNull();
+    for (let line = 0; line < OUTRO_MUSIC_FROM_LINE; line++) {
+      expect(outroTrack(view('message', line))).toBeNull();
+    }
+    for (let line = OUTRO_MUSIC_FROM_LINE; line < OUTRO_LINES.length; line++) {
+      expect(outroTrack(view('message', line))).toBe('outro');
+    }
+    expect(outroTrack(view('entry'))).toBe('outro');
+  });
+
+  it('cannot be skipped before the transmission the first time', () => {
+    for (let line = 0; line < OUTRO_MONTAGE.length; line++) {
+      expect(outroSkippable(view('montage', line), false)).toBe(false);
+    }
+    expect(outroSkippable(view('credits'), false)).toBe(false);
+    expect(outroSkippable(view('pause'), false)).toBe(false);
+    expect(outroSkippable(view('message', 0), false)).toBe(true);
+    expect(outroSkippable(view('entry'), false)).toBe(true);
+  });
+
+  it('can always be skipped in a replay', () => {
+    for (const phase of ['montage', 'credits', 'pause', 'message', 'entry'] as const) {
+      expect(outroSkippable(view(phase), true)).toBe(true);
+    }
   });
 });

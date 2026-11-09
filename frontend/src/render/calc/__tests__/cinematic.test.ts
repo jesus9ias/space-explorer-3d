@@ -1,6 +1,14 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { blackoutAt, shotBlackness, shotProgress, signalGreens, wormholeEntry } from '../cinematic';
+import {
+  blackoutAt,
+  lightLevel,
+  relightDarkness,
+  shotBlackness,
+  shotProgress,
+  signalGreens,
+  wormholeEntry,
+} from '../cinematic';
 
 describe('T-CINEMA: the clock of a shot', () => {
   it('runs from 0 to 1 and stays within them', () => {
@@ -90,5 +98,39 @@ describe('T-CINEMA: the signal of the bay', () => {
     expect(signalGreens(0)).toBe(0);
     expect(signalGreens(0.5)).toBeGreaterThan(0);
     expect(signalGreens(1)).toBe(3);
+  });
+});
+
+describe('T-CINEMA: a shot that holds black before it shows', () => {
+  it('stays black for its hold, and then fades in', () => {
+    const timing = { durationMs: 6000, fadeOut: true, blackMs: 2500 };
+    expect(shotBlackness(0, timing, 100)).toBe(1);
+    expect(shotBlackness(2500, timing, 100)).toBe(1);
+    expect(shotBlackness(2550, timing, 100)).toBeCloseTo(0.5);
+    expect(shotBlackness(2600, timing, 100)).toBe(0);
+  });
+});
+
+describe('T-CINEMA: the city lights up again', () => {
+  it('goes from dark to lit, and only gets lighter', () => {
+    expect(relightDarkness(0)).toBeGreaterThan(0.95);
+    expect(relightDarkness(1)).toBeLessThan(0.05);
+    expect(relightDarkness(0.6)).toBeLessThan(relightDarkness(0.3));
+  });
+});
+
+describe('T-CINEMA: the lights of Earth', () => {
+  it('turns each light on when its moment comes, and keeps it on', () => {
+    expect(lightLevel(0, 0)).toBe(0);
+    expect(lightLevel(1, 0)).toBe(1);
+    expect(lightLevel(1, 1)).toBe(1);
+    expect(lightLevel(0.5, 0.9)).toBe(0);
+    expect(lightLevel(0.9, 0.1)).toBe(1);
+  });
+
+  it('turns the early lights on before the late ones', () => {
+    for (const progress of [0.3, 0.5, 0.7]) {
+      expect(lightLevel(progress, 0.2)).toBeGreaterThanOrEqual(lightLevel(progress, 0.8));
+    }
   });
 });

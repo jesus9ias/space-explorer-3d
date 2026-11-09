@@ -2,11 +2,12 @@ import { expect, type Page } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
 import '../../../src/app/debug';
 import {
+  OUTRO_CREDITS_MS,
   OUTRO_ENTRY_MS,
   OUTRO_EXIT_DURATION_MS,
   OUTRO_LINES,
+  OUTRO_MONTAGE,
   OUTRO_PAUSE_MS,
-  OUTRO_REPLAY_APPROACH_MS,
 } from '../../../src/content/cinematics';
 import en from '../../../src/i18n/en.json' with { type: 'json' };
 import es from '../../../src/i18n/es.json' with { type: 'json' };
@@ -91,9 +92,45 @@ Given('the language is Spanish and the ending is replayed', async ({ page }) => 
   await replayEnding(page, 'es');
 });
 
-When('the approach passes', async ({ page }) => {
-  await page.clock.runFor(OUTRO_REPLAY_APPROACH_MS);
+// Each step of the ending sets its own timer once the last one has fired.
+async function passFalseEnding(page: Page): Promise<void> {
+  for (const { durationMs } of OUTRO_MONTAGE) await page.clock.runFor(durationMs);
+}
+
+async function passCredits(page: Page): Promise<void> {
+  await page.clock.runFor(OUTRO_CREDITS_MS);
   await page.clock.runFor(OUTRO_PAUSE_MS);
+}
+
+When('the false ending passes', async ({ page }) => {
+  await passFalseEnding(page);
+});
+
+When('the credits pass', async ({ page }) => {
+  await passCredits(page);
+});
+
+When('the false ending and the credits pass', async ({ page }) => {
+  await passFalseEnding(page);
+  await passCredits(page);
+});
+
+When('the first line of the transmission passes', async ({ page }) => {
+  await page.clock.runFor(OUTRO_LINES[0]!.durationMs);
+});
+
+Then('the credits roll', async ({ page }) => {
+  await expect(page.getByTestId('credits')).toBeVisible();
+  await expect(page.getByTestId('credits')).toContainText(en.credits.thanks);
+});
+
+Then('the ending cannot be skipped yet', async ({ page }) => {
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByRole('button', { name: en.intro.skip })).toHaveCount(0);
+});
+
+Then('no line of the transmission shows', async ({ page }) => {
+  await expect(line(page)).toHaveCount(0);
 });
 
 Then('each line of the transmission shows in order', async ({ page }) => {

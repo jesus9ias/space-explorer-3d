@@ -52,6 +52,15 @@ describe('frontend workflow', () => {
     expect(text).not.toMatch(/AKIA|\d{12}|us-east-1/);
   });
 
+  it('builds the credits from repository variables, with no value in the workflow (spec 8.1)', () => {
+    const ci = steps[firstStep(/^npm run ci$/m)]!;
+    expect(ci.env).toEqual({
+      VITE_CREDITS_AUTHOR: '${{ vars.CREDITS_AUTHOR }}',
+      VITE_CREDITS_SITE_URL: '${{ vars.CREDITS_SITE_URL }}',
+      VITE_CREDITS_REPO_URL: '${{ vars.CREDITS_REPO_URL }}',
+    });
+  });
+
   it('caches hashed files for good, and makes the rest revalidate (D-34)', () => {
     const hashed = steps[firstStep(/aws s3 sync \S*assets/)]!.run!;
     const rest = steps[firstStep(/--exclude "?assets\/\*/)]!.run!;

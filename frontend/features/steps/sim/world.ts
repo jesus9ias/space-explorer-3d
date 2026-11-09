@@ -21,6 +21,8 @@ export class SimWorld {
   pilotPhases?: string[];
   groundBefore?: number;
   finalStates?: [MissionState, MissionState];
+  /** Strike logs of two runs, compared by WEA-01. */
+  strikes?: [unknown[], unknown[]];
 
   begin(state: MissionState): void {
     this.state = state;

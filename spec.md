@@ -1068,7 +1068,7 @@ The 144 fps look like the monitor's refresh limit. The high part of the descent 
 
 ### 10.2 Persistence
 
-One `localStorage` key, `se3d_save`, validated with zod and versioned. This is version 1. Version 2 adds the fields of section 18.12:
+One `localStorage` key, `se3d_save`, validated with zod and versioned. Region II adds the `frontier` section of section 18.12:
 
 ```json
 {
@@ -2700,10 +2700,10 @@ Feature: Region II
     And the level 24 card shows the Warlord marker
 
   @sim @REG-09
-  Scenario: A version 1 save migrates
-    Given a version 1 save with 3 modules in the loadout
+  Scenario: A save from before Region II loads
+    Given a save with no frontier section and 3 modules in the loadout
     When it is loaded
-    Then it is a version 2 save with no relics, no key and no aliens destroyed
+    Then it has no relics, no key and no aliens destroyed, with no warning
     And the loadout is unchanged
 ```
 
@@ -3276,7 +3276,7 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 - `region` on every level. The 12 Region II levels with their identity, physics, palettes, mineral kinds, dossier, tip and music, their surface, underwater and buried sites baked within their wider `siteRange`, and first-pass fuel, battery and laser from the reference pilot.
 - The selector by region, the Warlord marker left for Stage 11.5.
 - 5 loadout slots in Region II.
-- Save version 2 and its migration.
+- The `frontier` section of the save.
 
 **Done when:** scenarios REG-01 to REG-06 and REG-09, and CON-01 to CON-08 on all 24 levels, pass, `npm run ci` passes, and the owner has looked at the 12 new planets.
 
@@ -3397,6 +3397,7 @@ To be defined with the owner. It plays after the first commit of the wormhole ke
 | D-59 | Alien shots are locked at the start of a charge and hit where they were aimed, with no projectile on the planet | A shot that can be dodged by moving or hopping fits a lander that cannot drive, and a hit at one point is exact to test and cheap to compute. |
 | D-60 | Weather draws from a generator seeded by the level, not by the orbit seed | The planet part of a mission stays learnable and the reference pilot's results stay the same on every orbit seed (section 6.4). |
 | D-61 | The transmission of level 13 plays after each Launch from the briefing, with no Skip the first time, and never after a restart | Owner's decision on 2026-11-09. Every player hears the threat once, and nobody hears it again on every retry. |
+| D-62 | Region II's save data is a new `frontier` section at version 1, not a version 2 with a migration | A missing section already loads quietly with its defaults, and changing the shape of `storage` or `stats` would reset them in older saves and change the save tests. |
 
 ### Open decisions, with the default used in this spec
 
@@ -3590,7 +3591,7 @@ The Warlord of the Xaugork guards Xaugor, level 24. It is the only boss in the g
 
 **Its attacks.** It fires like an alien, with a charge of `BOSS_CHARGE`, every `BOSS_COOLDOWN`, or every `BOSS_COOLDOWN_ENRAGED` below half of its HP. Each shot is a volley of `BOSS_VOLLEY` locked points: the lander's center, and points `BOSS_SPREAD` ahead of and behind it along its horizontal motion. Each point hits as an alien shot does. When it arrives and when it falls below half its HP, it releases `BOSS_DRONES` drones that guard the lander's position at that moment.
 
-**Its defeat.** At 0 HP the Warlord falls and explodes (`BossDefeated`) and drops the **wormhole key** on the ground below. The key is collected by contact and goes to cargo. A mission that reaches `COMPLETE` with the key commits `storage.wormholeKey`, and the game is complete.
+**Its defeat.** At 0 HP the Warlord falls and explodes (`BossDefeated`) and drops the **wormhole key** on the ground below. The key is collected by contact and goes to cargo. A mission that reaches `COMPLETE` with the key commits `frontier.wormholeKey`, and the game is complete.
 
 - The Warlord never blocks the escape. The player can climb out at any moment, and the mission ends in `COMPLETE` with score and stars as usual, without the key.
 - A failure or an abort loses the key with the rest of the cargo, and the player must defeat the Warlord again.
@@ -3688,7 +3689,7 @@ score += 50   * aliensDestroyed
 | `full_bay_2`     | Every Module        | Gold   | Own all 20 modules                                             |
 | `warlord`        | The Way Home        | Gold   | Defeat the Warlord and escape with the key                     |
 
-`stats.aliensDestroyed` counts aliens destroyed in completed missions.
+`frontier.aliensDestroyed` counts aliens destroyed in completed missions.
 
 ### 18.12 Data and persistence
 
@@ -3739,17 +3740,20 @@ interface LevelConfig {
 | `BOSS_VOLLEY`, `BOSS_SPREAD`, `BOSS_DRONES`                         | 3, 5 m, 2                              |
 | `TRANSMISSION_LINE_MS` (in `content`)                               | 12 000 ms                              |
 
-**Save version 2.** A migration from version 1 adds:
+**The save** stays at version 1 and gains one section, `frontier`:
 
 ```json
 {
-  "version": 2,
-  "storage": { "relics": [], "wormholeKey": false },
-  "stats": { "explosions": 0, "aliensDestroyed": 0 },
-  "transmissionsSeen": []
+  "frontier": {
+    "relics": [],
+    "wormholeKey": false,
+    "aliensDestroyed": 0,
+    "transmissionsSeen": []
+  }
 }
 ```
 
-- `storage.relics` holds the ids of relic drops, such as `"umbra.power_cell"`, and the counts per relic come from them.
+- A save from before Region II has no `frontier`, and gets the empty one quietly, as any missing section does (section 10.2). So no migration is needed, and the shape of every other section stays as it was (D-62).
+- `frontier.relics` holds the ids of relic drops, such as `"umbra.power_cell"`, and the counts per relic come from them.
 - `loadout` may hold up to 5 modules.
-- Saving happens at the moments of section 10.2, plus the end of a transmission (`transmissionsSeen`).
+- Saving happens at the moments of section 10.2, plus the end of a transmission (`frontier.transmissionsSeen`).

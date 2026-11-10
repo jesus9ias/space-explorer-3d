@@ -3575,7 +3575,12 @@ Region II hides 8 new modules, found as items like those of section 7.3. Modules
 | `hull_plating_2`    | Hull Plating Mk II    | +1 HP                                                      | Hull    | 19 Glaciem  | Turbines |
 | `laser_cap_2`       | Laser Capacitor Mk II | +8 s laser                                                 | Laser   | 20 Spectra  | None     |
 
-Levels 21 to 24 hold no module. `full_bay` keeps its meaning, the 12 modules of Region I, and `full_bay_2` asks for all 20 (section 18.8).
+Levels 21 to 24 hold no module. `full_bay` keeps its meaning, the 12 modules of Region I, and `full_bay_2` asks for all 20 (section 18.11).
+
+- **Placement.** As in section 7.3, an item that requires the laser is buried, one that requires turbines lies under water, and the others lie on the surface. An item's site is baked after the level's aliens, so that adding items moves no mineral and no alien, and it stays 35 m from every mineral, item and alien on the ground.
+- **The deflector.** An alien shot that would hit spends a deflector charge instead of 1 HP (`DeflectorAbsorbed`), and the lander still becomes invulnerable for `INVULNERABLE_TIME`. It does nothing in orbit, where the shields of section 7.3 work. A shot of the Warlord's volley counts as an alien shot.
+- **Range, damage and timing.** The targeting computer replaces the laser's range and multiplies its damage. The storm sensor multiplies the warning of every strike, and insulated engines multiply the time of every fault.
+- `targeting` and `laser_cap_2` are laser modules and `battery_3` is a battery module, so `applyLoadout` ignores them without their tool (section 7.3). The others work on any level, but only Region II has aliens and weather for them to act on.
 
 ### 18.8 The Warlord
 
@@ -3694,6 +3699,8 @@ score += 50   * aliensDestroyed
        + 1500 * (wormhole key in cargo ? 1 : 0)
 ```
 
+The result screen shows the aliens row only on a level with aliens, and the key row only on level 24, so that Region I's rows stay as in section 7.7.
+
 **Achievements**
 
 | ID               | Name                | Tier   | Condition                                                      |
@@ -3709,6 +3716,8 @@ score += 50   * aliensDestroyed
 | `warlord`        | The Way Home        | Gold   | Defeat the Warlord and escape with the key                     |
 
 `frontier.aliensDestroyed` counts aliens destroyed in completed missions.
+
+How the conditions read: "every alien in it" on `clean_sweep` means the level's own aliens, interceptors included, and not the drones the Warlord releases. `pacifist` holds when the mission destroyed carriers only, or none. An engine fault on `lightning_rod` is each `EngineFault`, a strike during a fault included. `relic_hunter` asks for all 11 relic drops of section 18.6. `warlord` holds on a completed mission with the key in cargo.
 
 ### 18.12 Data and persistence
 
@@ -3733,7 +3742,7 @@ interface LevelConfig {
 // AlienSite.drop: { mineral: siteId } | { relic: relicDropId }
 ```
 
-`MissionParams` gains `deflectorCharges`, `laserRange`, `laserDps`, `faultFactor`, `warningFactor`, `powerCells`, `hasDisruptor` and `hasLens`, all optional with the defaults of Region I, so that existing levels and tests are unchanged. `InputFrame` gains the optional `fire`. The values of this section live in a `COMBAT` group of `core/constants.ts`, outside the frozen `GameConstants`, and `MissionOptions.combat` lets tests pass frozen values of their own (D-56).
+`MissionParams` gains `deflectorCharges`, `laserRange`, `laserDps`, `faultFactor`, `warningFactor`, `powerCells`, `hasDisruptor` and `hasLens`, all optional with the defaults of Region I, so that existing levels and tests are unchanged. `applyLoadout` sets a field only when a module changes it, and `laserRange` and `laserDps` are the values in metres and HP per second, computed from the `COMBAT` group it is given. `InputFrame` gains the optional `fire`. The values of this section live in a `COMBAT` group of `core/constants.ts`, outside the frozen `GameConstants`, and `MissionOptions.combat` lets tests pass frozen values of their own (D-56).
 
 | Constant                                                            | Value                                  |
 | ------------------------------------------------------------------- | -------------------------------------- |

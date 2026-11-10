@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { ACHIEVEMENTS, achievementTier, type AchievementId } from '../achievements';
 
-/** The Tier column of spec 7.9. */
+/** The Tier columns of spec 7.9 and 18.11. */
 const TIERS: Record<AchievementId, 'bronze' | 'silver' | 'gold'> = {
   first_steps: 'bronze',
   feather: 'silver',
@@ -22,6 +22,15 @@ const TIERS: Record<AchievementId, 'bronze' | 'silver' | 'gold'> = {
   hopper: 'bronze',
   boom: 'bronze',
   last_world: 'gold',
+  beyond: 'bronze',
+  xaugork_hunter: 'silver',
+  clean_sweep: 'silver',
+  pacifist: 'silver',
+  lightning_rod: 'bronze',
+  relic_hunter: 'gold',
+  all_stars_2: 'gold',
+  full_bay_2: 'gold',
+  warlord: 'gold',
 };
 
 describe('T-CON: achievement tiers', () => {
@@ -29,8 +38,8 @@ describe('T-CON: achievement tiers', () => {
     expect(achievementTier(id)).toBe(TIERS[id]);
   });
 
-  it('keeps 7 bronze, 7 silver and 4 gold', () => {
+  it('keeps 9 bronze, 10 silver and 8 gold', () => {
     const count = (tier: string) => ACHIEVEMENTS.filter((item) => item.tier === tier).length;
-    expect([count('bronze'), count('silver'), count('gold')]).toEqual([7, 7, 4]);
+    expect([count('bronze'), count('silver'), count('gold')]).toEqual([9, 10, 8]);
   });
 });

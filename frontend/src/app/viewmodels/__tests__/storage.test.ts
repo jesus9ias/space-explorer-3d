@@ -31,7 +31,7 @@ describe('T-VM: storageView', () => {
 
   it('lists every module, unknown until found', () => {
     const { modules } = storageView(owning('fuel_tank_1'));
-    expect(modules).toHaveLength(12);
+    expect(modules).toHaveLength(20);
     expect(modules[0]).toEqual({
       id: 'fuel_tank_1',
       found: true,

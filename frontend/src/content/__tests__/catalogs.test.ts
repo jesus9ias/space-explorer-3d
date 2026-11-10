@@ -7,7 +7,7 @@ import { MINERALS, mineralByKind } from '../minerals';
 import { MODULES, moduleById, originOfModule } from '../modules';
 
 describe('T-CON: module catalog (spec 7.3)', () => {
-  it('has the 12 modules', () => {
+  it('has the 12 modules of Region I and the 8 of Region II', () => {
     expect(MODULES.map((module) => module.id)).toEqual([
       'fuel_tank_1',
       'fuel_tank_2',
@@ -21,6 +21,14 @@ describe('T-CON: module catalog (spec 7.3)', () => {
       'shield_2',
       'gyro',
       'shocks',
+      'fuel_tank_3',
+      'deflector',
+      'storm_sensor',
+      'battery_3',
+      'targeting',
+      'insulated_engines',
+      'hull_plating_2',
+      'laser_cap_2',
     ]);
   });
 

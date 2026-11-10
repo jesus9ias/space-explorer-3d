@@ -3,7 +3,7 @@ import type { ModuleId, WorldType } from '../content/types';
 import { Icon } from './Icon';
 import { moduleIcon } from './module-icons';
 import { PlanetOrb } from './PlanetOrb';
-import type { BriefingView, LoadoutView } from './view-types';
+import type { BriefingView, LoadoutView, WarlordBriefingView } from './view-types';
 
 const SITE_TYPES = ['surface', 'underwater', 'buried', 'carried'] as const;
 const ORB_SIZE = 120;
@@ -16,6 +16,25 @@ interface BriefingScreenProps {
   onToggleModule?: (id: ModuleId) => void;
   onLaunch(): void;
   onBack(): void;
+}
+
+/** What the relics in storage mean for the fight against the Warlord (spec 18.6). */
+function WarlordRelics({ relics }: { relics: WarlordBriefingView }) {
+  const { t } = useTranslation();
+  return (
+    <section className="briefing__group briefing__relics" data-ready={relics.canDefeat}>
+      <h2>{t('briefing.relics')}</h2>
+      <p className="briefing__warlord">
+        <Icon name="relic" size={18} />
+        <span>{t(relics.canDefeat ? 'briefing.warlordReady' : 'briefing.warlordBlocked')}</span>
+      </p>
+      {relics.missingShards > 0 && (
+        <p>{t('briefing.missingShards', { count: relics.missingShards })}</p>
+      )}
+      {relics.missingLens && <p>{t('briefing.missingLens')}</p>}
+      <p>{t('briefing.powerCells', { count: relics.powerCells })}</p>
+    </section>
+  );
 }
 
 function Loadout({
@@ -109,6 +128,7 @@ export function BriefingScreen({
               <p>{t('briefing.hp', { value: view.hp })}</p>
             </div>
           </section>
+          {view.warlord && <WarlordRelics relics={view.warlord} />}
         </div>
         {loadout && <Loadout loadout={loadout} onToggleModule={onToggleModule} />}
       </div>

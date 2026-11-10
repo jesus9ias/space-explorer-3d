@@ -20,6 +20,24 @@ export function aliensDestroyed(state: MissionState): number {
   return state.aliens.filter((alien) => !alien.alive).length;
 }
 
+/** The wormhole key, unconfirmed like the rest of the cargo (spec 18.8). */
+export function keyInCargo(state: MissionState): boolean {
+  return state.wormholeKey?.collected === true;
+}
+
+/** What a mission on Region II commits: relics, aliens, and the key on the boss's level. */
+export function frontierCargo(state: MissionState): {
+  relics: string[];
+  aliensDestroyed: number;
+  wormholeKey?: boolean;
+} {
+  return {
+    relics: relicsInCargo(state),
+    aliensDestroyed: aliensDestroyed(state),
+    ...(state.params.level.boss && { wormholeKey: keyInCargo(state) }),
+  };
+}
+
 export function missionResult(state: MissionState): { collected: number; required: number } {
   return {
     collected: state.minerals.filter((mineral) => mineral.collected).length,

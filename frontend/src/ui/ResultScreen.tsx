@@ -85,6 +85,9 @@ export function ResultScreen({ view, summary, onRestart, onExit, onNext }: Resul
           <h2 id="result-title">{t(`result.${view.kind}`)}</h2>
         </div>
         <div className="result-body">
+          {view.kind === 'complete' && view.wormholeOpen && (
+            <p className="result-wormhole">{t('result.wormholeOpen')}</p>
+          )}
           {complete && summary ? <ScoreSummary summary={summary} /> : <Details view={view} />}
         </div>
         <div className="modal-actions">

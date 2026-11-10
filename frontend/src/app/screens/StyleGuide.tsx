@@ -45,6 +45,7 @@ const COLOR_TOKENS = [
   '--color-star-stroke',
   '--color-success',
   '--color-danger',
+  '--color-xaugork-soft',
   '--color-scrim',
   '--color-locked-1',
   '--color-locked-2',

@@ -1,5 +1,5 @@
 import { createCombat, heldMineralIds, stepCombat } from '../combat/combat';
-import { COMBAT, CONSTANTS, TIME_EPSILON } from '../constants';
+import { BOSS, COMBAT, CONSTANTS, TIME_EPSILON } from '../constants';
 import { stepFlight } from '../flight/flight';
 import { spawnAsteroid, stepOrbit, waitingFighter, waitingPirate } from '../orbit/orbit';
 import { groundY } from '../terrain/terrain';
@@ -82,6 +82,7 @@ export function createMission(params: MissionParams, options: MissionOptions): M
     params,
     constants,
     combat,
+    bossConstants: options.boss ?? BOSS,
     orbitGod: options.orbitGod ?? false,
     rng,
     time: 0,
@@ -93,7 +94,8 @@ export function createMission(params: MissionParams, options: MissionOptions): M
     invulnerable: 0,
     fuel: params.fuel,
     battery: params.battery,
-    laser: params.laser,
+    // Power cells charge the laser for the last fight (spec 18.6).
+    laser: params.laser + (params.powerCells ?? 0) * combat.POWER_CELL_LASER,
     orbit: {
       distance: 0,
       goal: constants.FORWARD_SPEED * level.orbit.duration,
@@ -121,6 +123,8 @@ export function createMission(params: MissionParams, options: MissionOptions): M
     target: null,
     firing: false,
     noTarget: false,
+    warlord: null,
+    wormholeKey: null,
   };
 }
 
@@ -143,6 +147,8 @@ function copyForStep(state: MissionState): MissionState {
     items: state.items.map((item) => ({ ...item })),
     aliens: state.aliens.map((alien) => ({ ...alien })),
     relics: state.relics.map((relic) => ({ ...relic })),
+    warlord: state.warlord && { ...state.warlord },
+    wormholeKey: state.wormholeKey && { ...state.wormholeKey },
   };
 }
 

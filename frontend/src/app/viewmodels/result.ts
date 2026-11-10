@@ -1,3 +1,4 @@
+import { keyInCargo } from '../../core/mission/escape';
 import type { MissionState } from '../../core/mission/types';
 import type { ResultView } from '../../ui/view-types';
 
@@ -17,6 +18,7 @@ export function resultView(state: MissionState): ResultView | null {
         hp: state.hp,
         fuelPercent: Math.round((state.fuel / state.params.fuel) * 100),
         itemsLost: 0,
+        ...(keyInCargo(state) && { wormholeOpen: true as const }),
       };
     case 'FAILED':
       return {

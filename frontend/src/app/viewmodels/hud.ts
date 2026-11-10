@@ -1,4 +1,5 @@
 import { launchProgress } from '../../content/launch';
+import { SHARDS_NEEDED } from '../../core/combat/warlord';
 import { impactOf, isInWater } from '../../core/flight/flight';
 import { escapeReserve } from '../../core/flight/reserve';
 import type { GameEvent } from '../../core/mission/events';
@@ -15,6 +16,7 @@ import {
 import type {
   CombatHudView,
   CompassView,
+  WarlordHudView,
   HudView,
   MineralEchoView,
   PlanetHudView,
@@ -63,9 +65,19 @@ function compassView(state: MissionState): CompassView {
   };
 }
 
+/** The Warlord's HP and shield, while it stands (spec 18.11). */
+function warlordView(state: MissionState): WarlordHudView | undefined {
+  const warlord = state.warlord;
+  if (!warlord?.alive) return undefined;
+  const hpPercent = percent(warlord.hp, state.bossConstants.BOSS_HP);
+  if (warlord.shieldDown <= 0) return { hpPercent, shield: 'up' };
+  return { hpPercent, shield: 'down', shieldSeconds: Math.ceil(warlord.shieldDown) };
+}
+
 /** The locked target, an alien charging, and the relics in cargo (spec 18.11). */
 function combatView(state: MissionState): CombatHudView | null {
-  if (state.aliens.length === 0) return null;
+  if (state.aliens.length === 0 && !state.warlord) return null;
+  const warlord = warlordView(state);
   const target = state.aliens.find((alien) => alien.id === state.target && alien.alive);
   const { lander } = state;
   return {
@@ -79,6 +91,7 @@ function combatView(state: MissionState): CombatHudView | null {
     lockedOn: state.aliens.some((alien) => alien.alive && alien.charge > 0),
     relics: state.relics.filter((relic) => relic.collected).length,
     deflector: state.deflectorCharges,
+    ...(warlord && { warlord }),
   };
 }
 
@@ -213,6 +226,22 @@ function launchPrompt(state: MissionState): PromptView {
   return door < 1 ? prompt('launchDoor') : prompt('launchLights', { lights: greenLights });
 }
 
+/** The beam on its armor, or a disruptor ready in its range (spec 18.11). */
+function warlordPromptFor(state: MissionState): PromptView | null {
+  const warlord = state.warlord;
+  if (!warlord?.alive) return null;
+  if (warlord.scattering) return prompt('beamScatters');
+  const ready =
+    warlord.arriving <= 0 &&
+    warlord.shieldDown <= 0 &&
+    warlord.disruptorCooldown <= 0 &&
+    (state.params.shards ?? 0) >= SHARDS_NEEDED;
+  const { lander } = state;
+  const center = { x: lander.x, y: lander.y + state.constants.LANDER_CENTER_HEIGHT, z: lander.z };
+  const reach = Math.hypot(warlord.x - center.x, warlord.y - center.y, warlord.z - center.z);
+  return ready && reach <= state.bossConstants.DISRUPTOR_RANGE ? prompt('disruptor') : null;
+}
+
 function promptFor(state: MissionState, extras: HudExtras): PromptView | null {
   const { lander, phase } = state;
   if (phase === 'EXPLODING' || phase === 'ENTRY') return null;
@@ -225,6 +254,8 @@ function promptFor(state: MissionState, extras: HudExtras): PromptView | null {
     return prompt(state.params.tools.includes('turbines') ? 'turbines' : 'sinking');
   }
   if (state.noTarget) return prompt('noTarget');
+  const warlordPrompt = warlordPromptFor(state);
+  if (warlordPrompt) return warlordPrompt;
   if (extras.laserHeld && !lander.parked && !state.target) return prompt('landFirst');
   if (state.target && !state.firing) return prompt('fire');
   if (phase === 'ESCAPE') {
@@ -267,6 +298,7 @@ const TOUCH_PROMPTS = new Set([
   'cannotDrive',
   'radarFound',
   'fire',
+  'disruptor',
 ]);
 
 /** With no keyboard, the prompts name the on-screen buttons. */
@@ -313,6 +345,8 @@ export function messageForEvent(event: GameEvent): TimedMessage | null {
       return message('escapeSignalLeft', MESSAGE_SECONDS.long);
     case 'EngineFault':
       return message('engineFault', MESSAGE_SECONDS.long);
+    case 'DisruptorIncomplete':
+      return message('disruptorIncomplete', MESSAGE_SECONDS.long, { shards: event.shards });
     case 'StrikeWarning':
       // A meteor has the HUD warning; only lightning has a prompt (spec 18.11).
       return event.kind === 'lightning'

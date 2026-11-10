@@ -253,9 +253,9 @@ export function RootScreen({
         {toastLayer}
         <BriefingScreen
           view={{
-            ...briefingView(level, save.tools, CONSTANTS),
+            ...briefingView(level, save.tools, CONSTANTS, save.frontier.relics),
             slug: level.slug,
-            ...resourcesWithLoadout(level, equipped, save.tools, CONSTANTS),
+            ...resourcesWithLoadout(level, equipped, save.tools, CONSTANTS, save.frontier.relics),
           }}
           worldType={level.worldType}
           loadout={loadoutView(save, level, equipped)}

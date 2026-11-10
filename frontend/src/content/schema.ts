@@ -59,6 +59,7 @@ const weather = z.object({
 export const levelSchema = z.object({
   id: z.number().int().positive(),
   region: z.union([z.literal(1), z.literal(2)]).optional(),
+  boss: z.literal('warlord').optional(),
   weather: weather.optional(),
   slug: z.string().regex(/^[a-z]+$/),
   name: z.string().min(1),

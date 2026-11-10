@@ -99,7 +99,7 @@ describe('the Warlord: arrival (spec 18.8)', () => {
     const floor = ground(arrived, x, z) + B.BOSS_ALTITUDE;
     expect(halfway.state.warlord!.y).toBeLessThan(C.START_ALTITUDE);
     expect(halfway.state.warlord!.y).toBeGreaterThan(floor);
-    const down = run(halfway.state, NO_INPUT, B.BOSS_ARRIVAL_TIME / 2 + DT);
+    const down = run(halfway.state, NO_INPUT, B.BOSS_ARRIVAL_TIME / 2);
     expect(down.state.warlord!.arriving).toBe(0);
     expect(down.state.warlord!.y).toBeCloseTo(floor, 6);
     expect(eventsOfType([...halfway.events, ...down.events], 'BossCharging')).toHaveLength(0);
@@ -122,10 +122,10 @@ describe('the Warlord: movement', () => {
     const far = withState(near, {
       warlord: { ...near.warlord!, x: near.warlord!.x * 4, z: near.warlord!.z * 4 },
     });
-    const gap = (state: MissionState) =>
-      Math.hypot(state.warlord!.x - state.lander.x, state.warlord!.z - state.lander.z);
     const after = run(far, NO_INPUT, 1).state;
-    expect(gap(far) - gap(after)).toBeCloseTo(B.BOSS_SPEED, 1);
+    // Xaugor's wind moves the lander too, so this measures the Warlord's own path.
+    const moved = Math.hypot(after.warlord!.x - far.warlord!.x, after.warlord!.z - far.warlord!.z);
+    expect(moved).toBeCloseTo(B.BOSS_SPEED, 1);
   });
 
   it('never backs away from a lander closer than BOSS_DISTANCE', () => {
@@ -208,7 +208,12 @@ describe('the Warlord: volleys', () => {
     withState(state, { warlord: { ...state.warlord!, cooldown: 0 } });
 
   it('locks BOSS_VOLLEY points across its line of sight when the lander does not move sideways', () => {
-    const { state, events } = stepOnce(ready(fight({})));
+    // Parked, so that neither gravity nor Xaugor's wind moves it sideways.
+    const base = ready(fight({}));
+    const parked = withState(base, {
+      lander: { y: ground(base, 0, 0), vx: 0, vy: 0, vz: 0, parked: true },
+    });
+    const { state, events } = stepOnce(parked);
     expect(eventsOfType(events, 'BossCharging')).toHaveLength(1);
     const locks = state.warlord!.locks!;
     expect(locks).toHaveLength(B.BOSS_VOLLEY);

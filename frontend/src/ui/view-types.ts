@@ -94,6 +94,15 @@ export interface CombatHudView {
   relics: number;
   /** Alien shots the deflector can still absorb (spec 18.7). Shown when above 0. */
   deflector?: number;
+  /** Level 24, from the Warlord's arrival to its fall (spec 18.11). */
+  warlord?: WarlordHudView;
+}
+
+export interface WarlordHudView {
+  hpPercent: number;
+  shield: 'up' | 'down';
+  /** Whole seconds the shield stays down. */
+  shieldSeconds?: number;
 }
 
 export interface HudView {
@@ -127,6 +136,8 @@ export interface LevelCardView {
   worldType?: WorldType;
   /** The first unlocked planet with no completion. */
   current?: boolean;
+  /** Level 24, until the wormhole key is in storage (spec 18.2). */
+  warlord?: true;
 }
 
 export interface CampaignView {
@@ -176,6 +187,18 @@ export interface BriefingView {
   battery: number | null;
   laser: number | null;
   hp: number;
+  /** Level 24 only: the relics for the Warlord (spec 18.6). */
+  warlord?: WarlordBriefingView;
+}
+
+export interface WarlordBriefingView {
+  /** With the three shards and the lens. */
+  canDefeat: boolean;
+  shards: number;
+  lens: boolean;
+  powerCells: number;
+  missingShards: number;
+  missingLens: boolean;
 }
 
 export interface StorageView {
@@ -207,6 +230,8 @@ export type ResultView =
       hp: number;
       fuelPercent: number;
       itemsLost: 0;
+      /** The wormhole key came home: the way home is open (spec 18.8). */
+      wormholeOpen?: true;
     }
   | { kind: 'failed'; cause: string; mineralsLost: number; itemsLost: number }
   | { kind: 'aborted'; collected: number; required: number; itemsLost: number };

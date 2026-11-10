@@ -165,5 +165,29 @@ export const COMBAT = {
 
 export type CombatConstants = typeof COMBAT;
 
+/**
+ * The Warlord of level 24 (spec 18.8, 18.12). A group of its own, so that the frozen combat values
+ * of the earlier tests stay as they are.
+ */
+export const BOSS = {
+  BOSS_HP: 40,
+  BOSS_RADIUS: 6,
+  BOSS_ARRIVAL_TIME: 4,
+  BOSS_ALTITUDE: 35,
+  BOSS_DISTANCE: 70,
+  BOSS_SPEED: 4,
+  DISRUPTOR_RANGE: 70,
+  SHIELD_DOWN_TIME: 8,
+  DISRUPTOR_COOLDOWN: 6,
+  BOSS_CHARGE: 1.2,
+  BOSS_COOLDOWN: 3,
+  BOSS_COOLDOWN_ENRAGED: 1.8,
+  BOSS_VOLLEY: 3,
+  BOSS_SPREAD: 5,
+  BOSS_DRONES: 2,
+};
+
+export type BossConstants = typeof BOSS;
+
 /** Absorbs floating point error when a timer that adds dt is compared to its limit. */
 export const TIME_EPSILON = 1e-9;

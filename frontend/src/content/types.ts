@@ -77,6 +77,7 @@ export type TrackId =
   | 'storm'
   | 'frontier'
   | 'siege'
+  | 'warlord'
   | 'outro'
   | 'farewell';
 
@@ -169,4 +170,6 @@ export interface LevelConfig {
   recommended: ModuleId[];
   /** Region II only (spec 18.5). */
   aliens?: AlienSite[];
+  /** Level 24 only: the Warlord arrives when the mission enters ESCAPE (spec 18.8). */
+  boss?: 'warlord';
 }

@@ -1,5 +1,5 @@
 import type { LevelConfig, ToolId } from '../../content/types';
-import type { CombatConstants, GameConstants } from '../constants';
+import type { BossConstants, CombatConstants, GameConstants } from '../constants';
 
 /** Effective values for one mission. meta/loadout computes them (spec 3.4). */
 export interface MissionParams {
@@ -26,6 +26,11 @@ export interface MissionParams {
   faultFactor?: number;
   /** Multiplies the warning of every strike. */
   warningFactor?: number;
+  /** Relics in storage, set on the boss's level only (spec 18.8, D-57). */
+  powerCells?: number;
+  /** Disruptor shards in storage. The disruptor works with all three. */
+  shards?: number;
+  hasLens?: boolean;
 }
 
 export interface MissionOptions {
@@ -36,6 +41,8 @@ export interface MissionOptions {
   constants?: GameConstants;
   /** Region II values. Tests pass frozen ones (D-56). */
   combat?: CombatConstants;
+  /** The Warlord's values. Tests pass frozen ones (D-56). */
+  boss?: BossConstants;
   /** Ids of relic drops already in storage: their aliens drop nothing (spec 18.6). */
   ownedRelics?: string[];
 }

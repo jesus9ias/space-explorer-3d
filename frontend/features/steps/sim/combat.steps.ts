@@ -25,6 +25,7 @@ import {
   input,
   mineralAt,
   parkedAt,
+  runUntil,
   withMinerals,
   withState,
 } from '../../support/mission-builder';
@@ -205,6 +206,15 @@ Given('a carrier holding a required mineral', function (this: SimWorld) {
 });
 
 When('it is destroyed', function (this: SimWorld) {
+  // The Warlord of BOS-06 (spec 18.8): fire until it falls.
+  if (this.state.warlord) {
+    const fallen = runUntil(this.state, FIRE, (state) => state.warlord?.alive === false, 2);
+    this.baseline = this.state;
+    this.state = fallen.state;
+    this.events.push(...fallen.events);
+    assert.equal(this.state.warlord?.alive, false);
+    return;
+  }
   this.advance(K.carrier.hp / TEST_COMBAT.LASER_DPS + 0.1, FIRE);
   assert.equal(alien(this).alive, false);
 });

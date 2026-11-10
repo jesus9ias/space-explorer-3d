@@ -17,6 +17,9 @@ export interface MissionAudio {
   stop(): void;
 }
 
+/** The Warlord's own track replaces the level's when it arrives (spec 18.11). */
+const WARLORD_TRACK: TrackId = 'warlord';
+
 /** Connects one mission to the director. A restart shows as the clock going back. */
 export function createMissionAudio(output: MissionAudioOutput, track: TrackId): MissionAudio {
   let memory = NEW_CUE_MEMORY;
@@ -33,6 +36,7 @@ export function createMissionAudio(output: MissionAudioOutput, track: TrackId): 
         output.playTrack(track);
       }
       lastTime = state.time;
+      if (events.some((event) => event.type === 'BossArrived')) output.playTrack(WARLORD_TRACK);
 
       if (state.phase === 'DEPARTURE') {
         const departure = state.constants.DEPARTURE_TIME;

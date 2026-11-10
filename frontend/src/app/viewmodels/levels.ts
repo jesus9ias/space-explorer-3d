@@ -2,9 +2,11 @@ import { ACHIEVEMENT_RULES } from '../../content/achievements';
 import { ENDING_LEVEL_ID, LEVELS, levelById, levelsOfRegion, regionOf } from '../../content/levels';
 import type { LevelConfig, Region, ToolId } from '../../content/types';
 import { WORLD_ICONS } from '../../content/worlds';
-import type { GameConstants } from '../../core/constants';
+import { SHARDS_NEEDED } from '../../core/combat/warlord';
+import { COMBAT, type GameConstants } from '../../core/constants';
+import type { MissionParams } from '../../core/mission/params';
 import { applyLoadout } from '../../meta/loadout';
-import { isLevelUnlocked } from '../../meta/progress';
+import { isGameComplete, isLevelUnlocked } from '../../meta/progress';
 import type { Save } from '../../meta/save';
 import type {
   BriefingView,
@@ -13,6 +15,7 @@ import type {
   LevelCardView,
   LevelHint,
   RegionTabView,
+  WarlordBriefingView,
 } from '../../ui/view-types';
 
 const orNull = (value: number | undefined, round = false) => {
@@ -63,7 +66,7 @@ export function campaignView(save: Save, region: Region = 1): CampaignView {
     stars: levels.reduce((sum, level) => sum + (save.levels[level.id]?.stars ?? 0), 0),
     maxStars: levels.length * ACHIEVEMENT_RULES.MAX_STARS,
     nextLevelId: next,
-    ...(region === 2 && { game: save.frontier.wormholeKey ? 'complete' : 'warlord' }),
+    ...(region === 2 && { game: isGameComplete(save) ? 'complete' : 'warlord' }),
     route: levels.map((level) => ({
       levelId: level.id,
       name: level.name,
@@ -91,6 +94,8 @@ export function levelCards(save: Save, region: Region = 1): LevelCardView[] {
       bestScore: orNull(record?.bestScore),
       bestTime: orNull(record?.bestTime, true),
       hint: locked ? null : itemHint(save, level),
+      // Until the key is in storage (spec 18.2).
+      ...(level.boss && !isGameComplete(save) && { warlord: true as const }),
     };
   });
 }
@@ -126,12 +131,31 @@ export function dossierView(save: Save, levelId: number): DossierView {
   };
 }
 
+/** The relics for the Warlord, on its level only (spec 18.6). */
+function warlordBriefing(params: MissionParams): WarlordBriefingView | undefined {
+  if (!params.level.boss) return undefined;
+  const shards = params.shards ?? 0;
+  const lens = params.hasLens === true;
+  return {
+    canDefeat: shards >= SHARDS_NEEDED && lens,
+    shards,
+    lens,
+    powerCells: params.powerCells ?? 0,
+    missingShards: Math.max(0, SHARDS_NEEDED - shards),
+    missingLens: !lens,
+  };
+}
+
 export function briefingView(
   level: LevelConfig,
   unlockedTools: readonly ToolId[],
   constants: GameConstants,
+  ownedRelics: readonly string[] = [],
 ): BriefingView {
-  const params = applyLoadout(level, [], unlockedTools, constants);
+  const params = applyLoadout(level, [], unlockedTools, constants, ownedRelics);
+  const warlord = warlordBriefing(params);
+  // Power cells charge the laser in core (spec 18.6), so the briefing adds them the same way.
+  const laser = params.laser + (params.powerCells ?? 0) * COMBAT.POWER_CELL_LASER;
   const count = (type: string) => level.minerals.filter((site) => site.type === type).length;
   return {
     levelId: level.id,
@@ -144,7 +168,8 @@ export function briefingView(
     },
     fuel: params.fuel,
     battery: params.tools.includes('turbines') ? params.battery : null,
-    laser: params.tools.includes('laser') ? params.laser : null,
+    laser: params.tools.includes('laser') ? laser : null,
     hp: params.hp,
+    ...(warlord && { warlord }),
   };
 }

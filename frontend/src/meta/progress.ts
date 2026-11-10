@@ -30,6 +30,11 @@ export interface CommitOptions {
   frontier?: FrontierCargo | undefined;
 }
 
+/** The game is complete once the wormhole key is in storage (spec 18.8, D-55). */
+export function isGameComplete(save: Save): boolean {
+  return save.frontier.wormholeKey;
+}
+
 /** Level 1 is always open. Level N+1 opens when level N is completed (spec 7.1). */
 export function isLevelUnlocked(save: Save, levelId: number): boolean {
   if (levelId === FIRST_LEVEL_ID) return true;

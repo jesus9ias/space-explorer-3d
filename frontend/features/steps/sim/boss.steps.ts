@@ -200,15 +200,8 @@ Given('the Warlord with {int} HP left and its shield down', function (this: SimW
   this.begin(withState(this.state, { warlord: { ...this.state.warlord!, hp } }));
 });
 
-When('it is destroyed', function (this: SimWorld) {
-  const result = runUntil(this.state, FIRE, (state) => state.warlord?.alive === false, 2);
-  this.baseline = this.state;
-  this.state = result.state;
-  this.events.push(...result.events);
-  assert.equal(eventsOfType(this.events, 'BossDefeated').length, 1);
-});
-
 Then('the wormhole key lies on the ground below it', function (this: SimWorld) {
+  assert.equal(eventsOfType(this.events, 'BossDefeated').length, 1);
   const boss = warlord(this);
   const key = this.state.wormholeKey;
   assert.ok(key, 'the key dropped');

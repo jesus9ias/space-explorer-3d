@@ -60,7 +60,10 @@
     "lockedOn": "Te apuntan: ¡muévete!",
     "strikeWarning": "Impacto inminente: {{distance}} m",
     "engineFault": "Avería del motor: {{seconds}} s",
-    "deflector": "Deflector {{charges}}"
+    "deflector": "Deflector {{charges}}",
+    "warlord": "Señor de la Guerra",
+    "shieldUp": "Escudo activo",
+    "shieldDown": "Escudo caído: {{seconds}} s"
   },
   "site": {
     "surface": "superficie",
@@ -111,7 +114,11 @@
     "noTarget": "Ningún objetivo al alcance",
     "touch_fire": "Disparar: dispara al objetivo",
     "engineFault": "Motor dañado: empuje reducido",
-    "lightningIncoming": "Se acerca un rayo"
+    "lightningIncoming": "Se acerca un rayo",
+    "disruptor": "Q: disruptor",
+    "touch_disruptor": "Radar: disruptor",
+    "disruptorIncomplete": "El disruptor está incompleto: {{shards}} de 3 fragmentos",
+    "beamScatters": "El rayo se dispersa en su armadura"
   },
   "pause": {
     "title": "En pausa",
@@ -151,7 +158,8 @@
     "replay": "Repetir",
     "restart": "Reiniciar",
     "back": "Volver a misiones",
-    "next": "Siguiente planeta"
+    "next": "Siguiente planeta",
+    "wormholeOpen": "El agujero de gusano está abierto. El camino a casa está libre."
   },
   "cause": {
     "collision": "El módulo recibió demasiados golpes de obstáculos en órbita.",
@@ -328,7 +336,8 @@
     "game": {
       "warlord": "El Señor de la Guerra sigue en pie",
       "complete": "Juego completado"
-    }
+    },
+    "warlordMarker": "Aquí espera el Señor de la Guerra"
   },
   "intro": {
     "begin": "Comenzar",
@@ -372,7 +381,14 @@
     "hp": "PV: {{value}}",
     "launch": "Despegar",
     "back": "Volver",
-    "carried": "{{count}} en manos de portadores"
+    "carried": "{{count}} en manos de portadores",
+    "relics": "Reliquias",
+    "warlordBlocked": "El Señor de la Guerra no puede ser derrotado. Las reliquias que faltan están en planetas anteriores.",
+    "warlordReady": "El disruptor está completo, y la lente atraviesa su armadura.",
+    "missingShards_one": "Falta: {{count}} Fragmento del disruptor",
+    "missingShards_other": "Faltan: {{count}} Fragmentos del disruptor",
+    "missingLens": "Falta: Lente prismática",
+    "powerCells": "Celdas de energía: {{count}}"
   },
   "settings": {
     "title": "Ajustes",

@@ -45,6 +45,7 @@ function LevelCard({
       aria-label={card.name}
       data-locked={card.locked}
       data-current={card.current === true}
+      {...(card.warlord && { 'data-warlord': true })}
     >
       <div className="level-card__head">
         <PlanetOrb worldType={card.worldType} locked={card.locked} size={ORB_SIZE} />
@@ -76,6 +77,12 @@ function LevelCard({
               {card.bestScore !== null && <p>{t('select.bestScore', { value: card.bestScore })}</p>}
               {card.bestTime !== null && <p>{t('select.bestTime', { value: card.bestTime })}</p>}
             </div>
+          )}
+          {card.warlord && (
+            <p className="level-card__warlord">
+              <Icon name="relic" size={18} />
+              <span>{t('select.warlordMarker')}</span>
+            </p>
           )}
           {card.hint && (
             <p className="level-card__hint">

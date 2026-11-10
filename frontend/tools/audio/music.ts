@@ -232,6 +232,24 @@ const COMPOSITIONS: Record<TrackId, Composition> = {
     snare: { beats: [1, 3], gain: 0.18 },
     hat: { every: 0.25, gain: 0.04 },
   },
+  // The Warlord: the siege's key, faster and heavier, with the bass driving every half beat.
+  // E Phrygian, i-II-VII-i.
+  warlord: {
+    bpm: 132,
+    bars: 16,
+    chords: [
+      [40, 47, 52, 55],
+      [41, 48, 53, 57],
+      [38, 45, 50, 53],
+      [40, 47, 52, 55],
+    ],
+    pad: { gain: 0.4, cutoff: 1100 },
+    arp: { every: 0.25, pattern: [0, 2, 1, 3, 0, 2, 3, 1], octave: 12, gain: 0.17, voice: 'pluck' },
+    bass: { beats: [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5], gain: 0.5, octave: -12 },
+    kick: { beats: [0, 0.5, 1, 2, 2.5, 3], gain: 0.6 },
+    snare: { beats: [1, 3], gain: 0.24 },
+    hat: { every: 0.25, gain: 0.05 },
+  },
 };
 
 function padNote(note: number, seconds: number, cutoff: number): Sound {

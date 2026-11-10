@@ -172,6 +172,54 @@ const CUES: Record<CueId, () => Sound> = {
     );
     return clean(out, 0.03);
   },
+  // The Warlord descends: a huge falling drone under a hostile chord.
+  warlord_arrival: () => {
+    const out = scaled(
+      decay(
+        tone(3, (t) => 110 - 50 * Math.min(1, t / 2), [1, 0.8, 0.6, 0.4, 0.3]),
+        0.3,
+        1.6,
+      ),
+      0.8,
+    );
+    mix(out, scaled(lowPass(noise(3, 59), 900), 0.2), 0);
+    return clean(out, 0.05);
+  },
+  // Its shield breaks: a glassy crack and a falling shimmer.
+  shield_down: () => {
+    const out = scaled(highPass(noise(0.25, 61), 3000), 0.5);
+    mix(
+      out,
+      scaled(
+        decay(
+          tone(1.2, (t) => 1800 - 1200 * t, [1, 0.5, 0.3]),
+          0.005,
+          0.45,
+        ),
+        0.5,
+      ),
+      0.02,
+    );
+    return clean(out, 0.02);
+  },
+  // The Warlord falls: a long, deep explosion that rolls away.
+  warlord_destroyed: () => {
+    const out = silence(3.5);
+    mix(out, burst(3, 62, 900, 0.9), 0);
+    mix(
+      out,
+      scaled(
+        decay(
+          tone(3, (t) => 38 + 70 * 0.5 ** (t / 0.2)),
+          0.001,
+          1.2,
+        ),
+        1,
+      ),
+      0,
+    );
+    return clean(out, 0.05);
+  },
   // Deep, and rising into the mouth of the wormhole.
   wormhole: () =>
     add(

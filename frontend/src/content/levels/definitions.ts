@@ -889,9 +889,9 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     palette: ['#04120a', '#1a6a3a', '#5a6a5a', '#3a4a40', '#2a3030', '#c8ffd0'],
     atmosphere: '#39ff88',
     sky: { top: '#020804', bottom: '#103a20' },
-    fuel: 275,
+    fuel: 340,
     battery: 100,
-    laser: 19,
+    laser: 25,
     tools: ['turbines', 'laser'],
     orbit: { duration: 70, asteroids: 75, pirates: 8, fighters: 6 },
     weather: {
@@ -906,5 +906,6 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
     itemPlacements: [],
     music: 'siege',
     recommended: ['fuel_tank_2', 'battery_2', 'prospector'],
+    boss: 'warlord',
   }),
 ];

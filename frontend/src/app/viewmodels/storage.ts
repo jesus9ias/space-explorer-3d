@@ -2,7 +2,7 @@ import { ENDING_LEVEL_ID, levelById, levelsOfRegion } from '../../content/levels
 import { MINERALS } from '../../content/minerals';
 import { moduleById, MODULES, originOfModule } from '../../content/modules';
 import type { LevelConfig, ModuleId, ToolId } from '../../content/types';
-import type { GameConstants } from '../../core/constants';
+import { COMBAT, type GameConstants } from '../../core/constants';
 import { applyLoadout, slotsFor } from '../../meta/loadout';
 import type { Save } from '../../meta/save';
 import type { LoadoutView, StorageView } from '../../ui/view-types';
@@ -77,12 +77,15 @@ export function resourcesWithLoadout(
   loadout: readonly ModuleId[],
   unlockedTools: readonly ToolId[],
   constants: GameConstants,
+  ownedRelics: readonly string[] = [],
 ) {
-  const params = applyLoadout(level, loadout, unlockedTools, constants);
+  const params = applyLoadout(level, loadout, unlockedTools, constants, ownedRelics);
+  // Power cells charge the laser in core (spec 18.6), so the briefing adds them the same way.
+  const laser = params.laser + (params.powerCells ?? 0) * COMBAT.POWER_CELL_LASER;
   return {
     fuel: params.fuel,
     battery: params.tools.includes('turbines') ? params.battery : null,
-    laser: params.tools.includes('laser') ? params.laser : null,
+    laser: params.tools.includes('laser') ? laser : null,
     hp: params.hp,
   };
 }

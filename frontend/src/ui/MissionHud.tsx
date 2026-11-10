@@ -5,6 +5,7 @@ import type {
   MineralEchoView,
   PlanetHudView,
   SignalView,
+  WarlordHudView,
 } from './view-types';
 
 function Gauge({
@@ -150,6 +151,21 @@ function PlanetPanel({ planet }: { planet: PlanetHudView }) {
   );
 }
 
+/** The Warlord's HP bar and its shield, in words as well (spec 18.11). */
+function WarlordBox({ warlord }: { warlord: WarlordHudView }) {
+  const { t } = useTranslation();
+  return (
+    <div className="hud-box hud-box--warlord" data-shield={warlord.shield}>
+      <Gauge label={t('hud.warlord')} kind="warlord" percent={warlord.hpPercent} />
+      <div>
+        {warlord.shield === 'up'
+          ? t('hud.shieldUp')
+          : t('hud.shieldDown', { seconds: warlord.shieldSeconds })}
+      </div>
+    </div>
+  );
+}
+
 export function MissionHud({ view }: { view: HudView }) {
   const { t } = useTranslation();
   const { planet, orbit, prompt } = view;
@@ -189,6 +205,7 @@ export function MissionHud({ view }: { view: HudView }) {
               })}
             </div>
           )}
+          {planet.combat?.warlord && <WarlordBox warlord={planet.combat.warlord} />}
           {planet.combat?.lockedOn && (
             <div className="hud-box hud-box--warning" role="alert">
               {t('hud.lockedOn')}

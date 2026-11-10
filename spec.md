@@ -3661,11 +3661,11 @@ Each of these must hold for levels 13 to 24, in CI, besides the rules of section
 - It completes the level on 20 of 20 orbit seeds, and finishes with at least 1 HP.
 - It finishes with at least 5% and at most 50% fuel.
 - Laser charge is at least 2 times the digging time of the level's buried minerals, plus the firing time needed for every alien on its path.
-- Every relic's alien can be reached and destroyed with no modules.
+- Every relic's alien can be reached and destroyed with no modules, and its relic picked up. Bringing it home in the same run is not required: on the levels with the least fuel to spare, Vitriola, Tempestas and Scoria, the detour takes a fuel module.
 - On level 24, with every relic, it defeats the Warlord and escapes with the key.
 - Level 24's laser without power cells is less than what the pilot spends to defeat the Warlord, and with 3 cells it is enough.
 
-**Results of the Stage 11.2 calibration**, with the aliens and the weather (reference pilot, no modules, 20 orbit seeds). The pilot fires at every alien in reach on its way and hops out of a shot. It leaves the relic's alien alone unless it passes by. The fuel left falls from about 32% to 11% across the region. The battery is at least 100 on a level with water, and covers Glaciem's night-side dives with no solar charge. The laser is about 1.5 times what the pilot spent, digging included. The Warlord will change level 24's values in Stage 11.5, which re-runs the calibration.
+**Results of the Stage 11.2 calibration**, with the aliens and the weather (reference pilot, no modules, 20 orbit seeds). The pilot fires at every alien in reach on its way and hops out of a shot. It leaves the relic's alien alone unless it passes by. The fuel left falls from about 32% to 11% across the region. The battery is at least 100 on a level with water, and covers Glaciem's night-side dives with no solar charge. The laser is about 1.5 times what the pilot spent, digging included. Stage 11.5 re-ran it with the Warlord: level 24's fuel went from 275 to 340 and its laser from 19 s to 25 s (below).
 
 | #   | Level     | Fuel used | Fuel | Fuel left | Battery | Laser used | Laser | Pilot time | Par   |
 | --- | --------- | --------- | ---- | --------- | ------- | ---------- | ----- | ---------- | ----- |
@@ -3683,6 +3683,8 @@ Each of these must hold for levels 13 to 24, in CI, besides the rules of section
 | 24  | Xaugor    | 244       | 275  | 11%       | 100     | 11.7 s     | 19 s  | 255 s      | 315 s |
 
 Region II's mean fuel, 233, is about 2.2 times Region I's. The carriers' minerals and the fights add most of the difference from Stage 11.0. The Stage 11.2 re-run above includes the weather: the pilot hops away from strike markers, waits out engine faults on the ground, and pulses the radar inside the ion storm's shorter radius. Dodging and detours raise the fuel used on the stormy levels by a few percent, every rule of this section still holds with the Stage 11.0 resources, and no level value changed.
+
+**The Stage 11.5 re-run, with the Warlord.** The pilot fights only with the three shards and the lens. It holds 30 m from the Warlord at its height, presses `Q` when the disruptor is ready, fires only through a window or at an alien, and moves 10 m up or down out of every locked shot. Without the relics it climbs out, and the Warlord's volleys miss a lander that climbs. Level 24 now has 340 fuel and 25 s of laser. With every relic, the fight and the climb out take about 60 s and 90 fuel, and the pilot spends about 33 s of laser until the Warlord falls: more than the level's own 25 s, and less than the 37 s it has with 3 power cells. Without the relics it uses 244 fuel, and 28% is left.
 
 ### 18.11 Look, HUD and sound
 

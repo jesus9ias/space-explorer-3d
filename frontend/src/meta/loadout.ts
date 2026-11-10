@@ -1,6 +1,6 @@
 import { regionOf } from '../content/levels';
 import { LOADOUT_SLOTS, LOADOUT_SLOTS_BY_REGION, moduleById } from '../content/modules';
-import type { LevelConfig, ModuleId, ToolId } from '../content/types';
+import type { LevelConfig, ModuleId, RelicId, ToolId } from '../content/types';
 import type { GameConstants } from '../core/constants';
 import type { MissionParams } from '../core/mission/params';
 
@@ -10,6 +10,7 @@ export function applyLoadout(
   modules: readonly ModuleId[],
   unlockedTools: readonly ToolId[],
   constants: GameConstants,
+  ownedRelics: readonly string[] = [],
 ): MissionParams {
   const tools = [...new Set([...level.tools, ...unlockedTools])];
   const toolCharge = (tool: ToolId, levelValue: number, unlockedValue: number) =>
@@ -56,8 +57,18 @@ export function applyLoadout(
     if (effect.faultFactor !== undefined) params.faultFactor = effect.faultFactor;
     if (effect.warningFactor !== undefined) params.warningFactor = effect.warningFactor;
   }
+  // Relics take no slot, and apply by themselves on the boss's level (spec 18.8, D-57).
+  if (level.boss) {
+    params.shards = countRelic(ownedRelics, 'disruptor_shard');
+    params.hasLens = countRelic(ownedRelics, 'prism_lens') > 0;
+    params.powerCells = countRelic(ownedRelics, 'power_cell');
+  }
   return params;
 }
+
+/** A relic drop's id ends with its relic, such as umbra.power_cell (spec 18.12). */
+const countRelic = (drops: readonly string[], relic: RelicId) =>
+  new Set(drops.filter((drop) => drop.endsWith(`.${relic}`))).size;
 
 /** 3 slots in Region I and 5 in Region II (spec 18.1). */
 export function slotsFor(level: LevelConfig): number {

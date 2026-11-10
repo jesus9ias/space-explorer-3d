@@ -6,7 +6,7 @@ import type {
   SiteType,
   ToolId,
 } from '../../content/types';
-import type { CombatConstants, GameConstants } from '../constants';
+import type { BossConstants, CombatConstants, GameConstants } from '../constants';
 import type { RandomState } from '../random';
 import type { Crater } from '../terrain/terrain';
 import type { RadarReading } from './events';
@@ -90,6 +90,38 @@ export interface RelicState {
   y: number;
   z: number;
   dropped: boolean;
+  collected: boolean;
+}
+
+/** The Warlord of level 24, from its arrival on (spec 18.8). Its position is its center. */
+export interface WarlordState {
+  x: number;
+  y: number;
+  z: number;
+  hp: number;
+  alive: boolean;
+  /** Seconds of its descent left. 0 once it hovers. */
+  arriving: number;
+  /** Seconds the shield stays down. 0 while it is up. */
+  shieldDown: number;
+  /** Seconds until the disruptor works again. */
+  disruptorCooldown: number;
+  cooldown: number;
+  /** Seconds of a volley's charge left. 0 when not charging. */
+  charge: number;
+  /** The volley's points, locked when the charge began. */
+  locks: Point[] | null;
+  /** Below half its HP: the shorter cooldown, after its second drones. */
+  enraged: boolean;
+  /** The lander's fire met its armor without the lens in this step. */
+  scattering: boolean;
+}
+
+/** The wormhole key, from the Warlord's fall on (spec 18.8). */
+export interface KeyState {
+  x: number;
+  y: number;
+  z: number;
   collected: boolean;
 }
 
@@ -215,6 +247,7 @@ export interface MissionState {
   params: MissionParams;
   constants: GameConstants;
   combat: CombatConstants;
+  bossConstants: BossConstants;
   orbitGod: boolean;
   rng: RandomState;
   /** Mission clock: from the start of ORBIT to the end, without pauses. */
@@ -253,4 +286,8 @@ export interface MissionState {
   firing: boolean;
   /** Fire is held with no alien to lock on. */
   noTarget: boolean;
+  /** Level 24 only, from the Warlord's arrival. */
+  warlord: WarlordState | null;
+  /** From the Warlord's fall. */
+  wormholeKey: KeyState | null;
 }

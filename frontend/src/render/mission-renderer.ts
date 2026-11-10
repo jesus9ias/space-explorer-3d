@@ -11,7 +11,7 @@ import {
   createLanderView,
   createSitesView,
 } from './views/lander-views';
-import { createCombatView, createFightersView } from './views/combat-views';
+import { createCombatView, createFightersView, createWarlordView } from './views/combat-views';
 import { createTerrainView } from './views/terrain-view';
 import { createWeatherView } from './views/weather-views';
 import {
@@ -79,6 +79,7 @@ export function createMissionRenderer(
     createLanderView(level, scene),
     createSitesView(level, scene),
     createCombatView(level, scene),
+    createWarlordView(level, scene),
     createWeatherView(level, scene),
     createEffectsView(level, scene, quality.reducedFlash),
     createAmbienceView(level, scene, reducedMotion, quality.particleDensity),

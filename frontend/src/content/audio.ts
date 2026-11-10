@@ -14,6 +14,7 @@ export const TRACK_IDS: readonly TrackId[] = [
   // Region II, last so that the seeds of the earlier tracks stay the same.
   'frontier',
   'siege',
+  'warlord',
 ];
 
 export const STING_IDS = ['complete', 'failure'] as const;
@@ -52,6 +53,10 @@ export const CUE_IDS = [
   'engine_fault',
   'meteor_impact',
   'hostile_transmission',
+  // The Warlord, spec 18.11
+  'warlord_arrival',
+  'shield_down',
+  'warlord_destroyed',
 ] as const;
 export type CueId = (typeof CUE_IDS)[number];
 

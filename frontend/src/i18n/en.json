@@ -60,7 +60,10 @@
     "lockedOn": "Locked on: move!",
     "strikeWarning": "Strike incoming: {{distance}} m",
     "engineFault": "Engine fault: {{seconds}} s",
-    "deflector": "Deflector {{charges}}"
+    "deflector": "Deflector {{charges}}",
+    "warlord": "Warlord",
+    "shieldUp": "Shield up",
+    "shieldDown": "Shield down: {{seconds}} s"
   },
   "site": {
     "surface": "surface",
@@ -111,7 +114,11 @@
     "noTarget": "No target in range",
     "touch_fire": "Fire: shoot the target",
     "engineFault": "Engine damaged: thrust reduced",
-    "lightningIncoming": "Lightning incoming"
+    "lightningIncoming": "Lightning incoming",
+    "disruptor": "Q: disruptor",
+    "touch_disruptor": "Radar: disruptor",
+    "disruptorIncomplete": "The disruptor is incomplete: {{shards}} of 3 shards",
+    "beamScatters": "The beam scatters on its armor"
   },
   "pause": {
     "title": "Paused",
@@ -151,7 +158,8 @@
     "replay": "Replay",
     "restart": "Restart",
     "back": "Back to missions",
-    "next": "Next planet"
+    "next": "Next planet",
+    "wormholeOpen": "The wormhole is open. The way home is clear."
   },
   "cause": {
     "collision": "The lander took too many hits from obstacles in orbit.",
@@ -328,7 +336,8 @@
     "game": {
       "warlord": "The Warlord still stands",
       "complete": "Game complete"
-    }
+    },
+    "warlordMarker": "The Warlord waits here"
   },
   "intro": {
     "begin": "Begin",
@@ -372,7 +381,14 @@
     "hp": "HP: {{value}}",
     "launch": "Launch",
     "back": "Back",
-    "carried": "{{count}} held by carriers"
+    "carried": "{{count}} held by carriers",
+    "relics": "Relics",
+    "warlordBlocked": "The Warlord cannot be defeated. The missing relics lie on earlier planets.",
+    "warlordReady": "The disruptor is complete, and the lens pierces its armor.",
+    "missingShards_one": "Missing: {{count}} Disruptor Shard",
+    "missingShards_other": "Missing: {{count}} Disruptor Shards",
+    "missingLens": "Missing: Prism Lens",
+    "powerCells": "Power Cells: {{count}}"
   },
   "settings": {
     "title": "Settings",

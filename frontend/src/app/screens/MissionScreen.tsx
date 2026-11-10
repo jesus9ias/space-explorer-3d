@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from '
 import { useTranslation } from 'react-i18next';
 import { LAUNCH } from '../../content/launch';
 import { CONSTANTS } from '../../core/constants';
-import { aliensDestroyed, itemsInCargo, relicsInCargo } from '../../core/mission/escape';
+import { frontierCargo, itemsInCargo } from '../../core/mission/escape';
 import { applyLoadout } from '../../meta/loadout';
 import { runResultOf } from '../../meta/score';
 import { createMissionRenderer } from '../../render/mission-renderer';
@@ -178,7 +178,7 @@ export default function MissionScreen({
     const timer = setTimeout(() => {
       const started = performance.now();
       const controller = createMissionController({
-        params: applyLoadout(level, loadout, unlockedTools, CONSTANTS),
+        params: applyLoadout(level, loadout, unlockedTools, CONSTANTS, ownedRelics),
         collectedItems: [...collectedItems],
         ownedRelics: [...ownedRelics],
         restartDepartureTime: LAUNCH.exitSeconds,
@@ -233,10 +233,7 @@ export default function MissionScreen({
                 ? { result: runResultOf(controller.state), stats: controller.runStats }
                 : undefined;
             const { state } = controller;
-            latestOnEnded.current(phase, itemsInCargo(state), run, {
-              relics: relicsInCargo(state),
-              aliensDestroyed: aliensDestroyed(state),
-            });
+            latestOnEnded.current(phase, itemsInCargo(state), run, frontierCargo(state));
           }
           reported = true;
         } else {

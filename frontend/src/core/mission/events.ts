@@ -41,6 +41,17 @@ export type GameEvent =
   | { type: 'AlienFired'; id: string; hit: boolean; at?: Point }
   | { type: 'AlienDestroyed'; id: string; kind: AlienKind; drop: AlienDrop | null }
   | { type: 'RelicCollected'; id: string; relicId: RelicId }
+  /** The Warlord of level 24 (spec 18.8). */
+  | { type: 'BossArrived' }
+  | { type: 'BossCharging' }
+  /** at: the volley's points, for the drawing. */
+  | { type: 'BossFired'; hit: boolean; at: Point[] }
+  | { type: 'ShieldDown' }
+  | { type: 'ShieldUp' }
+  /** Q near the Warlord without the three shards. */
+  | { type: 'DisruptorIncomplete'; shards: number }
+  | { type: 'BossDefeated' }
+  | { type: 'KeyCollected' }
   /** A strike point was chosen: marker, flash and sound (spec 18.4). */
   | { type: 'StrikeWarning'; kind: 'lightning' | 'meteor'; x: number; z: number }
   | { type: 'LightningStrike'; x: number; z: number; hit: boolean }

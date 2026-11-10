@@ -166,3 +166,86 @@ export function createRelicModel(): THREE.Group {
   group.add(crossbar);
   return group;
 }
+
+const SHIELD_COLOR = 0x7dff3a;
+const SHIELD_OPACITY = 0.18;
+const SHIELD_SCALE = 1.15;
+const KEY_COLOR = 0xd8f7ff;
+const KEY_EMISSIVE = 0x5ad1ff;
+const WARLORD_CLAWS = 8;
+
+export interface WarlordModel extends AlienModel {
+  /** The bubble shown while the shield is up. */
+  shield: THREE.Mesh;
+}
+
+/**
+ * The Warlord: a great crowned carapace with a ring of claws, inside a shield bubble, scaled to
+ * its hit radius (spec 18.11).
+ */
+export function createWarlordModel(radius: number): WarlordModel {
+  const group = new THREE.Group();
+  const body = new THREE.Group();
+  const m = materials();
+  const add = (geometry: THREE.BufferGeometry, material: THREE.Material, x = 0, y = 0, z = 0) => {
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(x, y, z);
+    body.add(mesh);
+    return mesh;
+  };
+  add(new THREE.DodecahedronGeometry(0.55), m.carapace).scale.set(1.25, 0.7, 1.25);
+  add(new THREE.ConeGeometry(0.35, 0.5, 6), m.plate, 0, 0.45, 0);
+  for (let i = 0; i < WARLORD_CLAWS; i++) {
+    const angle = (i / WARLORD_CLAWS) * Math.PI * 2;
+    const claw = add(
+      new THREE.ConeGeometry(0.07, 0.6, 4),
+      m.plate,
+      Math.cos(angle) * 0.62,
+      -0.2,
+      Math.sin(angle) * 0.62,
+    );
+    claw.rotation.set(Math.sin(angle) * 2.4, 0, -Math.cos(angle) * 2.4);
+    // A crown of green eyes between the claws.
+    const eye = angle + Math.PI / WARLORD_CLAWS;
+    add(
+      new THREE.IcosahedronGeometry(0.06),
+      m.glow,
+      Math.cos(eye) * 0.5,
+      0.18,
+      Math.sin(eye) * 0.5,
+    );
+  }
+  add(new THREE.IcosahedronGeometry(0.16), m.glow, 0, -0.1, 0.62);
+  body.scale.setScalar(radius);
+  group.add(body);
+  const shield = new THREE.Mesh(
+    new THREE.SphereGeometry(radius * SHIELD_SCALE, 24, 16),
+    new THREE.MeshStandardMaterial({
+      color: SHIELD_COLOR,
+      emissive: SHIELD_COLOR,
+      emissiveIntensity: 0.4,
+      transparent: true,
+      opacity: SHIELD_OPACITY,
+      depthWrite: false,
+    }),
+  );
+  group.add(shield);
+  return { group, glow: m.glow, shield };
+}
+
+/** The wormhole key: a pale core in two rings, unlike relics and minerals (spec 18.11). */
+export function createKeyModel(): THREE.Group {
+  const group = new THREE.Group();
+  const material = new THREE.MeshStandardMaterial({
+    color: KEY_COLOR,
+    emissive: KEY_EMISSIVE,
+    emissiveIntensity: 1.6,
+    flatShading: true,
+  });
+  group.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.45), material));
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.09, 6, 24), material);
+  const tilted = ring.clone();
+  tilted.rotation.x = Math.PI / 2;
+  group.add(ring, tilted);
+  return group;
+}

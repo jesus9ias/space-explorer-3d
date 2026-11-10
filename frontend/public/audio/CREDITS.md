@@ -21,6 +21,7 @@ Written by `tools/make-audio.ts` (`npm run audio -w frontend`), with no outside 
 - music/farewell.wav
 - music/frontier.wav
 - music/siege.wav
+- music/warlord.wav
 - music/sting_complete.wav
 - music/sting_failure.wav
 - sfx/crash.wav
@@ -54,6 +55,9 @@ Written by `tools/make-audio.ts` (`npm run audio -w frontend`), with no outside 
 - sfx/engine_fault.wav
 - sfx/meteor_impact.wav
 - sfx/hostile_transmission.wav
+- sfx/warlord_arrival.wav
+- sfx/shield_down.wav
+- sfx/warlord_destroyed.wav
 - sfx/loop_thrusters.wav
 - sfx/loop_boost.wav
 - sfx/loop_turbines.wav

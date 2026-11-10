@@ -19,6 +19,8 @@ import { cuesFor } from '../audio/cues';
 import { createMissionAudio, type MissionAudioOutput } from '../audio/mission-audio';
 import { hudView, messageForEvent, type HudExtras } from '../viewmodels/hud';
 import { briefingView, levelCards } from '../viewmodels/levels';
+import { resourcesWithLoadout } from '../viewmodels/storage';
+import { resultView } from '../viewmodels/result';
 
 const extras: HudExtras = { message: null, damageCount: 0, laserHeld: false };
 const fresh = () => createNewSave({ language: 'en', theme: 'dark' });
@@ -141,6 +143,13 @@ describe('T-VM: the briefing of level 24 (spec 18.6)', () => {
     expect(brief(ownedRelics({ cells: 3 })).laser).toBe(plain + 3 * COMBAT.POWER_CELL_LASER);
   });
 
+  it('adds the power cells to the laser with a loadout too, as the briefing shows it', () => {
+    const level = levelById(WARLORD_LEVEL_ID);
+    const plain = resourcesWithLoadout(level, [], [], CONSTANTS).laser!;
+    const cells = resourcesWithLoadout(level, [], [], CONSTANTS, ownedRelics({ cells: 1 }));
+    expect(cells.laser).toBe(plain + COMBAT.POWER_CELL_LASER);
+  });
+
   it('has no relic section on any other level', () => {
     expect(briefingView(levelById(23), [], CONSTANTS, ownedRelics({ cells: 3 })).warlord).toBe(
       undefined,
@@ -172,5 +181,21 @@ describe('T-VM: the Warlord marker (spec 18.2)', () => {
   it('marks no other card', () => {
     const others = levelCards(completedUpTo(24), 2).filter((each) => each.levelId !== 24);
     expect(others.every((each) => each.warlord === undefined)).toBe(true);
+  });
+});
+
+describe('T-VM: the result of level 24 (spec 18.8)', () => {
+  const completed = (key: boolean) =>
+    withState(fight(), {
+      phase: 'COMPLETE',
+      wormholeKey: key ? { x: 0, y: 0, z: 0, collected: true } : null,
+    });
+
+  it('says that the wormhole is open when the key came home', () => {
+    expect(resultView(completed(true))).toMatchObject({ kind: 'complete', wormholeOpen: true });
+  });
+
+  it('says nothing of it without the key', () => {
+    expect(resultView(completed(false))).not.toHaveProperty('wormholeOpen');
   });
 });

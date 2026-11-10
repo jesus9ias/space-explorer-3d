@@ -2,7 +2,6 @@ import type { AlienSite, LevelConfig } from '../../content/types';
 import { TIME_EPSILON, type CombatConstants } from '../constants';
 import { isInWater } from '../flight/flight';
 import type { GameEvent } from '../mission/events';
-import { loseHp } from '../mission/transitions';
 import type {
   AlienDrop,
   AlienState,
@@ -12,20 +11,26 @@ import type {
   Point,
   RelicState,
 } from '../mission/types';
-import { groundY, lineIsClear } from '../terrain/terrain';
-
-const countDown = (time: number, dt: number) => (time - dt <= TIME_EPSILON ? 0 : time - dt);
-
-const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+import { groundY } from '../terrain/terrain';
+import {
+  clear,
+  countDown,
+  distance,
+  landerCenter,
+  lowerOnGround,
+  placeDrone,
+  takeShot,
+} from './shared';
+import {
+  collectKey,
+  hitWarlord,
+  stepWarlord,
+  WARLORD_TARGET,
+  warlordDistance,
+  warlordInSight,
+} from './warlord';
 
 export const relicDropId = (level: LevelConfig, relic: string) => `${level.slug}.${relic}`;
-
-/** Where a drone is on its circle, at the height it keeps above the ground. */
-function placeDrone(alien: AlienState, level: LevelConfig, c: CombatConstants): void {
-  alien.x = alien.homeX + Math.cos(alien.angle) * c.DRONE_ORBIT_RADIUS;
-  alien.z = alien.homeZ + Math.sin(alien.angle) * c.DRONE_ORBIT_RADIUS;
-  alien.y = groundY(level, [], alien.x, alien.z) + c.DRONE_HEIGHT;
-}
 
 function alienFromSite(
   site: AlienSite,
@@ -96,20 +101,6 @@ export function heldMineralIds(level: LevelConfig): Set<string> {
   );
 }
 
-function landerCenter(state: MissionState): Point {
-  const { lander } = state;
-  return { x: lander.x, y: lander.y + state.constants.LANDER_CENTER_HEIGHT, z: lander.z };
-}
-
-function clear(state: MissionState, a: Point, b: Point): boolean {
-  const c = state.combat;
-  return lineIsClear(state.params.level, state.craters, a, b, c.LOS_STEP, c.LOS_MARGIN);
-}
-
-function lowerOnGround(state: MissionState, x: number, z: number, height: number): number {
-  return groundY(state.params.level, state.craters, x, z) + height;
-}
-
 function dropLoot(state: MissionState, alien: AlienState): void {
   if (!alien.drop) return;
   const { id } = alien.drop;
@@ -168,14 +159,8 @@ function stepAliens(state: MissionState, dt: number, events: GameEvent[]): void 
       alien.lock = null;
       alien.cooldown = stats.cooldown;
       if (hit) {
-        state.invulnerable = state.constants.INVULNERABLE_TIME;
         // The deflector takes the shot instead of the hull (spec 18.7).
-        if (state.deflectorCharges > 0) {
-          state.deflectorCharges -= 1;
-          events.push({ type: 'DeflectorAbsorbed', charges: state.deflectorCharges });
-          continue;
-        }
-        loseHp(state, events, 'alien');
+        takeShot(state, events);
         if (state.phase === 'EXPLODING') return;
       }
       continue;
@@ -213,19 +198,31 @@ function chooseTarget(state: MissionState, center: Point): AlienState | null {
   return candidates.find((alien) => clear(state, center, alien)) ?? null;
 }
 
+/** The nearer of the alien target and the Warlord, keeping a target that is still valid. */
+function chooseFire(state: MissionState, center: Point): AlienState | typeof WARLORD_TARGET | null {
+  const range = laserRange(state);
+  const warlord = warlordInSight(state, center, range);
+  if (state.target === WARLORD_TARGET && warlord) return WARLORD_TARGET;
+  const alien = chooseTarget(state, center);
+  if (!warlord) return alien;
+  if (!alien) return WARLORD_TARGET;
+  return distance(alien, center) <= warlordDistance(state, center) ? alien : WARLORD_TARGET;
+}
+
 /** The lander's fire on F. Digging comes first while parked (spec 18.5). */
 function stepFire(state: MissionState, input: InputFrame, dt: number, events: GameEvent[]): void {
   const c = state.combat;
   state.firing = false;
   state.noTarget = false;
-  if (state.aliens.length === 0) {
+  if (state.warlord) state.warlord.scattering = false;
+  if (state.aliens.length === 0 && !state.warlord) {
     state.target = null;
     return;
   }
   const center = landerCenter(state);
   const underwater = isInWater(state.params.level, state.lander.y, state.constants);
-  const target = underwater ? null : chooseTarget(state, center);
-  state.target = target?.id ?? null;
+  const target = underwater ? null : chooseFire(state, center);
+  state.target = target === WARLORD_TARGET ? WARLORD_TARGET : (target?.id ?? null);
 
   const wants = input.fire === true && !state.lasing;
   if (!wants || state.laser <= 0 || underwater) return;
@@ -236,7 +233,13 @@ function stepFire(state: MissionState, input: InputFrame, dt: number, events: Ga
   state.firing = true;
   const spent = Math.min(state.laser, c.LASER_FIRE_DRAIN * dt);
   state.laser = state.laser - spent <= TIME_EPSILON ? 0 : state.laser - spent;
-  target.hp -= c.LASER_DPS * (state.params.laserDpsFactor ?? 1) * dt;
+  const damage = c.LASER_DPS * (state.params.laserDpsFactor ?? 1) * dt;
+  if (target === WARLORD_TARGET) {
+    hitWarlord(state, damage, events);
+    if (!state.warlord?.alive) state.target = null;
+    return;
+  }
+  target.hp -= damage;
   if (target.hp <= TIME_EPSILON) {
     destroy(state, target, events);
     state.target = null;
@@ -262,10 +265,13 @@ export function stepCombat(
   dt: number,
   events: GameEvent[],
 ): void {
-  if (state.aliens.length === 0) return;
+  if (state.aliens.length === 0 && !state.params.level.boss) return;
   stepFire(state, input, dt, events);
   stepAliens(state, dt, events);
+  // After the lander's fire, so that a Warlord that has just fallen does not fire.
+  stepWarlord(state, input.radarPressed, dt, events);
   collectRelics(state, events);
+  collectKey(state, events);
 }
 
 /** Whether a mineral is still held by a living carrier. */

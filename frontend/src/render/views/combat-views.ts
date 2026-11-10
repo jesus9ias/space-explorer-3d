@@ -2,12 +2,16 @@ import * as THREE from 'three';
 import type { LevelConfig } from '../../content/types';
 import type { AlienState, Point } from '../../core/mission/types';
 import type { Frame, View } from '../frame';
+import { WARLORD_TARGET } from '../../core/combat/warlord';
 import {
   createAlienModel,
   createBoltModel,
   createFighterModel,
+  createKeyModel,
   createRelicModel,
+  createWarlordModel,
   type AlienModel,
+  type WarlordModel,
 } from '../models/xaugork';
 import { interpolatePosition } from '../calc/interpolate';
 
@@ -19,6 +23,10 @@ const GLOW_IDLE = 0.6;
 const GLOW_CHARGED = 3.5;
 const DRONE_TURN = 0.6;
 const RELIC_SPIN = 1.5;
+/** Beams for one volley: BOSS_VOLLEY points. */
+const VOLLEY_BEAMS = 3;
+/** Room for the drones the Warlord releases: twice its BOSS_DRONES. */
+const SPARE_DRONES = 4;
 
 const UP = new THREE.Vector3(0, 1, 0);
 
@@ -55,13 +63,17 @@ interface AlienSlot {
  */
 export function createCombatView(level: LevelConfig, scene: THREE.Scene): View {
   const sites = level.aliens ?? [];
-  const slots: AlienSlot[] = sites.map((site) => {
-    const model = createAlienModel(site.kind);
+  const slot = (id: string, kind: AlienState['kind']): AlienSlot => {
+    const model = createAlienModel(kind);
     model.group.visible = false;
     const shot = createBeam(SHOT_COLOR, 0.08);
     scene.add(model.group, shot);
-    return { id: site.id, model, shot, shotTime: 0, shotTo: null, wreckTime: 0 };
-  });
+    return { id, model, shot, shotTime: 0, shotTo: null, wreckTime: 0 };
+  };
+  const slots: AlienSlot[] = sites.map((site) => slot(site.id, site.kind));
+  // The Warlord's drones are not sites: they take spare slots as they appear (spec 18.8).
+  const spare = level.boss ? Array.from({ length: SPARE_DRONES }, () => slot('', 'drone')) : [];
+  slots.push(...spare);
   const fire = createBeam(FIRE_COLOR, 0.1);
   scene.add(fire);
   const relics = sites
@@ -80,6 +92,8 @@ export function createCombatView(level: LevelConfig, scene: THREE.Scene): View {
     update(frame) {
       const { state, seconds, terrainFade } = frame;
       const shown = frame.onPlanet && terrainFade > 0;
+      const extras = state.aliens.filter((alien) => !sites.some((site) => site.id === alien.id));
+      spare.forEach((each, i) => (each.id = extras[i]?.id ?? ''));
       for (const slot of slots) {
         const alien = alienOf(frame, slot.id);
         const { group, glow } = slot.model;
@@ -194,6 +208,90 @@ export function createFightersView(level: LevelConfig, scene: THREE.Scene): View
           direction.set(bolt.vx, bolt.vy, bolt.vz).normalize(),
         );
       });
+    },
+  };
+}
+
+const WARLORD_WRECK_SECONDS = 2;
+const VOLLEY_SECONDS = 0.25;
+const KEY_SPIN = 1;
+const WARLORD_TURN = 0.25;
+
+/** The Warlord of level 24, its shield, its volleys, the fire at it and the key (spec 18.11). */
+export function createWarlordView(level: LevelConfig, scene: THREE.Scene): View {
+  if (!level.boss) return { update() {} };
+  // Built on the first frame with a Warlord, at the hit radius the simulation gives it.
+  let model: WarlordModel | null = null;
+  const volley = Array.from({ length: VOLLEY_BEAMS }, () => createBeam(SHOT_COLOR, 0.12));
+  const fire = createBeam(FIRE_COLOR, 0.1);
+  const key = createKeyModel();
+  key.visible = false;
+  scene.add(fire, key, ...volley);
+  let volleyTime = 0;
+  let volleyAt: Point[] = [];
+  let wreckTime = 0;
+
+  return {
+    update(frame) {
+      const { state, seconds, terrainFade } = frame;
+      const shown = frame.onPlanet && terrainFade > 0;
+      const warlord = state.warlord;
+      if (!model && warlord) {
+        model = createWarlordModel(state.bossConstants.BOSS_RADIUS);
+        scene.add(model.group);
+      }
+      wreckTime = Math.max(0, wreckTime - seconds);
+      if (model) {
+        const standing = warlord !== null && (warlord.alive || wreckTime > 0);
+        model.group.visible = shown && standing;
+        if (warlord && model.group.visible) {
+          model.group.position.set(warlord.x, warlord.y, warlord.z);
+          model.group.rotation.y += WARLORD_TURN * seconds;
+          const wreck = warlord.alive ? 1 : wreckTime / WARLORD_WRECK_SECONDS;
+          model.group.scale.setScalar(Math.max(0.05, wreck));
+          model.shield.visible = warlord.alive && warlord.shieldDown <= 0;
+          const charge = state.bossConstants.BOSS_CHARGE;
+          const charged = warlord.charge > 0 ? 1 - warlord.charge / charge : 0;
+          model.glow.emissiveIntensity = GLOW_IDLE + (GLOW_CHARGED - GLOW_IDLE) * charged;
+        }
+      }
+
+      volleyTime = Math.max(0, volleyTime - seconds);
+      volley.forEach((beam, i) => {
+        const to = volleyAt[i];
+        beam.visible = shown && volleyTime > 0 && warlord !== null && to !== undefined;
+        if (beam.visible && warlord && to) stretch(beam, warlord, to);
+      });
+
+      fire.visible = shown && state.firing && state.target === WARLORD_TARGET && warlord !== null;
+      if (fire.visible && warlord) {
+        const from = {
+          x: frame.lander.x,
+          y: frame.lander.y + state.constants.LANDER_CENTER_HEIGHT,
+          z: frame.lander.z,
+        };
+        stretch(fire, from, warlord);
+      }
+
+      const dropped = state.wormholeKey;
+      key.visible = shown && dropped !== null && !dropped.collected;
+      if (dropped && key.visible) {
+        key.position.set(dropped.x, dropped.y, dropped.z);
+        key.rotation.y += KEY_SPIN * seconds;
+      }
+    },
+    onEvents(events) {
+      for (const event of events) {
+        if (event.type === 'BossFired') {
+          volleyAt = event.at;
+          volleyTime = VOLLEY_SECONDS;
+        }
+        if (event.type === 'BossDefeated') wreckTime = WARLORD_WRECK_SECONDS;
+      }
+    },
+    reset() {
+      volleyTime = 0;
+      wreckTime = 0;
     },
   };
 }

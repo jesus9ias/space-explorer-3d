@@ -53,6 +53,8 @@ export function runResultOf(state: MissionState): RunResult {
     ...(state.aliens.length > 0 && {
       aliensDestroyed: state.aliens.filter((alien) => !alien.alive).length,
     }),
+    // The key row shows on the boss's level only (spec 18.11).
+    ...(params.level.boss && { wormholeKey: state.wormholeKey?.collected === true }),
   };
 }
 

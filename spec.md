@@ -1066,6 +1066,8 @@ Budgets must be measured in a visible window. Hidden or background tabs throttle
 
 The 144 fps look like the monitor's refresh limit. The high part of the descent is the most expensive moment, when the planet fills the screen, and its cost follows the number of pixels. So the pixel ratio stays capped at 1 unless a player chooses High (D-24, D-29). An integrated graphics card, the target device, is still to be measured.
 
+**Region II, Stage 11.6, 2026-11-10.** Measured without a window, so these are the budgets that do not depend on drawing. `step()`, timed in Node over whole reference-pilot runs with the pilot's own decisions included, takes 0.003 to 0.005 ms per step on levels 13 to 24, and 0.005 ms on Xaugor with the Warlord's fight. The initial bundle is 184 KB compressed. The frame rate, the 1% lows, the worst frame and the load time of the busiest moment, Xaugor in ESCAPE with the Warlord, its drones, the weather and the aliens on screen (`?level=24&phase=escape&perf`), are still to be measured in a visible window.
+
 ### 10.2 Persistence
 
 One `localStorage` key, `se3d_save`, validated with zod and versioned. Region II adds the `frontier` section of section 18.12:

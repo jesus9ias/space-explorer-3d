@@ -2869,7 +2869,7 @@ Feature: The Xaugork
   @sim @XAU-01
   Scenario: A fighter charges and fires a bolt
     Given an orbit with one fighter holding ahead of the lander
-    When its cooldown ends
+    When the fighter's cooldown ends
     Then it charges for 1 second
     And fires a bolt at the lander's position at the start of the charge
 
@@ -3493,8 +3493,8 @@ The Xaugork Empire claims this region. From level 13 on, its forces oppose the e
 
 **Fighters, in orbit.** `level.orbit.fighters` is the size of a fighter pool, which spawns and recycles with the pirates' delays.
 
-- A fighter enters ahead, between `FIGHTER_SPAWN_Z_MIN` and `FIGHTER_SPAWN_Z_MAX`, and holds `FIGHTER_HOLD_Z` ahead of the lander, drifting toward the lander's X and Y at `FIGHTER_TRACK_SPEED`.
-- Every `FIGHTER_COOLDOWN`, it charges for `FIGHTER_CHARGE`, glowing and with a sound, and locks the lander's position at the start of the charge. Then it fires a bolt at that point, at `FIGHTER_BOLT_SPEED` relative to the lander.
+- A fighter enters ahead, between `FIGHTER_SPAWN_Z_MIN` and `FIGHTER_SPAWN_Z_MAX` and within `FIGHTER_SPAWN_XY` of the lander on X and Y. It closes at the orbit's speed until it holds `FIGHTER_HOLD_Z` ahead of the lander, drifting toward the lander's X and Y at `FIGHTER_TRACK_SPEED`. It charges only while it holds.
+- Every `FIGHTER_COOLDOWN`, it charges for `FIGHTER_CHARGE`, glowing and with a sound, and locks the lander's position at the start of the charge. Then it fires a bolt at that point, at `FIGHTER_BOLT_SPEED` relative to the lander. A bolt flies straight, and is gone once it is `PIRATE_RECYCLE_Z` behind the lander.
 - A bolt that touches the lander's hit sphere (with `BOLT_HIT_RADIUS`) counts as an orbit collision (section 5.1): 1 HP or a shield charge, knockback and invulnerability. A fighter that touches the lander counts as a pirate.
 - A fighter leaves after `FIGHTER_MAX_LIFE`. No new fighter appears after `PIRATE_SPAWN_END`. The lander cannot shoot in orbit.
 
@@ -3741,7 +3741,7 @@ interface LevelConfig {
 | `ENGINE_FAULT_TIME`, `ENGINE_FAULT_THRUST`                          | 6 s, 0.5                               |
 | `ION_RADAR_FACTOR`, `ION_ROUNDING`                                  | 0.6, 50 m                              |
 | `METEOR_RADIUS`, `METEOR_CRATER_DEPTH`                              | 6 m, 2 m                               |
-| `FIGHTER_SPAWN_Z_MIN`, `FIGHTER_SPAWN_Z_MAX`                        | 150 u, 250 u                           |
+| `FIGHTER_SPAWN_Z_MIN`, `FIGHTER_SPAWN_Z_MAX`, `FIGHTER_SPAWN_XY`    | 150 u, 250 u, ±20 u                    |
 | `FIGHTER_HOLD_Z`, `FIGHTER_TRACK_SPEED`                             | 90 u, 6 u/s                            |
 | `FIGHTER_COOLDOWN`, `FIGHTER_CHARGE`                                | 2.5 to 4 s, 1 s                        |
 | `FIGHTER_BOLT_SPEED`, `BOLT_HIT_RADIUS`                             | 120 u/s, 0.6 u                         |

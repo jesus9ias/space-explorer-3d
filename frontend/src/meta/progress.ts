@@ -107,6 +107,13 @@ export function markIntroSeen(save: Save): Save {
   return save.introSeen ? save : { ...save, introSeen: true };
 }
 
+/** Saved when a transmission ends, by Continue, by its own time or by Skip (spec 18.12). */
+export function markTransmissionSeen(save: Save, levelId: number): Save {
+  const seen = save.frontier.transmissionsSeen;
+  if (seen.includes(levelId)) return save;
+  return { ...save, frontier: { ...save.frontier, transmissionsSeen: [...seen, levelId] } };
+}
+
 /** Erases progress. Settings are not progress, and neither is having seen the intro. */
 export function resetProgress(save: Save): Save {
   return {

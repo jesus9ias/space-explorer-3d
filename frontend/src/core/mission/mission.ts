@@ -1,7 +1,7 @@
 import { createCombat, heldMineralIds, stepCombat } from '../combat/combat';
 import { COMBAT, CONSTANTS, TIME_EPSILON } from '../constants';
 import { stepFlight } from '../flight/flight';
-import { spawnAsteroid, stepOrbit, waitingPirate } from '../orbit/orbit';
+import { spawnAsteroid, stepOrbit, waitingFighter, waitingPirate } from '../orbit/orbit';
 import { groundY } from '../terrain/terrain';
 import { stepTools } from '../tools/tools';
 import { createWeather, stepWeather } from '../weather/weather';
@@ -43,6 +43,10 @@ export function createMission(params: MissionParams, options: MissionOptions): M
     spawnAsteroid(rng, constants, 0, 0, true),
   );
   const pirates = Array.from({ length: level.orbit.pirates }, () => waitingPirate(rng, constants));
+  // After the pirates, so that a level without fighters draws what it always drew.
+  const fighters = Array.from({ length: level.orbit.fighters ?? 0 }, () =>
+    waitingFighter(rng, constants),
+  );
 
   const minerals: MineralState[] = level.minerals.map((site) => ({
     id: site.id,
@@ -94,6 +98,8 @@ export function createMission(params: MissionParams, options: MissionOptions): M
       goal: constants.FORWARD_SPEED * level.orbit.duration,
       asteroids,
       pirates,
+      fighters,
+      bolts: [],
     },
     minerals,
     items,

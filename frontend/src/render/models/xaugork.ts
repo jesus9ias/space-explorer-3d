@@ -5,6 +5,8 @@ import type { AlienKind } from '../../content/types';
 const CARAPACE = 0x2a1438;
 const PLATE = 0x45235c;
 const GLOW = 0x7dff3a;
+const FIGHTER_SHEEN = 0x3c1a5c;
+const FIGHTER_PLATE_SHEEN = 1.6;
 const RELIC_COLOR = 0x8cff5a;
 const RELIC_EMISSIVE = 0x2fbf1a;
 
@@ -112,6 +114,39 @@ export function createAlienModel(kind: AlienKind): AlienModel {
     return mesh;
   }, m);
   return { group, glow: m.glow };
+}
+
+/** A fighter of the orbit: a dark dart with forward claws, its nose toward +Z (spec 18.11). */
+export function createFighterModel(): AlienModel {
+  const group = new THREE.Group();
+  const m = materials();
+  // Against black space, the carapace gives off a dim purple light of its own to be seen.
+  m.carapace.emissive.setHex(FIGHTER_SHEEN);
+  m.plate.emissive.setHex(FIGHTER_SHEEN);
+  m.plate.emissiveIntensity = FIGHTER_PLATE_SHEEN;
+  const add = (geometry: THREE.BufferGeometry, material: THREE.Material, x = 0, y = 0, z = 0) => {
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(x, y, z);
+    group.add(mesh);
+    return mesh;
+  };
+  add(new THREE.OctahedronGeometry(1.1), m.carapace).scale.set(1, 0.55, 1.9);
+  for (const side of [-1, 1]) {
+    const wing = add(new THREE.BoxGeometry(2.6, 0.1, 1.2), m.plate, side * 1.6, 0, -0.3);
+    wing.rotation.set(0, side * -0.35, side * 0.25);
+    const claw = add(new THREE.ConeGeometry(0.18, 1.6, 4), m.plate, side * 2.6, 0, 0.7);
+    claw.rotation.x = Math.PI / 2;
+  }
+  add(new THREE.IcosahedronGeometry(0.5), m.glow, 0, 0.15, 1.9);
+  return { group, glow: m.glow };
+}
+
+/** A bolt of a fighter: a short green streak along +Y, turned by the view. */
+export function createBoltModel(): THREE.Mesh {
+  return new THREE.Mesh(
+    new THREE.CylinderGeometry(0.22, 0.22, 3, 6),
+    new THREE.MeshBasicMaterial({ color: GLOW }),
+  );
 }
 
 /** Every relic shares one look, unlike minerals and modules: a glyph with a green glow (spec 18.11). */

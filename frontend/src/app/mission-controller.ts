@@ -17,7 +17,14 @@ export interface MissionControllerOptions {
   collectedItems?: string[];
   /** Relic drops already in storage (spec 18.6). */
   ownedRelics?: string[];
+  /** A transmission holds the first launch's orbit until it ends (spec 18.5). */
+  transmission?: TransmissionHold;
   nextSeed(): number;
+}
+
+export interface TransmissionHold {
+  /** Whether Skip and Escape may end it. */
+  skippable: boolean;
 }
 
 export interface MissionController {
@@ -32,6 +39,10 @@ export interface MissionController {
   readonly isOver: boolean;
   /** What this run has done so far, for the achievements. */
   readonly runStats: RunStats;
+  /** The transmission holding the mission, while it shows. */
+  readonly transmission: TransmissionHold | null;
+  endTransmission(): void;
+  onTransmissionEnded(listener: () => void): void;
   step(frame: InputFrame, seconds: number): void;
   pause(): void;
   resume(): void;
@@ -71,6 +82,10 @@ export function createMissionController(options: MissionControllerOptions): Miss
   let damageCount = 0;
   let laserHeld = false;
   let runStats = EMPTY_RUN_STATS;
+  // Only the launch from the briefing plays it, never a restart's (D-61).
+  let transmissionDue = options.transmission ?? null;
+  let transmission: TransmissionHold | null = null;
+  const transmissionListeners: (() => void)[] = [];
   const eventListeners: ((events: GameEvent[]) => void)[] = [];
   const subscribers = new Set<() => void>();
   const notify = () => subscribers.forEach((subscriber) => subscriber());
@@ -104,8 +119,21 @@ export function createMissionController(options: MissionControllerOptions): Miss
     get runStats() {
       return runStats;
     },
+    get transmission() {
+      return transmission;
+    },
+    endTransmission() {
+      if (!transmission) return;
+      transmission = null;
+      transmissionListeners.forEach((listener) => listener());
+      notify();
+    },
+    onTransmissionEnded(listener) {
+      transmissionListeners.push(listener);
+    },
     step(frame, seconds) {
-      if (paused) return;
+      // A transmission holds the mission as a pause does: no step, no clock (spec 18.5).
+      if (paused || transmission) return;
       const phaseBefore = state.phase;
       const result = stepMission(state, frame, seconds);
       previous = state;
@@ -122,10 +150,14 @@ export function createMissionController(options: MissionControllerOptions): Miss
       if (result.events.length > 0) {
         eventListeners.forEach((listener) => listener(result.events));
       }
+      if (transmissionDue && phaseBefore === 'DEPARTURE' && state.phase === 'ORBIT') {
+        transmission = transmissionDue;
+        transmissionDue = null;
+      }
       if (state.phase !== phaseBefore) notify();
     },
     pause() {
-      if (paused || isFinished(state)) return;
+      if (paused || transmission || isFinished(state)) return;
       paused = true;
       notify();
     },
@@ -136,6 +168,8 @@ export function createMissionController(options: MissionControllerOptions): Miss
       notify();
     },
     restart() {
+      transmissionDue = null;
+      transmission = null;
       state = newMission(restartConstants);
       previous = state;
       paused = false;
@@ -158,6 +192,10 @@ export function createMissionController(options: MissionControllerOptions): Miss
         return;
       }
       if (isFinished(state)) return;
+      if (transmission) {
+        if (action === 'pause' && transmission.skippable) controller.endTransmission();
+        return;
+      }
       if (action === 'help') {
         paused = true;
         helpOpen = true;

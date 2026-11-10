@@ -32,6 +32,9 @@ export type GameEvent =
   | { type: 'SignalLeftBehind' }
   | { type: 'EscapeWarning'; metresLeft: number }
   | { type: 'Exploded'; cause: FailureCause }
+  /** index: the fighter's place in the pool (spec 18.5). */
+  | { type: 'FighterCharging'; index: number }
+  | { type: 'FighterFired'; index: number }
   | { type: 'AlienCharging'; id: string }
   /** at: where the shot went, for the drawing. */
   | { type: 'AlienFired'; id: string; hit: boolean; at?: Point }

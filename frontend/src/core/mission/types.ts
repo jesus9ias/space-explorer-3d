@@ -49,7 +49,7 @@ export type FailureCause =
   | 'meteor';
 
 export type DamageSource =
-  'asteroid' | 'pirate' | 'landing' | 'lake-bed' | 'alien' | 'lightning' | 'meteor';
+  'asteroid' | 'pirate' | 'bolt' | 'landing' | 'lake-bed' | 'alien' | 'lightning' | 'meteor';
 
 /** What an alien leaves when destroyed: the id of a mineral, or of a relic drop. */
 export type AlienDrop = { kind: 'mineral'; id: string } | { kind: 'relic'; id: string };
@@ -147,11 +147,43 @@ export interface PirateState {
   timer: number;
 }
 
+/** A Xaugork fighter in orbit (spec 18.5). Positions are relative to the lander's Z. */
+export interface FighterState {
+  active: boolean;
+  x: number;
+  y: number;
+  z: number;
+  /** Its offset from the lander on X and Y, where it holds. */
+  postX: number;
+  postY: number;
+  /** Seconds since it entered. */
+  life: number;
+  /** Seconds until it enters, while waiting in the pool. */
+  timer: number;
+  cooldown: number;
+  /** Seconds of charge left. 0 when not charging. */
+  charge: number;
+  /** The lander's center when the charge began. */
+  lock: Point | null;
+}
+
+/** A fighter's bolt, flying straight. */
+export interface BoltState {
+  x: number;
+  y: number;
+  z: number;
+  vx: number;
+  vy: number;
+  vz: number;
+}
+
 export interface OrbitState {
   distance: number;
   goal: number;
   asteroids: AsteroidState[];
   pirates: PirateState[];
+  fighters: FighterState[];
+  bolts: BoltState[];
 }
 
 interface SiteState {

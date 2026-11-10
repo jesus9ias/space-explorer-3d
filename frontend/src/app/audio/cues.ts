@@ -83,8 +83,10 @@ function cueForEvent(event: GameEvent): Cue | null {
     case 'PhaseChanged':
       return event.from === 'DEPARTURE' ? plain('airlock') : null;
     case 'AlienCharging':
+    case 'FighterCharging':
       return plain('alien_charge');
     case 'AlienFired':
+    case 'FighterFired':
       return plain('alien_shot');
     case 'AlienDestroyed':
       return plain('alien_destroyed');

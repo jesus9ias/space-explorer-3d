@@ -20,6 +20,7 @@ import {
 import type { CreditEntry } from '../../content/credits';
 import { QUALITY_PRESETS, type QualityLevel } from '../../content/quality';
 import { ENDING_LEVEL_ID, levelById, nextLevel } from '../../content/levels';
+import { transmissionFor, type TransmissionLine } from '../../content/transmissions';
 import type { LevelConfig, ModuleId, Region, ToolId } from '../../content/types';
 import { CONSTANTS } from '../../core/constants';
 import { IntroScene } from '../../intro/IntroScene';
@@ -28,6 +29,7 @@ import { slotsFor, toggleLoadout } from '../../meta/loadout';
 import {
   commitMission,
   markIntroSeen,
+  markTransmissionSeen,
   resetProgress,
   setPlayerName,
   type CommittedItem,
@@ -81,6 +83,11 @@ export interface MissionProps {
   audio?: AudioDirector | undefined;
   quality?: QualityLevel;
   reducedFlash?: boolean;
+  /** The transmission that holds this launch's orbit (spec 18.5). */
+  transmission?: readonly TransmissionLine[] | undefined;
+  /** Whether it has been seen before, and so has Skip. */
+  transmissionSkippable?: boolean;
+  onTransmissionSeen?: () => void;
   onEnded(
     ending: MissionEnding,
     items?: readonly CommittedItem[],
@@ -299,6 +306,11 @@ export function RootScreen({
             audio={audio}
             quality={save.settings.quality}
             reducedFlash={save.settings.reducedFlash}
+            transmission={transmissionFor(levelId)}
+            transmissionSkippable={save.frontier.transmissionsSeen.includes(levelId)}
+            onTransmissionSeen={() =>
+              store.update((previous) => markTransmissionSeen(previous, levelId))
+            }
             onEnded={onEnded}
             onExploded={() => saveAndAnnounce((previous) => recordExplosion(previous, localDate()))}
             onExit={() => {

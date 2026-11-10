@@ -59,7 +59,14 @@ export function readDebugOptions(search: string): DebugOptions {
 function jumpToPlanet(state: MissionState): MissionState {
   return {
     ...state,
-    orbit: { ...state.orbit, distance: state.orbit.goal, asteroids: [], pirates: [] },
+    orbit: {
+      ...state.orbit,
+      distance: state.orbit.goal,
+      asteroids: [],
+      pirates: [],
+      fighters: [],
+      bolts: [],
+    },
   };
 }
 

@@ -778,5 +778,17 @@
       "name": "Celda de energía",
       "lore": "Energía Xaugork, suficiente para unos segundos más de láser en la última pelea."
     }
+  },
+  "transmission": {
+    "sender": {
+      "xaugork": "Transmisión · Imperio Xaugork",
+      "command": "Transmisión · Comando Central"
+    },
+    "continue": "Continuar",
+    "skip": "Saltar",
+    "umbra": {
+      "threat": "Nave humana. Esta región pertenece al Imperio Xaugork, y también sus minerales. Nadie te ha invitado. Da la vuelta ahora, o haremos lo que sea necesario para detenerte.",
+      "command": "Explorador, aquí Comando Central. Ese era el Imperio Xaugork, y lo dicen en serio. Te esperarán en cada planeta: cazas en el descenso y guardias junto a los minerales. El láser de tu lander ya puede dispararles. No te detengas."
+    }
   }
 }

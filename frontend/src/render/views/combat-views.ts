@@ -2,7 +2,14 @@ import * as THREE from 'three';
 import type { LevelConfig } from '../../content/types';
 import type { AlienState, Point } from '../../core/mission/types';
 import type { Frame, View } from '../frame';
-import { createAlienModel, createRelicModel, type AlienModel } from '../models/xaugork';
+import {
+  createAlienModel,
+  createBoltModel,
+  createFighterModel,
+  createRelicModel,
+  type AlienModel,
+} from '../models/xaugork';
+import { interpolatePosition } from '../calc/interpolate';
 
 const SHOT_COLOR = 0x9dff4a;
 const FIRE_COLOR = 0xff3322;
@@ -135,6 +142,58 @@ export function createCombatView(level: LevelConfig, scene: THREE.Scene): View {
         slot.shotTime = 0;
         slot.wreckTime = 0;
       }
+    },
+  };
+}
+
+/** Room for the bolts in flight: each fighter has at most a couple at once. */
+const BOLTS_PER_FIGHTER = 2;
+/** Drawn larger than life, so that a fighter 90 u ahead reads at a glance. */
+const FIGHTER_SCALE = 2.6;
+/** A move longer than this in one step is a respawn, not a flight. */
+const MAX_STEP_JUMP = 20;
+
+/** The Xaugork fighters in orbit and their bolts (spec 18.11). It only draws. */
+export function createFightersView(level: LevelConfig, scene: THREE.Scene): View {
+  const count = level.orbit.fighters ?? 0;
+  const fighters = Array.from({ length: count }, () => {
+    const model = createFighterModel();
+    model.group.scale.setScalar(FIGHTER_SCALE);
+    model.group.visible = false;
+    scene.add(model.group);
+    return model;
+  });
+  const bolts = Array.from({ length: count * BOLTS_PER_FIGHTER }, () => {
+    const mesh = createBoltModel();
+    mesh.visible = false;
+    scene.add(mesh);
+    return mesh;
+  });
+  const direction = new THREE.Vector3();
+
+  return {
+    update({ state, previous, alpha, onPlanet }) {
+      const showing = !onPlanet && state.phase === 'ORBIT';
+      fighters.forEach(({ group, glow }, i) => {
+        const now = state.orbit.fighters[i];
+        group.visible = showing && now?.active === true;
+        if (!now?.active || !group.visible) return;
+        const before = previous.orbit.fighters[i] ?? now;
+        const at = interpolatePosition(before.active ? before : now, now, alpha, MAX_STEP_JUMP);
+        group.position.set(at.x, at.y, at.z);
+        const charged = now.charge > 0 ? 1 - now.charge / state.combat.FIGHTER_CHARGE : 0;
+        glow.emissiveIntensity = GLOW_IDLE + (GLOW_CHARGED - GLOW_IDLE) * charged;
+      });
+      bolts.forEach((mesh, i) => {
+        const bolt = state.orbit.bolts[i];
+        mesh.visible = showing && bolt !== undefined;
+        if (!bolt || !mesh.visible) return;
+        mesh.position.set(bolt.x, bolt.y, bolt.z);
+        mesh.quaternion.setFromUnitVectors(
+          UP,
+          direction.set(bolt.vx, bolt.vy, bolt.vz).normalize(),
+        );
+      });
     },
   };
 }

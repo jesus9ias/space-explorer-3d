@@ -19,6 +19,7 @@ export function explode(state: MissionState, events: GameEvent[], cause: Failure
 const CAUSE_OF_DAMAGE: Record<DamageSource, FailureCause> = {
   asteroid: 'collision',
   pirate: 'collision',
+  bolt: 'collision',
   landing: 'hard-landing',
   'lake-bed': 'lake-bed',
   alien: 'shot',

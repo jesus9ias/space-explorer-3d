@@ -147,6 +147,31 @@ const CUES: Record<CueId, () => Sound> = {
     for (const at of [0.1, 0.28, 0.46]) mix(out, scaled(beep(1250, 0.1), 0.7), at);
     return clean(out, 0.03);
   },
+  // A hostile channel forcing its way in: harsh static and a falling, buzzing growl.
+  hostile_transmission: () => {
+    const out = scaled(
+      lowPass(
+        noise(1.6, 58).map(
+          (value, i) => value * (0.5 + 0.5 * Math.sign(Math.sin((i / SAMPLE_RATE) * 60))),
+        ),
+        2600,
+      ),
+      0.3,
+    );
+    mix(
+      out,
+      scaled(
+        decay(
+          tone(1.4, (t) => 180 - 90 * t, [1, 0.8, 0.6, 0.5]),
+          0.02,
+          0.5,
+        ),
+        0.7,
+      ),
+      0.1,
+    );
+    return clean(out, 0.03);
+  },
   // Deep, and rising into the mouth of the wormhole.
   wormhole: () =>
     add(

@@ -778,5 +778,17 @@
       "name": "Power Cell",
       "lore": "Xaugork energy, enough for a few more seconds of laser in the last fight."
     }
+  },
+  "transmission": {
+    "sender": {
+      "xaugork": "Transmission · Xaugork Empire",
+      "command": "Transmission · Central Command"
+    },
+    "continue": "Continue",
+    "skip": "Skip",
+    "umbra": {
+      "threat": "Human vessel. This region belongs to the Xaugork Empire, and so do its minerals. You were not invited. Turn back now, or we will do whatever it takes to stop you.",
+      "command": "Explorer, this is Central Command. That was the Xaugork Empire, and they mean it. Expect them on every planet: fighters on the way down, guards beside the minerals. Your lander's laser can fire on them now. Do not turn back."
+    }
   }
 }

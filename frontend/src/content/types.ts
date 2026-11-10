@@ -146,7 +146,8 @@ export interface LevelConfig {
   battery: number;
   laser: number;
   tools: ToolId[];
-  orbit: { duration: number; asteroids: number; pirates: number };
+  /** fighters: the Xaugork's pool in orbit, Region II only (spec 18.5). */
+  orbit: { duration: number; asteroids: number; pirates: number; fighters?: number };
   landingDir: [number, number, number];
   siteRange: [number, number];
   minerals: MineralSite[];

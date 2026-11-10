@@ -108,6 +108,7 @@ export const levelSchema = z.object({
     duration: z.number().positive(),
     asteroids: z.number().int().positive(),
     pirates: z.number().int().nonnegative(),
+    fighters: z.number().int().nonnegative().optional(),
   }),
   landingDir: z.tuple([z.number(), z.number(), z.number()]),
   siteRange: z.tuple([z.number().positive(), z.number().positive()]),

@@ -34,7 +34,8 @@ export interface CompletedRun {
   stats: RunStats;
 }
 
-const inOrbit = (source: string) => source === 'asteroid' || source === 'pirate';
+const inOrbit = (source: string) =>
+  source === 'asteroid' || source === 'pirate' || source === 'bolt';
 
 /** Adds one step of a mission, given the state after the step. */
 export function trackRun(

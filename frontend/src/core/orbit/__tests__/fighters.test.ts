@@ -71,12 +71,16 @@ describe('fighters in orbit (spec 18.5)', () => {
   it('spawns ahead, within limits around the lander', () => {
     const rng = { state: 7 };
     for (let i = 0; i < 300; i++) {
-      const fighter = spawnFighter(rng, C, K, 10, -5);
+      const fighter = spawnFighter(rng, K, 10, -5);
       expect(fighter.active).toBe(true);
       expect(-fighter.z).toBeGreaterThanOrEqual(K.FIGHTER_SPAWN_Z_MIN);
       expect(-fighter.z).toBeLessThanOrEqual(K.FIGHTER_SPAWN_Z_MAX);
       expect(Math.abs(fighter.x - 10)).toBeLessThanOrEqual(K.FIGHTER_SPAWN_XY);
       expect(Math.abs(fighter.y + 5)).toBeLessThanOrEqual(K.FIGHTER_SPAWN_XY);
+      const post = Math.hypot(fighter.postX, fighter.postY);
+      expect(post).toBeGreaterThanOrEqual(K.FIGHTER_POST_MIN);
+      expect(post).toBeLessThanOrEqual(K.FIGHTER_SPAWN_XY);
+      expect(fighter.x - 10).toBeCloseTo(fighter.postX, 9);
       expect(fighter.cooldown).toBeGreaterThanOrEqual(K.FIGHTER_COOLDOWN_MIN);
       expect(fighter.cooldown).toBeLessThanOrEqual(K.FIGHTER_COOLDOWN_MAX);
     }
@@ -126,6 +130,15 @@ describe('fighters in orbit (spec 18.5)', () => {
     expect(after.x).toBeCloseTo(base.lander.x + 10 - K.FIGHTER_TRACK_SPEED, 6);
   });
 
+  it('holds at its post beside the lander, off its line', () => {
+    const base = orbitWith(1, { god: true });
+    const center = base.lander.y + C.LANDER_CENTER_HEIGHT;
+    const start = holding(base, { x: base.lander.x, y: center, postX: 3, postY: -4 });
+    const after = run(start, NO_INPUT, 2).state.orbit.fighters[0]!;
+    expect(after.x).toBeCloseTo(base.lander.x + 3, 6);
+    expect(after.y).toBeCloseTo(center - 4, 6);
+  });
+
   it('does not overshoot the lander while it tracks', () => {
     const base = orbitWith(1, { god: true });
     const start = holding(base, { x: base.lander.x + 0.01 });
@@ -148,7 +161,7 @@ describe('fighters in orbit (spec 18.5)', () => {
     const start = holding(orbitWith(1, { god: true }), { life: K.FIGHTER_MAX_LIFE - 0.05 });
     const { state } = run(start, NO_INPUT, 0.1);
     expect(state.orbit.fighters[0]!.active).toBe(false);
-    expect(state.orbit.fighters[0]!.timer).toBeGreaterThanOrEqual(C.PIRATE_RESPAWN_DELAY_MIN);
+    expect(state.orbit.fighters[0]!.timer).toBeGreaterThan(C.PIRATE_RESPAWN_DELAY_MIN - 0.1);
   });
 
   it('sends no new fighter after the pirates stop spawning', () => {

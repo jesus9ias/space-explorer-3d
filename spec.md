@@ -3397,6 +3397,7 @@ To be defined with the owner. It plays after the first commit of the wormhole ke
 | D-60 | Weather draws from a generator seeded by the level, not by the orbit seed | The planet part of a mission stays learnable and the reference pilot's results stay the same on every orbit seed (section 6.4). |
 | D-61 | The transmission of level 13 plays after each Launch from the briefing, with no Skip the first time, and never after a restart | Owner's decision on 2026-11-09. Every player hears the threat once, and nobody hears it again on every retry. |
 | D-62 | Region II's save data is a new `frontier` section at version 1, not a version 2 with a migration | A missing section already loads quietly with its defaults, and changing the shape of `storage` or `stats` would reset them in older saves and change the save tests. |
+| D-63 | A fighter holds at its own post beside the lander, between `FIGHTER_POST_MIN` and `FIGHTER_SPAWN_XY` off its line, not on the lander's line | Found while building Stage 11.3: fighters that drift onto the lander's line hide behind it from the orbit camera, and two of them stack into one. The bolt still aims at the lander, so it crosses the screen and can be read and dodged. |
 
 ### Open decisions, with the default used in this spec
 
@@ -3493,7 +3494,7 @@ The Xaugork Empire claims this region. From level 13 on, its forces oppose the e
 
 **Fighters, in orbit.** `level.orbit.fighters` is the size of a fighter pool, which spawns and recycles with the pirates' delays.
 
-- A fighter enters ahead, between `FIGHTER_SPAWN_Z_MIN` and `FIGHTER_SPAWN_Z_MAX` and within `FIGHTER_SPAWN_XY` of the lander on X and Y. It closes at the orbit's speed until it holds `FIGHTER_HOLD_Z` ahead of the lander, drifting toward the lander's X and Y at `FIGHTER_TRACK_SPEED`. It charges only while it holds.
+- A fighter enters ahead, between `FIGHTER_SPAWN_Z_MIN` and `FIGHTER_SPAWN_Z_MAX`, at its post: an offset from the lander on X and Y, at a random angle and between `FIGHTER_POST_MIN` and `FIGHTER_SPAWN_XY` away. It closes at the orbit's speed until it holds `FIGHTER_HOLD_Z` ahead of the lander, drifting toward the lander's X and Y plus its post at `FIGHTER_TRACK_SPEED`, so that it is never hidden behind the lander and two fighters do not stack. It charges only while it holds.
 - Every `FIGHTER_COOLDOWN`, it charges for `FIGHTER_CHARGE`, glowing and with a sound, and locks the lander's position at the start of the charge. Then it fires a bolt at that point, at `FIGHTER_BOLT_SPEED` relative to the lander. A bolt flies straight, and is gone once it is `PIRATE_RECYCLE_Z` behind the lander.
 - A bolt that touches the lander's hit sphere (with `BOLT_HIT_RADIUS`) counts as an orbit collision (section 5.1): 1 HP or a shield charge, knockback and invulnerability. A fighter that touches the lander counts as a pirate.
 - A fighter leaves after `FIGHTER_MAX_LIFE`. No new fighter appears after `PIRATE_SPAWN_END`. The lander cannot shoot in orbit.
@@ -3741,7 +3742,8 @@ interface LevelConfig {
 | `ENGINE_FAULT_TIME`, `ENGINE_FAULT_THRUST`                          | 6 s, 0.5                               |
 | `ION_RADAR_FACTOR`, `ION_ROUNDING`                                  | 0.6, 50 m                              |
 | `METEOR_RADIUS`, `METEOR_CRATER_DEPTH`                              | 6 m, 2 m                               |
-| `FIGHTER_SPAWN_Z_MIN`, `FIGHTER_SPAWN_Z_MAX`, `FIGHTER_SPAWN_XY`    | 150 u, 250 u, ±20 u                    |
+| `FIGHTER_SPAWN_Z_MIN`, `FIGHTER_SPAWN_Z_MAX`                        | 150 u, 250 u                           |
+| `FIGHTER_POST_MIN`, `FIGHTER_SPAWN_XY`                              | 8 u, 20 u                              |
 | `FIGHTER_HOLD_Z`, `FIGHTER_TRACK_SPEED`                             | 90 u, 6 u/s                            |
 | `FIGHTER_COOLDOWN`, `FIGHTER_CHARGE`                                | 2.5 to 4 s, 1 s                        |
 | `FIGHTER_BOLT_SPEED`, `BOLT_HIT_RADIUS`                             | 120 u/s, 0.6 u                         |

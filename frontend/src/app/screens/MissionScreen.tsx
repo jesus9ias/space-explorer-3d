@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LAUNCH } from '../../content/launch';
 import { CONSTANTS } from '../../core/constants';
@@ -30,6 +30,9 @@ import { renderQualityFor } from '../quality';
 import { createMissionAudio } from '../audio/mission-audio';
 import type { GameEvent } from '../../core/mission/events';
 import type { MissionProps } from './RootScreen';
+import { TransmissionContainer } from './TransmissionContainer';
+import type { TransmissionLine } from '../../content/transmissions';
+import type { AudioDirector } from '../audio/audio-director';
 
 const STEP_SECONDS = 1 / 60;
 const MAX_STEPS_PER_FRAME = 5;
@@ -63,6 +66,8 @@ function MissionOverlay({
   session,
   summary,
   reducedFlash,
+  transmission,
+  audio,
   onExit,
   onReplay,
   onNextPlanet,
@@ -70,6 +75,8 @@ function MissionOverlay({
   session: Session;
   summary: CompleteSummaryView | null | undefined;
   reducedFlash: boolean;
+  transmission: readonly TransmissionLine[] | undefined;
+  audio: AudioDirector | undefined;
   onExit(): void;
   onReplay(): void;
   onNextPlanet?: () => void;
@@ -79,6 +86,8 @@ function MissionOverlay({
     store.subscribe,
     store.getSnapshot,
   );
+  const holding = useSyncExternalStore(controller.subscribe, () => controller.transmission);
+  const endTransmission = useCallback(() => controller.endTransmission(), [controller]);
 
   return (
     <>
@@ -89,7 +98,15 @@ function MissionOverlay({
         reducedFlash={reducedFlash}
       />
       <MissionHud view={touch ? promptForTouch(hud) : hud} />
-      {touch && !paused && !result && (
+      {holding && transmission && (
+        <TransmissionContainer
+          lines={transmission}
+          skippable={holding.skippable}
+          audio={audio}
+          onEnd={endTransmission}
+        />
+      )}
+      {touch && !paused && !result && !holding && (
         <TouchControls
           showBoost={hud.orbit !== null}
           showLaser={(hud.planet?.laserPercent ?? null) !== null}
@@ -132,6 +149,9 @@ export default function MissionScreen({
   audio,
   quality = 'medium',
   reducedFlash = false,
+  transmission,
+  transmissionSkippable = false,
+  onTransmissionSeen,
   onEnded,
   onExploded,
   onExit,
@@ -144,10 +164,12 @@ export default function MissionScreen({
   const debug = import.meta.env.DEV ? readDebugOptions(window.location.search) : NO_DEBUG;
   const latestOnEnded = useRef(onEnded);
   const latestOnExploded = useRef(onExploded);
+  const latestOnTransmissionSeen = useRef(onTransmissionSeen);
   useEffect(() => {
     latestOnEnded.current = onEnded;
     latestOnExploded.current = onExploded;
-  }, [onEnded, onExploded]);
+    latestOnTransmissionSeen.current = onTransmissionSeen;
+  }, [onEnded, onExploded, onTransmissionSeen]);
 
   useEffect(() => {
     let cleanup = () => undefined as void;
@@ -161,6 +183,7 @@ export default function MissionScreen({
         ownedRelics: [...ownedRelics],
         restartDepartureTime: LAUNCH.exitSeconds,
         orbitGod: debug.god,
+        ...(transmission && { transmission: { skippable: transmissionSkippable } }),
         nextSeed: () => Math.floor(Math.random() * MAX_SEED),
       });
       if (import.meta.env.DEV && debug.phase) {
@@ -170,7 +193,8 @@ export default function MissionScreen({
       const keyboard = createKeyboard(window, {
         onAction: controller.action,
         onFocusLost: controller.focusLost,
-        isCapturing: () => !controller.paused && !controller.isOver,
+        // The transmission's buttons take Space and Enter while it holds the mission.
+        isCapturing: () => !controller.paused && !controller.transmission && !controller.isOver,
       });
       const renderer =
         debug.renderOff || !canvasRef.current
@@ -190,6 +214,7 @@ export default function MissionScreen({
       controller.onEvents((events) => {
         stepEvents = events;
       });
+      controller.onTransmissionEnded(() => latestOnTransmissionSeen.current?.());
       const unsubscribeAudio = controller.subscribe(() => {
         missionAudio?.setPaused(controller.paused);
       });
@@ -284,6 +309,8 @@ export default function MissionScreen({
           session={session}
           summary={summary}
           reducedFlash={reducedFlash}
+          transmission={transmission}
+          audio={audio}
           onExit={onExit}
           onReplay={onReplay}
           onNextPlanet={onNextPlanet}

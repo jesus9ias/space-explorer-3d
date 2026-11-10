@@ -656,6 +656,59 @@ html:has(.closing-story) {
   line-height: 1.6;
 }
 
+/* A transmission over the held mission, with the mission still drawn behind (spec 18.5). */
+.mission-transmission {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: linear-gradient(to top, rgb(0 0 0 / 55%), transparent 55%);
+}
+
+.transmission__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.transmission__continue {
+  padding: 6px 14px;
+  border: 1px solid #6c7396;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 8%);
+  color: #dfe4f5;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.transmission__continue:hover,
+.transmission__continue:focus-visible {
+  background: rgb(255 255 255 / 22%);
+  color: #f4f7ff;
+}
+
+/* The Xaugork Empire: their purple carapace and sickly green glow (spec 18.11). */
+.transmission--hostile {
+  border-color: rgb(125 255 58 / 55%);
+  background: rgb(24 8 34 / 86%);
+  box-shadow: 0 0 24px rgb(125 255 58 / 18%);
+}
+
+.transmission--hostile .transmission__sender {
+  color: #7dff3a;
+  text-transform: uppercase;
+}
+
+.transmission--hostile .transmission__dot {
+  border-radius: 1px;
+  background: #ff3b3b;
+}
+
+.transmission--hostile .transmission__line {
+  color: #e9dcff;
+  font-family: var(--font-mono, monospace);
+  font-size: 17px;
+}
+
 @keyframes transmission-dot {
   50% {
     opacity: 0.25;

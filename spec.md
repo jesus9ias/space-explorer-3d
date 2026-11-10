@@ -255,11 +255,12 @@ LEVEL_SELECT -> BRIEFING -> MISSION -> RESULT -> LEVEL_SELECT | BRIEFING | next 
 MISSION -> MISSION (Restart from pause)
 MISSION -> LEVEL_SELECT (Exit from pause)
 RESULT -> MISSION (Restart from a failed or aborted mission)
+RESULT -> MISSION (Retry from the atmosphere, after a failure past the orbit)
 RESULT -> CONGRATULATIONS -> LEVEL_SELECT (first completion of level 12)
 RESULT -> FINAL ENDING -> LEVEL_SELECT (first commit of the wormhole key, Stage 12)
 ```
 
-Restart goes straight to a new mission with the same loadout and a new orbit seed. Replay from a completed mission goes through the briefing.
+Restart goes straight to a new mission with the same loadout and a new orbit seed. Retry from the atmosphere goes back to the mission's checkpoint and skips the launch and the orbit (section 5.8). Replay from a completed mission goes through the briefing.
 
 On level 13 a transmission holds the mission between the launch and orbit, as a pause does (section 18.5).
 
@@ -479,9 +480,24 @@ Respect `prefers-reduced-motion` and the reduced-flash setting: no shake, softer
 | Pause                       | `Esc`                   | Continue, Restart, Exit to missions. Exit saves nothing.                                             |
 | Controls help               | `C`                     | Opens over a paused mission.                                                                         |
 | Restart                     | `R`                     | Only on the failure and result screens. In a live mission it is ignored, to avoid accidents.         |
+| Retry from the atmosphere   | `R`                     | Takes the place of Restart on a failure screen that offers the retry (section 5.8).                  |
 
 - Touch: on-screen pad, thrust, laser and radar buttons, shown only on touch devices. A pause button and, in orbit, a boost button complete them (D-31). Laser shows only when the mission has one, and radar only on the planet. Prompts name these buttons instead of keys.
 - Losing window focus releases all keys and pauses the mission.
+
+### 5.8 Checkpoint
+
+A lander that is lost on the planet does not fly the orbit again (D-64).
+
+1. Reaching `ENTRY` from `ORBIT` sets the mission's **checkpoint**: the mission as it is at that moment, with what the run had done so far for the achievements (section 7.9).
+2. A mission that ends in `FAILED` with a checkpoint offers **Retry from the atmosphere** on its failure screen, as the primary button. Restart and Back to missions stay.
+3. The retry puts the mission back at its checkpoint, in `ENTRY`. It keeps the HP, shield and deflector charges and the mission time the lander had when it left orbit, along with its orbit record (collisions, boost). Fuel, battery and laser are as they were at the launch, because orbit spends none. The planet starts over: minerals, items, craters, aliens, relics, the Warlord and the weather are as they were when the lander arrived. Cargo collected after the checkpoint is lost, as on any failure (section 7.4).
+4. The checkpoint stays through any number of retries, so a second failure on the planet offers the retry again.
+5. These clear the checkpoint: Restart, from pause or from a result screen; an `ABORTED` or `COMPLETE` mission; leaving the mission for the missions. The next time the level starts, it starts from the launch.
+6. A failure in orbit has no checkpoint, so its failure screen offers only Restart and Back to missions.
+7. The checkpoint lives only while the mission is open. It is not saved, and closing or reloading the page loses it.
+
+`app` holds the checkpoint, as it holds `PAUSED`. `core` needs nothing new: `step` never changes the state it is given, so the state that first reached `ENTRY` is the checkpoint. Jumping to a phase with the debug parameters (`?phase=`) sets no checkpoint.
 
 ## 6. Levels
 
@@ -730,7 +746,7 @@ score = 1000
       + 5   * max(0, parTime - time)   // seconds
 ```
 
-Round down to an integer. Mission time runs from the start of `ORBIT` to escape, without pauses. The launch does not count, so a restart's shorter launch gives no advantage (D-45).
+Round down to an integer. Mission time runs from the start of `ORBIT` to escape, without pauses. The launch does not count, so a restart's shorter launch gives no advantage (D-45). A retry from the atmosphere goes back to the time of its checkpoint: the orbit counts once, and the failed attempts on the planet do not count (section 5.8).
 
 **Example:** Verdania with 2 minerals, 1 item, 40% fuel, 3 HP, finished in 150 s with a par of 180 s: `1000 + 300 + 200 + 200 + 600 + 150 = 2450`.
 
@@ -1158,12 +1174,12 @@ The escape reserve mark comes from a small simulation of a full-thrust climb fro
 **Result screens**
 
 - **Complete:** score breakdown, stars, new records, items and minerals committed, achievements earned, tools unlocked. Buttons: Next planet (or Back to missions on the last), Replay.
-- **Failed:** cause in words, what was lost from cargo, a contextual tip. Buttons: Restart, Back to missions.
+- **Failed:** cause in words, what was lost from cargo, a contextual tip. Buttons: Retry from the atmosphere (only with a checkpoint, section 5.8), Restart, Back to missions.
 - **Aborted (early escape):** counts of minerals collected and required, a note that cargo was lost. Same buttons.
 
 Region II adds to the HUD, the prompts and the touch controls (section 18.11).
 
-The primary button gets the focus: Next planet, or Back to missions on the last planet. On a failed or aborted mission it is Restart.
+The primary button gets the focus: Next planet, or Back to missions on the last planet. On a failed mission with a checkpoint it is Retry from the atmosphere, and otherwise on a failed or aborted mission it is Restart.
 
 ### 11.1 Menu look
 
@@ -3060,6 +3076,61 @@ Feature: Content of Region II
     Then it meets every rule in section 18.10
 ```
 
+### 12.24 Checkpoint
+
+```gherkin
+@ui
+Feature: Checkpoint after the orbit
+
+  @CHK-01
+  Scenario: A failure on the planet offers a retry from the atmosphere
+    Given a mission that has entered the atmosphere
+    When the lander is destroyed on the planet
+    Then the failure screen offers Retry from the atmosphere as its primary button
+    And it also offers Restart and Back to missions
+
+  @CHK-02
+  Scenario: The retry skips the launch and the orbit
+    Given a mission that has entered the atmosphere with 2 HP and 30 seconds on its clock
+    And the lander has collected a mineral and dug a crater before it was destroyed
+    When the player chooses Retry from the atmosphere
+    Then the mission is in ENTRY with 2 HP and 30 seconds on its clock
+    And its cargo is empty and it has no craters
+
+  @CHK-03
+  Scenario: R retries from the atmosphere
+    Given a failed mission with a checkpoint
+    When the player presses R
+    Then the mission is in ENTRY
+
+  @CHK-04
+  Scenario: The checkpoint stays through retries
+    Given a failed mission with a checkpoint
+    When the player chooses Retry from the atmosphere
+    And the lander is destroyed on the planet
+    Then the failure screen offers Retry from the atmosphere as its primary button
+
+  @CHK-05
+  Scenario: A failure in orbit offers no retry
+    Given a mission in orbit
+    When the lander is destroyed in orbit
+    Then the failure screen offers Restart as its primary button
+    And it does not offer Retry from the atmosphere
+
+  @CHK-06
+  Scenario: Restart clears the checkpoint
+    Given a failed mission with a checkpoint
+    When the player chooses Restart
+    And the lander is destroyed in orbit
+    Then the failure screen does not offer Retry from the atmosphere
+
+  @CHK-07
+  Scenario: An early escape offers no retry
+    Given a mission that has entered the atmosphere
+    When the lander escapes with required minerals missing
+    Then the result screen does not offer Retry from the atmosphere
+```
+
 ## 13. Unit tests
 
 Scenarios cover behavior end to end. Unit tests cover the pure functions directly. Each area below needs its tests before its code.
@@ -3090,6 +3161,7 @@ Scenarios cover behavior end to end. Unit tests cover the pure functions directl
 | T-CMB    | `core` combat                                                                  | Line of sight at its margins. Target choice and lock. Charge, shot radius, invulnerability and water. Fire drain and damage. Drops. Drone circle. Fighters and bolts.                                                                                                                                                                  |
 | T-WEA    | `core` weather                                                                 | Same level seed, same strikes. Warning, radius and fault at their boundaries. Gust envelope. Ion radar. Night. Meteor craters.                                                                                                                                                                                                         |
 | T-BOSS   | `core` boss                                                                    | Arrival, shield and disruptor with and without shards, lens, volleys, enraged cooldown, drones, defeat and key.                                                                                                                                                                                                                        |
+| T-CHK    | `app/mission-controller`, `ui`                                                 | The checkpoint is set on the step that reaches `ENTRY` from `ORBIT`, and not by a debug jump. A retry restores the state and the run's record and clears the pause and the message. Only a failure with a checkpoint offers it. Restart clears it. `R` retries when it can. The result screen's buttons and focus with and without it. |
 | T-TEST   | `features/support`                                                             | Active scenario filter. Every active ID exists in a `.feature` file.                                                                                                                                                                                                                                                                   |
 
 Coverage target: 90% lines in `core` and `meta`. No coverage target for meshes, materials and shaders in `render`.
@@ -3328,6 +3400,12 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 
 **Done when:** every scenario passes, no budget regresses, and the owner has played through Region II.
 
+### Stage 11.7: Checkpoint after the orbit
+
+**Goal:** a lander lost on the planet retries from the atmosphere, without the launch and the orbit (section 5.8, D-64).
+
+**Done when:** scenarios CHK-* and T-CHK pass, and every other scenario still passes.
+
 ### Stage 12: The final ending
 
 To be defined with the owner. It plays after the first commit of the wormhole key (section 18.8).
@@ -3400,6 +3478,7 @@ To be defined with the owner. It plays after the first commit of the wormhole ke
 | D-61 | The transmission of level 13 plays after each Launch from the briefing, with no Skip the first time, and never after a restart | Owner's decision on 2026-11-09. Every player hears the threat once, and nobody hears it again on every retry. |
 | D-62 | Region II's save data is a new `frontier` section at version 1, not a version 2 with a migration | A missing section already loads quietly with its defaults, and changing the shape of `storage` or `stats` would reset them in older saves and change the save tests. |
 | D-63 | A fighter holds at its own post beside the lander, between `FIGHTER_POST_MIN` and `FIGHTER_SPAWN_XY` off its line, not on the lander's line | Found while building Stage 11.3: fighters that drift onto the lander's line hide behind it from the orbit camera, and two of them stack into one. The bolt still aims at the lander, so it crosses the screen and can be read and dodged. |
+| D-64 | A failure on the planet retries from the atmosphere, at the state the mission had when it left orbit. The checkpoint is set on reaching the atmosphere, not on collecting the first mineral, and Restart, an early escape, a completion or leaving the mission clear it | Owner's decision on 2026-11-10, during the playtest of Region II: flying the orbit again punishes a mistake made on the planet twice. Orbit has already been passed by then, and going back to the start of the planet is exact, while a point in the middle of it would have to hold the aliens, the Warlord, the weather and the craters. |
 
 ### Open decisions, with the default used in this spec
 

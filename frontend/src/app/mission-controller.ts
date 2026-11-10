@@ -47,6 +47,10 @@ export interface MissionController {
   pause(): void;
   resume(): void;
   restart(): void;
+  /** A failed mission that has a checkpoint can go back to it (spec 5.8). */
+  readonly canRetry: boolean;
+  /** Back to the checkpoint, in ENTRY. Does nothing when there is none. */
+  retry(): void;
   closeHelp(): void;
   focusLost(): void;
   action(action: KeyAction): void;
@@ -58,6 +62,12 @@ export interface MissionController {
 
 const isFinished = (state: MissionState) =>
   state.phase === 'COMPLETE' || state.phase === 'FAILED' || state.phase === 'ABORTED';
+
+/** The mission as it reached the atmosphere, with the run's record at that moment (spec 5.8). */
+interface Checkpoint {
+  state: MissionState;
+  runStats: RunStats;
+}
 
 export function createMissionController(options: MissionControllerOptions): MissionController {
   const baseConstants = options.constants ?? CONSTANTS;
@@ -82,6 +92,7 @@ export function createMissionController(options: MissionControllerOptions): Miss
   let damageCount = 0;
   let laserHeld = false;
   let runStats = EMPTY_RUN_STATS;
+  let checkpoint: Checkpoint | null = null;
   // Only the launch from the briefing plays it, never a restart's (D-61).
   let transmissionDue = options.transmission ?? null;
   let transmission: TransmissionHold | null = null;
@@ -89,6 +100,18 @@ export function createMissionController(options: MissionControllerOptions): Miss
   const eventListeners: ((events: GameEvent[]) => void)[] = [];
   const subscribers = new Set<() => void>();
   const notify = () => subscribers.forEach((subscriber) => subscriber());
+  const canRetry = () => checkpoint !== null && state.phase === 'FAILED';
+  /** A new state that is not a step: nothing paused, held or shown from before. */
+  const startFrom = (next: MissionState, stats: RunStats) => {
+    state = next;
+    previous = next;
+    paused = false;
+    helpOpen = false;
+    message = null;
+    laserHeld = false;
+    runStats = stats;
+    notify();
+  };
 
   const controller: MissionController = {
     get state() {
@@ -150,6 +173,9 @@ export function createMissionController(options: MissionControllerOptions): Miss
       if (result.events.length > 0) {
         eventListeners.forEach((listener) => listener(result.events));
       }
+      // step never changes the state it is given, so this one can be kept as it is.
+      if (phaseBefore === 'ORBIT' && state.phase === 'ENTRY') checkpoint = { state, runStats };
+      if (state.phase === 'COMPLETE' || state.phase === 'ABORTED') checkpoint = null;
       if (transmissionDue && phaseBefore === 'DEPARTURE' && state.phase === 'ORBIT') {
         transmission = transmissionDue;
         transmissionDue = null;
@@ -170,14 +196,15 @@ export function createMissionController(options: MissionControllerOptions): Miss
     restart() {
       transmissionDue = null;
       transmission = null;
-      state = newMission(restartConstants);
-      previous = state;
-      paused = false;
-      helpOpen = false;
-      message = null;
-      laserHeld = false;
-      runStats = EMPTY_RUN_STATS;
-      notify();
+      checkpoint = null;
+      startFrom(newMission(restartConstants), EMPTY_RUN_STATS);
+    },
+    get canRetry() {
+      return canRetry();
+    },
+    retry() {
+      if (!checkpoint || !canRetry()) return;
+      startFrom(checkpoint.state, checkpoint.runStats);
     },
     closeHelp() {
       helpOpen = false;
@@ -188,7 +215,8 @@ export function createMissionController(options: MissionControllerOptions): Miss
     },
     action(action) {
       if (action === 'restart') {
-        if (isFinished(state)) controller.restart();
+        if (canRetry()) controller.retry();
+        else if (isFinished(state)) controller.restart();
         return;
       }
       if (isFinished(state)) return;

@@ -8,6 +8,8 @@ interface ResultScreenProps {
   /** What the commit of a completed mission recorded. */
   summary?: CompleteSummaryView | null | undefined;
   onRestart(): void;
+  /** Given when a failed mission can go back to its checkpoint (spec 5.8). */
+  onRetry?: () => void;
   onExit(): void;
   /** Offered only after a completed mission, when there is a next planet. */
   onNext?: () => void;
@@ -60,9 +62,18 @@ function Details({ view }: { view: ResultView }) {
   }
 }
 
-export function ResultScreen({ view, summary, onRestart, onExit, onNext }: ResultScreenProps) {
+export function ResultScreen({
+  view,
+  summary,
+  onRestart,
+  onRetry,
+  onExit,
+  onNext,
+}: ResultScreenProps) {
   const { t } = useTranslation();
   const complete = view.kind === 'complete';
+  const retry = view.kind === 'failed' ? onRetry : undefined;
+  const restartIsPrimary = !complete && !retry;
   const showNext = complete && onNext !== undefined;
   const backIsPrimary = complete && !showNext;
   return (
@@ -102,10 +113,21 @@ export function ResultScreen({ view, summary, onRestart, onExit, onNext }: Resul
               <Icon name="next" />
             </button>
           )}
+          {retry && (
+            <button
+              type="button"
+              className="button button--primary button--large"
+              autoFocus
+              onClick={retry}
+            >
+              <Icon name="replay" />
+              {t('result.retry')}
+            </button>
+          )}
           <button
             type="button"
-            className={complete ? 'button' : 'button button--primary button--large'}
-            autoFocus={!complete}
+            className={restartIsPrimary ? 'button button--primary button--large' : 'button'}
+            autoFocus={restartIsPrimary}
             onClick={onRestart}
           >
             <Icon name="replay" />

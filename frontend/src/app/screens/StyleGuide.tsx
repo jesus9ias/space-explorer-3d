@@ -424,6 +424,14 @@ export function StyleGuide() {
             onExit={noop}
           />
         </Stage>
+        <Stage label="ResultScreen, failed with a checkpoint" height={460}>
+          <ResultScreen
+            view={{ kind: 'failed', cause: 'meteor', mineralsLost: 1, itemsLost: 0 }}
+            onRestart={noop}
+            onRetry={noop}
+            onExit={noop}
+          />
+        </Stage>
         <Stage label="ResultScreen, aborted" height={420}>
           <ResultScreen
             view={{ kind: 'aborted', collected: 1, required: 2, itemsLost: 1 }}

@@ -157,6 +157,7 @@
     "abortedNote": "You left the planet with minerals missing, and the cargo was lost.",
     "replay": "Replay",
     "restart": "Restart",
+    "retry": "Retry from the atmosphere",
     "back": "Back to missions",
     "next": "Next planet",
     "wormholeOpen": "The wormhole is open. The way home is clear."

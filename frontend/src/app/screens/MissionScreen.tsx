@@ -87,6 +87,7 @@ function MissionOverlay({
     store.getSnapshot,
   );
   const holding = useSyncExternalStore(controller.subscribe, () => controller.transmission);
+  const canRetry = useSyncExternalStore(controller.subscribe, () => controller.canRetry);
   const endTransmission = useCallback(() => controller.endTransmission(), [controller]);
 
   return (
@@ -131,6 +132,7 @@ function MissionOverlay({
           view={result}
           summary={summary}
           onRestart={result.kind === 'complete' ? onReplay : controller.restart}
+          {...(canRetry && { onRetry: controller.retry })}
           onExit={onExit}
           onNext={onNextPlanet}
         />

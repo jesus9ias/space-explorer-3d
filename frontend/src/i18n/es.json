@@ -157,6 +157,7 @@
     "abortedNote": "Saliste del planeta sin todos los minerales y se perdió la carga.",
     "replay": "Repetir",
     "restart": "Reiniciar",
+    "retry": "Reintentar desde la atmósfera",
     "back": "Volver a misiones",
     "next": "Siguiente planeta",
     "wormholeOpen": "El agujero de gusano está abierto. El camino a casa está libre."

@@ -3598,6 +3598,17 @@ The Warlord of the Xaugork guards Xaugor, level 24. It is the only boss in the g
 
 **Its defeat.** At 0 HP the Warlord falls and explodes (`BossDefeated`) and drops the **wormhole key** on the ground below. The key is collected by contact and goes to cargo. A mission that reaches `COMPLETE` with the key commits `frontier.wormholeKey`, and the game is complete.
 
+**How the rules read** (Stage 11.5):
+
+- **Where it comes from.** It starts at the escape altitude, `BOSS_DISTANCE` from the lander along the line from the landing point through the lander, and descends straight down. While it descends it neither moves sideways nor fires. Then it moves toward the lander while it is farther than `BOSS_DISTANCE` horizontally, and never backs away. Its height follows the ground below it.
+- **Distances.** The disruptor measures to the Warlord's center. The laser measures to its surface, its distance minus `BOSS_RADIUS`, and needs a clear line as for an alien. The lander's fire locks the nearest valid target, the Warlord included. A press of `Q` near it still pulses the radar.
+- **Its shield** is lowered by a press only while it is up and the disruptor is ready (`ShieldDown`). It rises again by itself (`ShieldUp`), and the cooldown starts then. A press without the three shards gives `DisruptorIncomplete` with the shards owned.
+- **The beam.** Firing at it while the shield is down and without the lens spends charge and does nothing, and the HUD says that the beam scatters. Firing at it with the shield up spends charge and does nothing.
+- **A volley** waits for its cooldown and a lander that is not under the liquid (`BossCharging`). It locks the lander's center and two points `BOSS_SPREAD` ahead of and behind it along its horizontal velocity, or across the Warlord's line of sight when the lander does not move sideways. When the charge ends (`BossFired`) it hits if the lander's center is within `ALIEN_SHOT_RADIUS` of any locked point, with a clear line from the Warlord and no invulnerability. A hit works as an alien shot's (section 18.7).
+- **Its drones** are ordinary drones whose circles are centered where the lander was. They drop nothing, and count as aliens destroyed (section 18.11).
+- The key lies `CRYSTAL_HEIGHT` above the ground below the Warlord, and is collected by contact as a mineral is (`KeyCollected`).
+- **The relics** reach the mission through `MissionParams` (section 18.12): `applyLoadout` counts the shards, the lens and the power cells in storage, on the boss's level only (D-57). Each power cell adds `POWER_CELL_LASER` to the mission's laser.
+
 - The Warlord never blocks the escape. The player can climb out at any moment, and the mission ends in `COMPLETE` with score and stars as usual, without the key.
 - A failure or an abort loses the key with the rest of the cargo, and the player must defeat the Warlord again.
 - The Warlord appears on every run of level 24, also once the key is in storage. It drops the key again, and committing it again changes nothing.
@@ -3742,7 +3753,7 @@ interface LevelConfig {
 // AlienSite.drop: { mineral: siteId } | { relic: relicDropId }
 ```
 
-`MissionParams` gains `deflectorCharges`, `laserRange`, `laserDpsFactor`, `faultFactor`, `warningFactor`, `powerCells`, `hasDisruptor` and `hasLens`, all optional with the defaults of Region I, so that existing levels and tests are unchanged. `applyLoadout` sets a field only when a module changes it. `laserRange` is in metres. The factors multiply `LASER_DPS`, `ENGINE_FAULT_TIME` and the strike warning in `core`, because `meta` may not read the values of `COMBAT` (section 3.3). `InputFrame` gains the optional `fire`. The values of this section live in a `COMBAT` group of `core/constants.ts`, outside the frozen `GameConstants`, and `MissionOptions.combat` lets tests pass frozen values of their own (D-56).
+`MissionParams` gains `deflectorCharges`, `laserRange`, `laserDpsFactor`, `faultFactor`, `warningFactor`, `powerCells`, `shards` and `hasLens`, all optional with the defaults of Region I, so that existing levels and tests are unchanged. `shards` counts the disruptor shards in storage, so that the HUD can say how many are missing, and the disruptor works with all three. `applyLoadout` sets a field only when a module changes it, and the relic fields only on the boss's level, from the relic drops it is given as a fifth argument. `laserRange` is in metres. The factors multiply `LASER_DPS`, `ENGINE_FAULT_TIME` and the strike warning in `core`, because `meta` may not read the values of `COMBAT` (section 3.3). `InputFrame` gains the optional `fire`. The values of this section live in a `COMBAT` group of `core/constants.ts`, outside the frozen `GameConstants`, and `MissionOptions.combat` lets tests pass frozen values of their own (D-56). The Warlord's values, from `BOSS_HP` to `BOSS_DRONES`, live in a `BOSS` group of their own beside it, with `MissionOptions.boss`, so that the frozen combat values of the earlier tests stay as they are.
 
 | Constant                                                            | Value                                  |
 | ------------------------------------------------------------------- | -------------------------------------- |

@@ -5,12 +5,14 @@ import { levelById, LEVELS } from '../../../src/content/levels';
 import { MINERALS } from '../../../src/content/minerals';
 import { MODULES } from '../../../src/content/modules';
 import type { LevelConfig, ModuleId } from '../../../src/content/types';
-import { itemsInCargo } from '../../../src/core/mission/escape';
+import { frontierCargo, itemsInCargo } from '../../../src/core/mission/escape';
 import type { MissionState } from '../../../src/core/mission/types';
 import { compass } from '../../../src/core/tools/tools';
 import { effectiveRadarRadius } from '../../../src/core/weather/weather';
+import { EMPTY_RUN_STATS } from '../../../src/meta/achievements';
 import { commitMission } from '../../../src/meta/progress';
 import { createNewSave, type Save } from '../../../src/meta/save';
+import { runResultOf } from '../../../src/meta/score';
 import en from '../../../src/i18n/en.json' with { type: 'json' };
 import es from '../../../src/i18n/es.json' with { type: 'json' };
 import {
@@ -53,7 +55,27 @@ Given('a mission with a mineral and an optional item in cargo', function (this: 
 });
 
 When('the mission reaches COMPLETE', function (this: SimWorld) {
-  this.save = commitMission(this.save!, 1, 'COMPLETE', itemsInCargo(this.state));
+  // A mission climbing out plays to its end. One still at its launch had its cargo set by hand.
+  if (this.state.phase === 'ESCAPE') {
+    const climb = runUntil(
+      this.state,
+      input({ thrust: true }),
+      (state) => state.phase !== 'ESCAPE',
+    );
+    this.state = climb.state;
+    this.events.push(...climb.events);
+  }
+  if (this.state.phase !== 'DEPARTURE') assert.equal(this.state.phase, 'COMPLETE');
+  const { level } = this.state.params;
+  // Region II commits what its result screen would: the run and the frontier's cargo.
+  const regionTwo =
+    level.region === 2
+      ? {
+          run: { result: runResultOf(this.state), stats: EMPTY_RUN_STATS },
+          frontier: frontierCargo(this.state),
+        }
+      : undefined;
+  this.save = commitMission(this.save!, level.id, 'COMPLETE', itemsInCargo(this.state), regionTwo);
 });
 
 Then('storage contains the mineral and the module', function (this: SimWorld) {

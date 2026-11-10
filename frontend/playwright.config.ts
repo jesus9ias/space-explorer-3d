@@ -14,9 +14,6 @@ const scenariosDir = defineBddConfig({
 
 export default defineConfig({
   forbidOnly: true,
-  // A fixed count, so that the default of half the cores does not start more browsers than
-  // a 16 GB machine can hold. With 10, pages timed out once memory ran short.
-  workers: 4,
   reporter: 'list',
   use: { baseURL: `http://localhost:${PORT}` },
   projects: [
@@ -26,6 +23,9 @@ export default defineConfig({
       testDir: 'e2e',
       // After the scenarios: software rendering takes the CPU they need to load their pages.
       dependencies: ['scenarios'],
+      // One at a time, for the same reason: each software renderer uses every core, and side by
+      // side they froze each other's pages for over 30 s.
+      workers: 1,
       use: {
         ...devices['Desktop Chrome'],
         launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },

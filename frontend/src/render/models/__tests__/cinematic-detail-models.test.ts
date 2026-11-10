@@ -6,8 +6,9 @@ import { createSleepChamberModel } from '../sleep-chamber';
 describe('T-CINEMA: the lights of the mothership', () => {
   it('has red to port, green to starboard and strobes that blink', () => {
     const ship = createMothershipModel();
-    expect(ship.navigationLights.port.position.x).toBeLessThan(0);
-    expect(ship.navigationLights.starboard.position.x).toBeGreaterThan(0);
+    // The nose is toward +Z and up is +Y, so port is the +X side and starboard the -X side.
+    expect(ship.navigationLights.port.position.x).toBeGreaterThan(0);
+    expect(ship.navigationLights.starboard.position.x).toBeLessThan(0);
     expect(ship.strobes.length).toBeGreaterThanOrEqual(2);
     const seen = new Set<boolean>();
     for (let i = 0; i < 40; i++) {

@@ -41,6 +41,7 @@ export function createWormholeSet(world: LevelConfig, planetDetail: number): Cin
     far: 30000,
     draw({ shot, progress, seconds, camera }) {
       hole.update(seconds);
+      ship.update(seconds);
       switch (shot) {
         case 'outro-wormhole': {
           hole.setOpen(smoothstep(progress, 0.05, 0.75));

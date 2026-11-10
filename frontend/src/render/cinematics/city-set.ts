@@ -20,10 +20,11 @@ export function createCitySet(): CinematicSet {
       switch (shot) {
         case 'intro-city':
           city.setDarkness(0);
+          // It ends where the blackout starts, because the two are one continuous shot (spec 8).
           aim(
             camera,
             between([60, 460, 760], [120, 130, 600], k),
-            between([0, 40, 0], [0, 110, 0], k),
+            between([0, 40, 0], [0, 104, 0], k),
           );
           return;
         case 'intro-blackout':

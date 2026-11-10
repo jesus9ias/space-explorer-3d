@@ -87,3 +87,97 @@ export function signalGreens(progress: number): number {
 export function easeBetween(from: number, to: number, progress: number): number {
   return from + (to - from) * smoothstep(progress, 0, 1);
 }
+
+export type Point = readonly [number, number, number];
+
+/** Mixes two points of the same kind, with a progress that the caller has already shaped. */
+export const between = (from: Point, to: Point, k: number): [number, number, number] => [
+  from[0] + (to[0] - from[0]) * k,
+  from[1] + (to[1] - from[1]) * k,
+  from[2] + (to[2] - from[2]) * k,
+];
+
+const STARS_FROM = 0.35;
+
+/** How visible the stars over the city are: its glow hides them until the blackout. */
+export function starsOut(darkness: number): number {
+  return smoothstep(clamp01(darkness), STARS_FROM, 1);
+}
+
+const BEACON_PERIOD_SECONDS = 1.6;
+/** The share of the period that the flash lasts. */
+const BEACON_FLASH = 0.1;
+
+/** Whether a beacon on a tower is lit: one short flash a period, shifted by its phase. */
+export function beaconLevel(seconds: number, phase: number): number {
+  const cycle = seconds / BEACON_PERIOD_SECONDS + phase;
+  return cycle - Math.floor(cycle) < BEACON_FLASH ? 1 : 0;
+}
+
+/** How far on either side of its turn a block takes to go dark. */
+const BLOCK_EDGE = 0.02;
+
+/** How lit a block of the city is, given how far the blackout has gone and the block's turn. */
+export function blockLit(darkness: number, turn: number): number {
+  return 1 - smoothstep(darkness, turn - BLOCK_EDGE, turn + BLOCK_EDGE);
+}
+
+export interface DeparturePath {
+  ship: Point;
+  camera: Point;
+  look: Point;
+}
+
+/** Where the ship starts, behind the camera's plane, and how far it goes. */
+const DEPARTURE_FROM = -200;
+const DEPARTURE_TRAVEL = 1100;
+const DEPARTURE_CLIMB = 30;
+const DEPARTURE_CAMERA_FROM: Point = [-115, 42, 0];
+const DEPARTURE_CAMERA_TO: Point = [-150, 58, -60];
+/** The camera looks a little above the ship's middle, at its windows. */
+const DEPARTURE_LOOK_LIFT = 10;
+
+/**
+ * The ship passes close by the camera, which turns with it, and then shrinks into the distance.
+ * It only ever moves forward.
+ */
+export function departurePath(progress: number): DeparturePath {
+  const k = clamp01(progress);
+  const travel = k * k;
+  const ship: Point = [0, DEPARTURE_CLIMB * travel, DEPARTURE_FROM + DEPARTURE_TRAVEL * travel];
+  return {
+    ship,
+    camera: between(DEPARTURE_CAMERA_FROM, DEPARTURE_CAMERA_TO, smoothstep(k, 0.3, 1)),
+    look: [ship[0], ship[1] + DEPARTURE_LOOK_LIFT, ship[2]],
+  };
+}
+
+export interface LanderExit {
+  /** The signal's way to green, from 0 to 1. */
+  signal: number;
+  /** How open the door is. */
+  door: number;
+  /** How far along its way out the lander is. */
+  out: number;
+  /** How much the camera has left the ship to follow the lander. */
+  follow: number;
+}
+
+const EXIT_SIGNAL_TO = 0.22;
+const EXIT_DOOR_FROM = 0.24;
+const EXIT_DOOR_TO = 0.44;
+const EXIT_OUT_FROM = 0.42;
+const EXIT_FOLLOW_FROM = 0.5;
+const EXIT_FOLLOW_TO = 0.9;
+
+/** The signal turns green, then the door opens, then the lander flies out and the camera follows. */
+export function landerExit(progress: number): LanderExit {
+  const k = clamp01(progress);
+  const way = smoothstep(k, EXIT_OUT_FROM, 1);
+  return {
+    signal: smoothstep(k, 0, EXIT_SIGNAL_TO),
+    door: smoothstep(k, EXIT_DOOR_FROM, EXIT_DOOR_TO),
+    out: way * way,
+    follow: smoothstep(k, EXIT_FOLLOW_FROM, EXIT_FOLLOW_TO),
+  };
+}

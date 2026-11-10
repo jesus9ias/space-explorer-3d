@@ -138,6 +138,8 @@
     "boost": "Turbo, solo en órbita",
     "laserKeys": "E",
     "laser": "Cavar con el láser estando aparcado",
+    "fireKeys": "F",
+    "fire": "Mantén para disparar a los Xaugork a la vista",
     "radarKeys": "Q",
     "radar": "Radar",
     "pauseKeys": "Esc",

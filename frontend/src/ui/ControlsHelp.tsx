@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-const ACTIONS = ['move', 'thrust', 'boost', 'laser', 'radar', 'pause', 'help'];
+const ACTIONS = ['move', 'thrust', 'boost', 'laser', 'fire', 'radar', 'pause', 'help'];
 
 export function ControlsHelp({ onClose }: { onClose(): void }) {
   const { t } = useTranslation();

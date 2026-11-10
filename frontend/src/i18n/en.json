@@ -138,6 +138,8 @@
     "boost": "Boost, in orbit only",
     "laserKeys": "E",
     "laser": "Dig with the laser while parked",
+    "fireKeys": "F",
+    "fire": "Hold to fire at the Xaugork in sight",
     "radarKeys": "Q",
     "radar": "Radar",
     "pauseKeys": "Esc",

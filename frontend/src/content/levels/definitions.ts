@@ -2,12 +2,12 @@ import type { LevelConfig, MineralKind, ModuleId, RelicId, SiteType, ToolId } fr
 
 export type SiteCounts = Record<Exclude<SiteType, 'carried'>, number> & { carried?: number };
 
-/** Where an optional item goes (spec 7.3). far and high narrow the search on its terrain. */
+/** Where an optional item goes (spec 7.3). far, near and high narrow the search on its terrain. */
 export interface ItemPlacement {
   moduleId: ModuleId;
   type: SiteType;
   requires: ToolId[];
-  prefer?: 'far' | 'high';
+  prefer?: 'far' | 'near' | 'high';
 }
 
 /** The Xaugork of a Region II level (spec 18.9). Carriers come from counts.carried. */
@@ -477,7 +477,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
       relic: { id: 'power_cell', kind: 'sentinel' },
     },
     mineralKind: 'umbrite',
-    itemPlacements: [],
+    itemPlacements: [{ moduleId: 'fuel_tank_3', type: 'surface', requires: [] }],
     music: 'frontier',
     recommended: ['fuel_tank_2', 'laser_cap'],
   }),
@@ -515,7 +515,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
       relic: { id: 'power_cell', kind: 'drone' },
     },
     mineralKind: 'pyrrhite',
-    itemPlacements: [],
+    itemPlacements: [{ moduleId: 'deflector', type: 'surface', requires: [] }],
     music: 'siege',
     recommended: ['hull_plating', 'shocks'],
   }),
@@ -553,7 +553,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
       relic: { id: 'disruptor_shard', kind: 'drone' },
     },
     mineralKind: 'nimbite',
-    itemPlacements: [],
+    itemPlacements: [{ moduleId: 'storm_sensor', type: 'buried', requires: ['laser'] }],
     music: 'storm',
     recommended: ['gyro', 'fuel_tank_2'],
   }),
@@ -591,7 +591,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
       relic: { id: 'power_cell', kind: 'drone' },
     },
     mineralKind: 'thalassite',
-    itemPlacements: [],
+    itemPlacements: [{ moduleId: 'battery_3', type: 'underwater', requires: ['turbines'] }],
     music: 'frontier',
     recommended: ['battery_2', 'battery_1'],
   }),
@@ -629,7 +629,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
       relic: { id: 'power_cell', kind: 'sentinel' },
     },
     mineralKind: 'vitriolite',
-    itemPlacements: [],
+    itemPlacements: [{ moduleId: 'targeting', type: 'surface', requires: [], prefer: 'near' }],
     music: 'siege',
     recommended: ['battery_2', 'radar_array'],
   }),
@@ -670,7 +670,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
       relic: { id: 'disruptor_shard', kind: 'drone' },
     },
     mineralKind: 'fulgurite',
-    itemPlacements: [],
+    itemPlacements: [{ moduleId: 'insulated_engines', type: 'buried', requires: ['laser'] }],
     music: 'storm',
     recommended: ['gyro', 'hull_plating'],
   }),
@@ -708,7 +708,9 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
       relic: { id: 'power_cell', kind: 'sentinel' },
     },
     mineralKind: 'glaciemite',
-    itemPlacements: [],
+    itemPlacements: [
+      { moduleId: 'hull_plating_2', type: 'underwater', requires: ['turbines'], prefer: 'near' },
+    ],
     music: 'frontier',
     recommended: ['battery_2', 'fuel_tank_2'],
   }),
@@ -746,7 +748,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
       relic: { id: 'prism_lens', kind: 'drone' },
     },
     mineralKind: 'spectrite',
-    itemPlacements: [],
+    itemPlacements: [{ moduleId: 'laser_cap_2', type: 'surface', requires: [] }],
     music: 'siege',
     recommended: ['radar_array', 'battery_2'],
   }),

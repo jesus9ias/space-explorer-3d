@@ -12,6 +12,8 @@ export type MissionEnding = 'COMPLETE' | 'FAILED' | 'ABORTED';
 export interface FrontierCargo {
   relics: readonly string[];
   aliensDestroyed: number;
+  /** The wormhole key in cargo (spec 18.8). */
+  wormholeKey?: boolean;
 }
 
 export interface CommittedItem {
@@ -76,6 +78,7 @@ export function commitMission(
           ...save.frontier,
           relics: withoutRepeats([...save.frontier.relics, ...frontier.relics]),
           aliensDestroyed: save.frontier.aliensDestroyed + frontier.aliensDestroyed,
+          wormholeKey: save.frontier.wormholeKey || frontier.wormholeKey === true,
         }
       : save.frontier,
   };
@@ -89,7 +92,7 @@ export function commitMission(
     : committed;
   return unlockAchievements(
     after,
-    achievementsEarned({ before: save, after, levelId, items, run }),
+    achievementsEarned({ before: save, after, levelId, items, run, frontier }),
     date,
   );
 }

@@ -1,8 +1,10 @@
 import { ACHIEVEMENT_RULES as RULES, type AchievementId } from '../content/achievements';
-import { ENDING_LEVEL_ID, LEVELS, levelsOfRegion } from '../content/levels';
-import { MODULES } from '../content/modules';
+import { ENDING_LEVEL_ID, levelById, LEVELS, levelsOfRegion, regionOf } from '../content/levels';
+import { MODULES, originOfModule } from '../content/modules';
+import type { AlienKind } from '../content/types';
 import type { GameEvent } from '../core/mission/events';
 import type { MissionState } from '../core/mission/types';
+import type { FrontierCargo } from './progress';
 import type { Save } from './save';
 import type { RunResult } from './score';
 
@@ -16,6 +18,9 @@ export interface RunStats {
   orbitSeconds: number;
   boostSeconds: number;
   hops: number;
+  /** Region II (spec 18.11). */
+  engineFaults: number;
+  aliensDestroyed: readonly { id: string; kind: AlienKind }[];
 }
 
 export const EMPTY_RUN_STATS: RunStats = Object.freeze({
@@ -27,6 +32,8 @@ export const EMPTY_RUN_STATS: RunStats = Object.freeze({
   orbitSeconds: 0,
   boostSeconds: 0,
   hops: 0,
+  engineFaults: 0,
+  aliensDestroyed: [],
 });
 
 export interface CompletedRun {
@@ -72,6 +79,12 @@ export function trackRun(
       case 'ShieldAbsorbed':
         if (inOrbit(event.source)) next.orbitCollisions += 1;
         break;
+      case 'EngineFault':
+        next.engineFaults += 1;
+        break;
+      case 'AlienDestroyed':
+        next.aliensDestroyed = [...next.aliensDestroyed, { id: event.id, kind: event.kind }];
+        break;
       default:
         break;
     }
@@ -86,6 +99,8 @@ export interface CommitContext {
   items: readonly unknown[];
   /** Conditions about the run itself count only when there is a run to read. */
   run: CompletedRun | undefined;
+  /** Region II's cargo: relics, aliens and the key (spec 18.11). */
+  frontier?: FrontierCargo | undefined;
 }
 
 type Condition = (context: CommitContext) => boolean;
@@ -96,6 +111,25 @@ const fromRun =
     context.run !== undefined && condition(context.run, context);
 
 const hasStars = (save: Save, levelId: number) => save.levels[levelId]?.stars === RULES.MAX_STARS;
+
+const ownsAll = (save: Save, ids: readonly string[]) =>
+  ids.every((id) => (save.storage.modules as readonly string[]).includes(id));
+
+/** full_bay keeps its meaning: the 12 modules found in Region I (spec 18.7). */
+const REGION_ONE_MODULES = MODULES.filter((module) => {
+  const origin = originOfModule(module.id);
+  return origin !== null && regionOf(origin) === 1;
+}).map((module) => module.id);
+
+/** Every relic drop of Region II: 3 shards, the lens and 7 cells (spec 18.6). */
+const RELIC_DROPS = levelsOfRegion(2).flatMap((level) =>
+  (level.aliens ?? []).flatMap((alien) =>
+    // The id core gives each drop (spec 18.6).
+    alien.drop && 'relic' in alien.drop ? [`${level.slug}.${alien.drop.relic}`] : [],
+  ),
+);
+
+const inRegionTwo = (levelId: number) => regionOf(levelById(levelId)) === 2;
 
 /** Spec 7.9. `boom` is missing because explosions do not wait for a commit. */
 const AT_COMMIT: Partial<Record<AchievementId, Condition>> = {
@@ -120,7 +154,7 @@ const AT_COMMIT: Partial<Record<AchievementId, Condition>> = {
       stats.orbitSeconds > 0 && stats.boostSeconds / stats.orbitSeconds >= RULES.BOOST_RATIO,
   ),
   collector: ({ after }) => after.storage.modules.length >= RULES.COLLECTOR_MODULES,
-  full_bay: ({ after }) => after.storage.modules.length >= MODULES.length,
+  full_bay: ({ after }) => ownsAll(after, REGION_ONE_MODULES),
   returning: ({ before, levelId, items }) =>
     items.length > 0 && (before.levels[levelId]?.completions ?? 0) > 0,
   no_modules: fromRun(
@@ -128,6 +162,30 @@ const AT_COMMIT: Partial<Record<AchievementId, Condition>> = {
   ),
   hopper: fromRun(({ stats }) => stats.hops >= RULES.HOPS),
   last_world: ({ levelId }) => levelId === ENDING_LEVEL_ID,
+  // Region II, spec 18.11.
+  beyond: ({ levelId }) => levelId === RULES.FRONTIER_LEVEL_ID,
+  xaugork_hunter: ({ after }) => after.frontier.aliensDestroyed >= RULES.ALIENS_HUNTED,
+  // The level's own aliens, so that the Warlord's drones make up for none of them.
+  clean_sweep: fromRun(({ stats }, { levelId }) => {
+    const aliens = levelById(levelId).aliens ?? [];
+    return (
+      aliens.length > 0 &&
+      aliens.every((alien) => stats.aliensDestroyed.some((done) => done.id === alien.id))
+    );
+  }),
+  pacifist: fromRun(
+    ({ stats }, { levelId }) =>
+      inRegionTwo(levelId) && stats.aliensDestroyed.every((done) => done.kind === 'carrier'),
+  ),
+  lightning_rod: fromRun(({ stats }) => stats.engineFaults >= RULES.ENGINE_FAULTS),
+  relic_hunter: ({ after }) => RELIC_DROPS.every((id) => after.frontier.relics.includes(id)),
+  all_stars_2: ({ after }) => levelsOfRegion(2).every((level) => hasStars(after, level.id)),
+  full_bay_2: ({ after }) =>
+    ownsAll(
+      after,
+      MODULES.map((module) => module.id),
+    ),
+  warlord: fromRun((_run, { frontier }) => frontier?.wormholeKey === true),
 };
 
 /** Every achievement whose condition this commit meets, unlocked already or not. */

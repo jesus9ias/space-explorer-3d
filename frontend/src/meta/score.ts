@@ -12,6 +12,10 @@ export interface RunResult {
   hpLost: number;
   parTime: number;
   time: number;
+  /** Only on a level with aliens (spec 18.11). */
+  aliensDestroyed?: number;
+  /** Only on level 24, where the key can be won (spec 18.8). */
+  wormholeKey?: boolean;
 }
 
 export interface ScoreBreakdown {
@@ -21,6 +25,9 @@ export interface ScoreBreakdown {
   fuel: number;
   hp: number;
   time: number;
+  /** Region II's rows, present when the run has them. */
+  aliens?: number;
+  key?: number;
   total: number;
 }
 
@@ -43,21 +50,41 @@ export function runResultOf(state: MissionState): RunResult {
     hpLost: Math.max(0, params.hp - state.hp),
     parTime: params.level.parTime,
     time: state.time,
+    ...(state.aliens.length > 0 && {
+      aliensDestroyed: state.aliens.filter((alien) => !alien.alive).length,
+    }),
   };
 }
 
-/** The formula of spec 7.7. The rounding down falls on the time row, so the rows add up. */
+/**
+ * The formula of spec 7.7, with the rows of spec 18.11 when the run has them. The rounding down
+ * falls on the time row, so the rows add up.
+ */
 export function scoreBreakdown(run: RunResult): ScoreBreakdown {
   const base = SCORING.BASE;
   const minerals = SCORING.PER_MINERAL * run.requiredMinerals;
   const items = SCORING.PER_ITEM * run.itemsInCargo;
   const hp = SCORING.PER_HP * run.hpLeft;
+  const aliens =
+    run.aliensDestroyed === undefined ? undefined : SCORING.PER_ALIEN * run.aliensDestroyed;
+  const key =
+    run.wormholeKey === undefined ? undefined : run.wormholeKey ? SCORING.WORMHOLE_KEY : 0;
   const exactFuel = SCORING.PER_FUEL_PERCENT * run.fuelLeftPercent;
   const exactTime = SCORING.PER_SECOND_UNDER_PAR * Math.max(0, run.parTime - run.time);
-  const whole = base + minerals + items + hp;
+  const whole = base + minerals + items + hp + (aliens ?? 0) + (key ?? 0);
   const total = Math.floor(whole + exactFuel + exactTime);
   const fuel = Math.floor(exactFuel);
-  return { base, minerals, items, fuel, hp, time: total - whole - fuel, total };
+  return {
+    base,
+    minerals,
+    items,
+    fuel,
+    hp,
+    time: total - whole - fuel,
+    ...(aliens !== undefined && { aliens }),
+    ...(key !== undefined && { key }),
+    total,
+  };
 }
 
 export function starsFor(run: RunResult): number {

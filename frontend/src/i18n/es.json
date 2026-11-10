@@ -59,7 +59,8 @@
     "target": "Objetivo: {{kind}} · {{percent}} % · {{distance}} m",
     "lockedOn": "Te apuntan: ¡muévete!",
     "strikeWarning": "Impacto inminente: {{distance}} m",
-    "engineFault": "Avería del motor: {{seconds}} s"
+    "engineFault": "Avería del motor: {{seconds}} s",
+    "deflector": "Deflector {{charges}}"
   },
   "site": {
     "surface": "superficie",
@@ -413,7 +414,9 @@
     "newModule": "Módulo nuevo: {{name}}",
     "achievement": "Logro: {{name}}",
     "newTool": "Herramienta nueva: {{name}}",
-    "totalLabel": "Total:"
+    "totalLabel": "Total:",
+    "aliens": "Alienígenas destruidos ({{value}})",
+    "key": "Llave del agujero de gusano"
   },
   "leaderboard": {
     "title": "Clasificación",
@@ -517,6 +520,42 @@
     "last_world": {
       "name": "Antes de que sea tarde",
       "description": "Completa el último planeta"
+    },
+    "beyond": {
+      "name": "Más allá del agujero de gusano",
+      "description": "Completa el primer planeta de la frontera Xaugork"
+    },
+    "xaugork_hunter": {
+      "name": "Cazador de Xaugork",
+      "description": "Destruye 50 alienígenas en misiones completadas"
+    },
+    "clean_sweep": {
+      "name": "Limpieza total",
+      "description": "Completa un planeta de la frontera habiendo destruido a todos sus alienígenas"
+    },
+    "pacifist": {
+      "name": "Diplomático",
+      "description": "Completa un planeta de la frontera sin destruir más alienígenas que los portadores"
+    },
+    "lightning_rod": {
+      "name": "Pararrayos",
+      "description": "Completa una misión después de 3 averías del motor"
+    },
+    "relic_hunter": {
+      "name": "Cazador de reliquias",
+      "description": "Ten todas las reliquias"
+    },
+    "all_stars_2": {
+      "name": "Mapa de la frontera",
+      "description": "Consigue 3 estrellas en los 12 planetas de la frontera Xaugork"
+    },
+    "full_bay_2": {
+      "name": "Todos los módulos",
+      "description": "Ten los 20 módulos"
+    },
+    "warlord": {
+      "name": "El camino a casa",
+      "description": "Derrota al Señor de la Guerra y escapa con la llave"
     }
   },
   "outro": {
@@ -597,6 +636,38 @@
     "shocks": {
       "name": "Amortiguadores",
       "effect": "Impacto seguro de 14 m/s, choque a 36 m/s"
+    },
+    "fuel_tank_3": {
+      "name": "Tanque auxiliar Mk III",
+      "effect": "+40 de combustible"
+    },
+    "deflector": {
+      "name": "Deflector",
+      "effect": "Absorbe 1 disparo alienígena por misión"
+    },
+    "storm_sensor": {
+      "name": "Sensor de tormentas",
+      "effect": "Los avisos de rayos y meteoritos duran el doble"
+    },
+    "battery_3": {
+      "name": "Celda de batería Mk III",
+      "effect": "+90 de batería"
+    },
+    "targeting": {
+      "name": "Computadora de puntería",
+      "effect": "El fuego láser alcanza 70 m y hace 1.5 veces el daño"
+    },
+    "insulated_engines": {
+      "name": "Motores aislados",
+      "effect": "Las averías del motor duran la mitad"
+    },
+    "hull_plating_2": {
+      "name": "Blindaje de casco Mk II",
+      "effect": "+1 PV"
+    },
+    "laser_cap_2": {
+      "name": "Condensador láser Mk II",
+      "effect": "+8 s de láser"
     }
   },
   "mineral": {

@@ -1,24 +1,12 @@
 import './zod-setup';
 import { z } from 'zod';
+import { MODULE_IDS } from './types';
 
 const hex = z.string().regex(/^#[0-9a-f]{6}$/i);
 
 const tool = z.enum(['turbines', 'laser']);
 
-const moduleId = z.enum([
-  'fuel_tank_1',
-  'fuel_tank_2',
-  'battery_1',
-  'battery_2',
-  'laser_cap',
-  'radar_array',
-  'prospector',
-  'hull_plating',
-  'shield_1',
-  'shield_2',
-  'gyro',
-  'shocks',
-]);
+const moduleId = z.enum(MODULE_IDS);
 
 const siteType = z.enum(['surface', 'underwater', 'buried', 'carried']);
 

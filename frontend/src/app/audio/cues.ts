@@ -51,6 +51,7 @@ function cueForEvent(event: GameEvent): Cue | null {
       }
       return { id: 'crash', rate: CRASH_RATE[event.source] };
     case 'ShieldAbsorbed':
+    case 'DeflectorAbsorbed':
       return plain('deflect');
     case 'Exploded':
       return plain('explosion');

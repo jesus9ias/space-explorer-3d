@@ -3,6 +3,7 @@ import { createBdd } from 'playwright-bdd';
 import '../../../src/app/debug';
 import { levelById } from '../../../src/content/levels';
 import { MINERALS } from '../../../src/content/minerals';
+import { MODULES } from '../../../src/content/modules';
 import type { ModuleId } from '../../../src/content/types';
 import { createNewSave, type Save } from '../../../src/meta/save';
 
@@ -117,7 +118,8 @@ Then('fuel_tank_1 shows with its effect and origin planet', async ({ page }) => 
 });
 
 Then('things not found show as silhouettes', async ({ page }) => {
-  await expect(page.getByRole('listitem', { name: 'Unknown' })).toHaveCount(11);
+  // Every module but the one owned, Region II's included (spec 18.7).
+  await expect(page.getByRole('listitem', { name: 'Unknown' })).toHaveCount(MODULES.length - 1);
   await page.getByRole('tab', { name: 'Minerals' }).click();
   // Every kind but verdanite, Region II's included (spec 18.9).
   await expect(page.getByRole('listitem', { name: 'Unknown' })).toHaveCount(MINERALS.length - 1);

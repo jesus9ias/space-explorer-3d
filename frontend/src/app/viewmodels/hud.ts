@@ -78,6 +78,7 @@ function combatView(state: MissionState): CombatHudView | null {
       : null,
     lockedOn: state.aliens.some((alien) => alien.alive && alien.charge > 0),
     relics: state.relics.filter((relic) => relic.collected).length,
+    deflector: state.deflectorCharges,
   };
 }
 

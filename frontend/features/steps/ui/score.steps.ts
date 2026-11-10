@@ -114,6 +114,7 @@ When('the player opens Achievements', async ({ page }) => {
 
 Then('it shows as {string}', async ({ page }, text: string) => {
   const dialog = page.getByRole('dialog', { name: 'Achievements' });
-  await expect(dialog.getByRole('listitem', { name: text })).toHaveCount(2);
+  // Frog, Rapid Disassembly and Diplomat (spec 7.9, 18.11).
+  await expect(dialog.getByRole('listitem', { name: text })).toHaveCount(3);
   await expect(dialog).not.toContainText('Frog');
 });

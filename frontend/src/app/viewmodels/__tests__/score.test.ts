@@ -144,7 +144,7 @@ describe('T-VM: achievementsView', () => {
   it('lists every achievement', () => {
     const view = achievementsView(fresh());
     expect(view.items.map((item) => item.id)).toEqual(ACHIEVEMENTS.map((a) => a.id));
-    expect(view.total).toBe(18);
+    expect(view.total).toBe(27);
     expect(view.earned).toBe(0);
   });
 

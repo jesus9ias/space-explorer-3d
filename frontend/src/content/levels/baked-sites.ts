@@ -422,7 +422,12 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         z: 110.1,
       },
     ],
-    items: [],
+    items: [
+      {
+        x: 135.92,
+        z: -115.43,
+      },
+    ],
     aliens: [
       {
         kind: 'carrier',
@@ -468,7 +473,12 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         z: -124.15,
       },
     ],
-    items: [],
+    items: [
+      {
+        x: -15.29,
+        z: 118.74,
+      },
+    ],
     aliens: [
       {
         kind: 'carrier',
@@ -526,7 +536,12 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         z: -112.6,
       },
     ],
-    items: [],
+    items: [
+      {
+        x: 36.37,
+        z: 140.79,
+      },
+    ],
     aliens: [
       {
         kind: 'carrier',
@@ -590,7 +605,12 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         z: -141.49,
       },
     ],
-    items: [],
+    items: [
+      {
+        x: -37.48,
+        z: 112.43,
+      },
+    ],
     aliens: [
       {
         kind: 'carrier',
@@ -659,7 +679,12 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         z: 241.88,
       },
     ],
-    items: [],
+    items: [
+      {
+        x: -137.6,
+        z: 49.1,
+      },
+    ],
     aliens: [
       {
         kind: 'carrier',
@@ -734,7 +759,12 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         z: 236.2,
       },
     ],
-    items: [],
+    items: [
+      {
+        x: -7.24,
+        z: -181.76,
+      },
+    ],
     aliens: [
       {
         kind: 'carrier',
@@ -821,7 +851,12 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         z: -109.27,
       },
     ],
-    items: [],
+    items: [
+      {
+        x: 61.29,
+        z: 151.51,
+      },
+    ],
     aliens: [
       {
         kind: 'carrier',
@@ -907,7 +942,12 @@ export const BAKED_SITES: Record<string, BakedLevel> = {
         z: -125.63,
       },
     ],
-    items: [],
+    items: [
+      {
+        x: 82.17,
+        z: -114.98,
+      },
+    ],
     aliens: [
       {
         kind: 'carrier',

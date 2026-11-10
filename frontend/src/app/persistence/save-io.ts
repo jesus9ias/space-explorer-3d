@@ -1,25 +1,13 @@
 import '../../content/zod-setup';
 import { z } from 'zod';
+import { MODULE_IDS } from '../../content/types';
 import { LANGUAGES } from '../../content/language';
 import { LEVELS } from '../../content/levels';
 import { SAVE_VERSION, type Save } from '../../meta/save';
 
 export const SAVE_KEY = 'se3d_save';
 
-const moduleId = z.enum([
-  'fuel_tank_1',
-  'fuel_tank_2',
-  'battery_1',
-  'battery_2',
-  'laser_cap',
-  'radar_array',
-  'prospector',
-  'hull_plating',
-  'shield_1',
-  'shield_2',
-  'gyro',
-  'shocks',
-]);
+const moduleId = z.enum(MODULE_IDS);
 const count = z.number().int().nonnegative();
 const levelIds = new Set(LEVELS.map((level) => String(level.id)));
 

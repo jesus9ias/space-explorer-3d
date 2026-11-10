@@ -88,7 +88,8 @@ function strikeLightning(
     state.invulnerable = state.constants.INVULNERABLE_TIME;
     loseHp(state, events, 'lightning');
   }
-  state.weather.faultTime = c.ENGINE_FAULT_TIME;
+  // Insulated engines shorten the fault (spec 18.7).
+  state.weather.faultTime = c.ENGINE_FAULT_TIME * (state.params.faultFactor ?? 1);
   events.push({ type: 'EngineFault' });
 }
 
@@ -143,7 +144,9 @@ function stepStrikes(
   timer.nextIn = countDown(timer.nextIn, dt);
   if (timer.nextIn > 0) return;
   const point = choosePoint(state, state.combat);
-  timer.warning = { ...point, timeLeft: state.combat.LIGHTNING_WARNING };
+  // The storm sensor lengthens every warning (spec 18.7).
+  const warning = state.combat.LIGHTNING_WARNING * (state.params.warningFactor ?? 1);
+  timer.warning = { ...point, timeLeft: warning };
   timer.nextIn = randomBetween(state.weather.rng, config.interval[0], config.interval[1]);
   events.push({ type: 'StrikeWarning', kind, x: point.x, z: point.z });
 }

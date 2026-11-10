@@ -92,6 +92,8 @@ export interface CombatHudView {
   /** An alien is charging at the lander. */
   lockedOn: boolean;
   relics: number;
+  /** Alien shots the deflector can still absorb (spec 18.7). Shown when above 0. */
+  deflector?: number;
 }
 
 export interface HudView {
@@ -209,7 +211,7 @@ export type ResultView =
   | { kind: 'failed'; cause: string; mineralsLost: number; itemsLost: number }
   | { kind: 'aborted'; collected: number; required: number; itemsLost: number };
 
-export type ScoreRowKey = 'base' | 'minerals' | 'items' | 'fuel' | 'hp' | 'time';
+export type ScoreRowKey = 'base' | 'minerals' | 'items' | 'fuel' | 'hp' | 'time' | 'aliens' | 'key';
 
 export interface CompleteSummaryView {
   rows: { key: ScoreRowKey; value: number; points: number }[];

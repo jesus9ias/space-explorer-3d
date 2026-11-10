@@ -1,14 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { TEST_COMBAT } from '../../../features/support/combat-builder';
 import { createFixtureLevel } from '../../../features/support/fixture-level';
 import { TEST_CONSTANTS } from '../../../features/support/test-constants';
 import type { ModuleId } from '../../content/types';
 import { applyLoadout } from '../loadout';
 
 const level = createFixtureLevel({ region: 2, fuel: 60, battery: 100, laser: 6 });
-const params = (...modules: ModuleId[]) =>
-  applyLoadout(level, modules, [], TEST_CONSTANTS, TEST_COMBAT);
+const params = (...modules: ModuleId[]) => applyLoadout(level, modules, [], TEST_CONSTANTS);
 
 describe('T-LOAD: the modules of Region II (spec 18.7)', () => {
   it.each<[ModuleId, object]>([
@@ -16,7 +14,7 @@ describe('T-LOAD: the modules of Region II (spec 18.7)', () => {
     ['deflector', { deflectorCharges: 1 }],
     ['storm_sensor', { warningFactor: 2 }],
     ['battery_3', { battery: 190 }],
-    ['targeting', { laserRange: 70, laserDps: TEST_COMBAT.LASER_DPS * 1.5 }],
+    ['targeting', { laserRange: 70, laserDpsFactor: 1.5 }],
     ['insulated_engines', { faultFactor: 0.5 }],
     ['hull_plating_2', { hp: 4 }],
     ['laser_cap_2', { laser: 14 }],
@@ -36,7 +34,7 @@ describe('T-LOAD: the modules of Region II (spec 18.7)', () => {
     for (const key of [
       'deflectorCharges',
       'laserRange',
-      'laserDps',
+      'laserDpsFactor',
       'faultFactor',
       'warningFactor',
     ]) {
@@ -49,27 +47,21 @@ describe('T-LOAD: the modules of Region II (spec 18.7)', () => {
     ['laser_cap_2', 'laser', 0],
   ])('ignores %s without its tool', (module, key, value) => {
     const none = createFixtureLevel({ tools: [], battery: 0, laser: 0 });
-    expect(applyLoadout(none, [module], [], TEST_CONSTANTS, TEST_COMBAT)).toMatchObject({
+    expect(applyLoadout(none, [module], [], TEST_CONSTANTS)).toMatchObject({
       [key]: value,
     });
   });
 
   it('ignores the targeting computer without the laser', () => {
     const none = createFixtureLevel({ tools: [], battery: 0, laser: 0 });
-    const result = applyLoadout(none, ['targeting'], [], TEST_CONSTANTS, TEST_COMBAT);
+    const result = applyLoadout(none, ['targeting'], [], TEST_CONSTANTS);
     expect(result).not.toHaveProperty('laserRange');
-    expect(result).not.toHaveProperty('laserDps');
+    expect(result).not.toHaveProperty('laserDpsFactor');
   });
 
   it('uses five slots in Region II', () => {
     const five = params('fuel_tank_3', 'deflector', 'hull_plating_2', 'gyro', 'storm_sensor');
     expect(five).toMatchObject({ fuel: 100, deflectorCharges: 1, hp: 4, windFactor: 0.5 });
     expect(five.warningFactor).toBe(2);
-  });
-
-  it('works with the real values when none are given', () => {
-    const result = applyLoadout(level, ['targeting'], [], TEST_CONSTANTS);
-    expect(result.laserRange).toBe(70);
-    expect(result.laserDps).toBeGreaterThan(0);
   });
 });

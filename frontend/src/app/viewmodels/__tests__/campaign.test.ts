@@ -75,9 +75,9 @@ describe('T-VM: achievementsView by tier', () => {
       achievements: { first_steps: '2026-11-04', feather: '2026-11-04', all_stars: '2026-11-05' },
     };
     expect(achievementsView(save).tiers).toEqual([
-      { tier: 'bronze', earned: 1, total: 7 },
-      { tier: 'silver', earned: 1, total: 7 },
-      { tier: 'gold', earned: 1, total: 4 },
+      { tier: 'bronze', earned: 1, total: 9 },
+      { tier: 'silver', earned: 1, total: 10 },
+      { tier: 'gold', earned: 1, total: 8 },
     ]);
   });
 });

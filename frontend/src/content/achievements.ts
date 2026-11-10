@@ -16,7 +16,16 @@ export type AchievementId =
   | 'no_modules'
   | 'hopper'
   | 'boom'
-  | 'last_world';
+  | 'last_world'
+  | 'beyond'
+  | 'xaugork_hunter'
+  | 'clean_sweep'
+  | 'pacifist'
+  | 'lightning_rod'
+  | 'relic_hunter'
+  | 'all_stars_2'
+  | 'full_bay_2'
+  | 'warlord';
 
 /** Decoration only. It changes no rule and no score (spec 7.9). */
 export const ACHIEVEMENT_TIERS = ['bronze', 'silver', 'gold'] as const;
@@ -29,7 +38,7 @@ export interface Achievement {
   tier: AchievementTier;
 }
 
-/** The catalog of spec 7.9, in the order the screen lists it. Names come from i18n. */
+/** The catalogs of spec 7.9 and 18.11, in the order the screen lists them. Names come from i18n. */
 export const ACHIEVEMENTS: readonly Achievement[] = [
   { id: 'first_steps', hidden: false, tier: 'bronze' },
   { id: 'feather', hidden: false, tier: 'silver' },
@@ -49,6 +58,15 @@ export const ACHIEVEMENTS: readonly Achievement[] = [
   { id: 'hopper', hidden: true, tier: 'bronze' },
   { id: 'boom', hidden: true, tier: 'bronze' },
   { id: 'last_world', hidden: false, tier: 'gold' },
+  { id: 'beyond', hidden: false, tier: 'bronze' },
+  { id: 'xaugork_hunter', hidden: false, tier: 'silver' },
+  { id: 'clean_sweep', hidden: false, tier: 'silver' },
+  { id: 'pacifist', hidden: true, tier: 'silver' },
+  { id: 'lightning_rod', hidden: false, tier: 'bronze' },
+  { id: 'relic_hunter', hidden: false, tier: 'gold' },
+  { id: 'all_stars_2', hidden: false, tier: 'gold' },
+  { id: 'full_bay_2', hidden: false, tier: 'gold' },
+  { id: 'warlord', hidden: false, tier: 'gold' },
 ];
 
 export function achievementTier(id: AchievementId): AchievementTier {
@@ -68,4 +86,8 @@ export const ACHIEVEMENT_RULES = {
   COLLECTOR_MODULES: 6,
   HOPS: 20,
   EXPLOSIONS: 10,
+  /** Region II (spec 18.11). */
+  FRONTIER_LEVEL_ID: 13,
+  ALIENS_HUNTED: 50,
+  ENGINE_FAULTS: 3,
 } as const;

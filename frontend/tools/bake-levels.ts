@@ -13,6 +13,7 @@ const LANDING_ATTEMPTS = 4000;
 const SITE_ATTEMPTS = 200;
 const ROUNDING = 100;
 const FAR_FRACTION = 0.7;
+const NEAR_FRACTION = 0.4;
 const HIGH_ABOVE_SEA = 12;
 
 const round = (value: number) => Math.round(value * ROUNDING) / ROUNDING;
@@ -161,13 +162,20 @@ export function bakeLevel(definition: LevelDefinition): BakedLevel {
     }
     if (minerals.length !== wanted.length) continue;
 
+    // Items come after the aliens, so that adding one moves no mineral and no alien (spec 18.7).
+    // A level without aliens draws nothing for them, so Region I is baked as before.
+    const aliens = placeAliens(definition, level, seaY, minerals, [], random);
+    if (!aliens) continue;
+    const grounded = aliens.filter((alien) => alien.kind !== 'interceptor');
     const items: BakedLevel['items'] = [];
     for (const placement of definition.itemPlacements) {
       const near =
         placement.prefer === 'far' ? nearest + (farthest - nearest) * FAR_FRACTION : nearest;
+      const far =
+        placement.prefer === 'near' ? nearest + (farthest - nearest) * NEAR_FRACTION : farthest;
       for (let tries = 0; tries < SITE_ATTEMPTS; tries++) {
         const angle = random() * Math.PI * 2;
-        const distance = near + random() * (farthest - near);
+        const distance = near + random() * (far - near);
         const x = round(Math.cos(angle) * distance);
         const z = round(Math.sin(angle) * distance);
         if (Math.hypot(x, z) < nearest || Math.hypot(x, z) > farthest) continue;
@@ -176,7 +184,7 @@ export function bakeLevel(definition: LevelDefinition): BakedLevel {
         const fits =
           fitsTerrain(placement.type, y, seaY) &&
           (placement.prefer !== 'high' || y > seaY + HIGH_ABOVE_SEA) &&
-          [...minerals, ...items].every((site) => sitesAreApart(site, candidate));
+          [...minerals, ...items, ...grounded].every((site) => sitesAreApart(site, candidate));
         if (fits) {
           items.push({ x, z });
           break;
@@ -184,8 +192,7 @@ export function bakeLevel(definition: LevelDefinition): BakedLevel {
       }
     }
     if (items.length !== definition.itemPlacements.length) continue;
-    const aliens = placeAliens(definition, level, seaY, minerals, items, random);
-    if (aliens) return { landingDir, minerals, items, aliens };
+    return { landingDir, minerals, items, aliens };
   }
   throw new Error(`Could not place the sites of ${definition.slug}`);
 }

@@ -6,6 +6,9 @@ export const SCORING = {
   PER_FUEL_PERCENT: 5,
   PER_HP: 200,
   PER_SECOND_UNDER_PAR: 5,
+  /** Region II (spec 18.11). */
+  PER_ALIEN: 50,
+  WORMHOLE_KEY: 1500,
 } as const;
 
 export const TOP_RUNS_KEPT = 10;

@@ -19,6 +19,7 @@ export type GameEvent =
   | { type: 'PhaseChanged'; from: MissionPhase; to: MissionPhase }
   | { type: 'Damaged'; source: DamageSource; hp: number }
   | { type: 'ShieldAbsorbed'; source: DamageSource; charges: number }
+  | { type: 'DeflectorAbsorbed'; charges: number }
   | { type: 'Landed'; impact: number; hard: boolean }
   | { type: 'LiftedOff' }
   | { type: 'Submerged' }

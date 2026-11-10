@@ -143,6 +143,9 @@ function PlanetPanel({ planet }: { planet: PlanetHudView }) {
       {planet.combat && planet.combat.relics > 0 && (
         <div>{t('hud.relics', { count: planet.combat.relics })}</div>
       )}
+      {planet.combat?.deflector ? (
+        <div>{t('hud.deflector', { charges: planet.combat.deflector })}</div>
+      ) : null}
     </>
   );
 }

@@ -2,19 +2,31 @@ export type Hex = string;
 
 export type ToolId = 'turbines' | 'laser';
 
-export type ModuleId =
-  | 'fuel_tank_1'
-  | 'fuel_tank_2'
-  | 'battery_1'
-  | 'battery_2'
-  | 'laser_cap'
-  | 'radar_array'
-  | 'prospector'
-  | 'hull_plating'
-  | 'shield_1'
-  | 'shield_2'
-  | 'gyro'
-  | 'shocks';
+/** Region I's 12 modules, then Region II's 8 (spec 7.3, 18.7). */
+export const MODULE_IDS = [
+  'fuel_tank_1',
+  'fuel_tank_2',
+  'battery_1',
+  'battery_2',
+  'laser_cap',
+  'radar_array',
+  'prospector',
+  'hull_plating',
+  'shield_1',
+  'shield_2',
+  'gyro',
+  'shocks',
+  'fuel_tank_3',
+  'deflector',
+  'storm_sensor',
+  'battery_3',
+  'targeting',
+  'insulated_engines',
+  'hull_plating_2',
+  'laser_cap_2',
+] as const;
+
+export type ModuleId = (typeof MODULE_IDS)[number];
 
 export type WorldType =
   | 'verdant'

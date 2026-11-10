@@ -169,6 +169,12 @@ function stepAliens(state: MissionState, dt: number, events: GameEvent[]): void 
       alien.cooldown = stats.cooldown;
       if (hit) {
         state.invulnerable = state.constants.INVULNERABLE_TIME;
+        // The deflector takes the shot instead of the hull (spec 18.7).
+        if (state.deflectorCharges > 0) {
+          state.deflectorCharges -= 1;
+          events.push({ type: 'DeflectorAbsorbed', charges: state.deflectorCharges });
+          continue;
+        }
         loseHp(state, events, 'alien');
         if (state.phase === 'EXPLODING') return;
       }
@@ -188,18 +194,19 @@ function stepAliens(state: MissionState, dt: number, events: GameEvent[]): void 
   }
 }
 
+/** The targeting computer replaces the range (spec 18.7). */
+function laserRange(state: MissionState): number {
+  return state.params.laserRange ?? state.combat.LASER_RANGE;
+}
+
 function isValidTarget(state: MissionState, alien: AlienState, center: Point): boolean {
-  return (
-    alien.alive &&
-    distance(alien, center) <= state.combat.LASER_RANGE &&
-    clear(state, center, alien)
-  );
+  return alien.alive && distance(alien, center) <= laserRange(state) && clear(state, center, alien);
 }
 
 function chooseTarget(state: MissionState, center: Point): AlienState | null {
   const current = state.aliens.find((alien) => alien.id === state.target);
   if (current && isValidTarget(state, current, center)) return current;
-  const range = state.combat.LASER_RANGE;
+  const range = laserRange(state);
   const candidates = state.aliens
     .filter((alien) => alien.alive && distance(alien, center) <= range)
     .sort((a, b) => distance(a, center) - distance(b, center));
@@ -229,7 +236,7 @@ function stepFire(state: MissionState, input: InputFrame, dt: number, events: Ga
   state.firing = true;
   const spent = Math.min(state.laser, c.LASER_FIRE_DRAIN * dt);
   state.laser = state.laser - spent <= TIME_EPSILON ? 0 : state.laser - spent;
-  target.hp -= c.LASER_DPS * dt;
+  target.hp -= c.LASER_DPS * (state.params.laserDpsFactor ?? 1) * dt;
   if (target.hp <= TIME_EPSILON) {
     destroy(state, target, events);
     state.target = null;

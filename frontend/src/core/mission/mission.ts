@@ -89,6 +89,7 @@ export function createMission(params: MissionParams, options: MissionOptions): M
     lander: { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, parked: false },
     hp: params.hp,
     shieldCharges: params.shieldCharges,
+    deflectorCharges: params.deflectorCharges ?? 0,
     invulnerable: 0,
     fuel: params.fuel,
     battery: params.battery,

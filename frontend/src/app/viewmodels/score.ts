@@ -28,6 +28,13 @@ export function completeSummaryView(
       { key: 'fuel', value: Math.round(run.fuelLeftPercent), points: score.fuel },
       { key: 'hp', value: run.hpLeft, points: score.hp },
       { key: 'time', value: Math.round(Math.max(0, run.parTime - run.time)), points: score.time },
+      // Region II's rows, only when the run has them (spec 18.11).
+      ...(score.aliens === undefined
+        ? []
+        : [{ key: 'aliens' as const, value: run.aliensDestroyed ?? 0, points: score.aliens }]),
+      ...(score.key === undefined
+        ? []
+        : [{ key: 'key' as const, value: run.wormholeKey ? 1 : 0, points: score.key }]),
     ],
     total: score.total,
     stars,

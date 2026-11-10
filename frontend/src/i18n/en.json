@@ -59,7 +59,8 @@
     "target": "Target: {{kind}} · {{percent}}% · {{distance}} m",
     "lockedOn": "Locked on: move!",
     "strikeWarning": "Strike incoming: {{distance}} m",
-    "engineFault": "Engine fault: {{seconds}} s"
+    "engineFault": "Engine fault: {{seconds}} s",
+    "deflector": "Deflector {{charges}}"
   },
   "site": {
     "surface": "surface",
@@ -413,7 +414,9 @@
     "newModule": "New module: {{name}}",
     "achievement": "Achievement: {{name}}",
     "newTool": "New tool: {{name}}",
-    "totalLabel": "Total:"
+    "totalLabel": "Total:",
+    "aliens": "Aliens destroyed ({{value}})",
+    "key": "Wormhole key"
   },
   "leaderboard": {
     "title": "Leaderboard",
@@ -517,6 +520,42 @@
     "last_world": {
       "name": "Before It's Too Late",
       "description": "Complete the last planet"
+    },
+    "beyond": {
+      "name": "Beyond the Wormhole",
+      "description": "Complete the first planet of the Xaugork frontier"
+    },
+    "xaugork_hunter": {
+      "name": "Xaugork Hunter",
+      "description": "Destroy 50 aliens in completed missions"
+    },
+    "clean_sweep": {
+      "name": "Clean Sweep",
+      "description": "Complete a frontier planet having destroyed every alien on it"
+    },
+    "pacifist": {
+      "name": "Diplomat",
+      "description": "Complete a frontier planet destroying no alien except carriers"
+    },
+    "lightning_rod": {
+      "name": "Lightning Rod",
+      "description": "Complete a mission after 3 engine faults"
+    },
+    "relic_hunter": {
+      "name": "Relic Hunter",
+      "description": "Own every relic"
+    },
+    "all_stars_2": {
+      "name": "Frontier Chart",
+      "description": "Get 3 stars on all 12 planets of the Xaugork frontier"
+    },
+    "full_bay_2": {
+      "name": "Every Module",
+      "description": "Own all 20 modules"
+    },
+    "warlord": {
+      "name": "The Way Home",
+      "description": "Defeat the Warlord and escape with the key"
     }
   },
   "outro": {
@@ -597,6 +636,38 @@
     "shocks": {
       "name": "Shock Absorbers",
       "effect": "Safe impact 14 m/s, crash impact 36 m/s"
+    },
+    "fuel_tank_3": {
+      "name": "Aux Fuel Tank Mk III",
+      "effect": "+40 fuel"
+    },
+    "deflector": {
+      "name": "Deflector",
+      "effect": "Absorbs 1 alien shot per mission"
+    },
+    "storm_sensor": {
+      "name": "Storm Sensor",
+      "effect": "Lightning and meteor warnings last twice as long"
+    },
+    "battery_3": {
+      "name": "Battery Cell Mk III",
+      "effect": "+90 battery"
+    },
+    "targeting": {
+      "name": "Targeting Computer",
+      "effect": "Laser fire reaches 70 m and deals 1.5 times the damage"
+    },
+    "insulated_engines": {
+      "name": "Insulated Engines",
+      "effect": "Engine faults last half as long"
+    },
+    "hull_plating_2": {
+      "name": "Hull Plating Mk II",
+      "effect": "+1 HP"
+    },
+    "laser_cap_2": {
+      "name": "Laser Capacitor Mk II",
+      "effect": "+8 s laser"
     }
   },
   "mineral": {

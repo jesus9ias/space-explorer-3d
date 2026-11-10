@@ -47,6 +47,14 @@ export function applyLoadout(
     params.radarRadius = effect.radarRadius ?? params.radarRadius;
     params.radarShowsDirection = effect.radarShowsDirection ?? params.radarShowsDirection;
     params.allMineralsDetected = effect.allMineralsDetected ?? params.allMineralsDetected;
+    // Region II's values are set only by a module that changes them (spec 18.12).
+    if (effect.deflectorCharges) {
+      params.deflectorCharges = (params.deflectorCharges ?? 0) + effect.deflectorCharges;
+    }
+    if (effect.laserRange !== undefined) params.laserRange = effect.laserRange;
+    if (effect.laserDpsFactor !== undefined) params.laserDpsFactor = effect.laserDpsFactor;
+    if (effect.faultFactor !== undefined) params.faultFactor = effect.faultFactor;
+    if (effect.warningFactor !== undefined) params.warningFactor = effect.warningFactor;
   }
   return params;
 }

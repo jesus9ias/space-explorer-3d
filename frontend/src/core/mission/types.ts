@@ -223,6 +223,8 @@ export interface MissionState {
   lander: LanderState;
   hp: number;
   shieldCharges: number;
+  /** Alien shots the deflector can still absorb (spec 18.7). */
+  deflectorCharges: number;
   invulnerable: number;
   fuel: number;
   battery: number;

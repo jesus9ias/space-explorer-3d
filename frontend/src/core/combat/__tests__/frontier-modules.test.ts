@@ -29,7 +29,7 @@ const FIRE = input({ fire: true });
 /** A mission on the fixture level of Region II with a loadout and the frozen values. */
 function equipped(modules: ModuleId[], level: Partial<LevelConfig> = {}): MissionState {
   const fixture = createFixtureLevel({ region: 2, ...level });
-  return createMission(applyLoadout(fixture, modules, [], TEST_CONSTANTS, TEST_COMBAT), {
+  return createMission(applyLoadout(fixture, modules, [], TEST_CONSTANTS), {
     orbitSeed: 1,
     collectedItems: [],
     constants: TEST_CONSTANTS,

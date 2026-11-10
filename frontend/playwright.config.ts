@@ -14,6 +14,9 @@ const scenariosDir = defineBddConfig({
 
 export default defineConfig({
   forbidOnly: true,
+  // A fixed count, so that the default of half the cores does not start more browsers than
+  // a 16 GB machine can hold. With 10, pages timed out once memory ran short.
+  workers: 4,
   reporter: 'list',
   use: { baseURL: `http://localhost:${PORT}` },
   projects: [

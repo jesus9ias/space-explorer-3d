@@ -822,7 +822,7 @@ A level's minerals are all of its planet's kind. The surface, underwater and bur
 
 ## 8. Story intro
 
-The story plays as a 3D cinematic made from the game's own models (D-47). The SVG scenes ported from the 2D game stay only as its fallback: they show under `prefers-reduced-motion`, and if the 3D drawing is off or cannot be built. While the 3D code loads the player sees a dark picture, never the SVG scenes (D-49). Central Command narrates the story (D-49).
+The story plays as a 3D cinematic made from the game's own models (D-47). The SVG scenes ported from the 2D game stay only as its fallback: they show under `prefers-reduced-motion`, and if the 3D drawing is off or cannot be built. While the 3D code loads the player sees a dark picture, never the SVG scenes (D-49). Central Command narrates the story (D-49). The title shows as soon as its own set is built, and the other sets are built behind it in the order they play, so a shot whose set is not ready yet is black until it is.
 
 **Behavior**
 
@@ -855,15 +855,15 @@ The story plays as a 3D cinematic made from the game's own models (D-47). The SV
 
 **3D shots.** Each paragraph has one shot, and the scene keys above stay the story's timeline.
 
-| Shot              | When         | Content                                                                        |
-| ----------------- | ------------ | ------------------------------------------------------------------------------ |
-| `intro-title`     | Start screen | Verdania turning against the stars                                             |
-| `intro-city`      | Paragraph 1  | The camera comes down over a 3D city at dusk, with its windows lit             |
-| `intro-blackout`  | Paragraph 2  | The same city as its windows flicker and go dark, block by block               |
-| `intro-departure` | Paragraph 3  | The mothership leaves Earth behind. No exhaust flame                           |
-| `intro-sleep`     | Paragraph 4  | An explorer asleep in a deep-sleep chamber, with the stars going past a window |
-| `intro-mineral`   | Paragraph 5  | A mineral of the game, turning close to the camera, with a planet behind       |
-| `intro-arrival`   | Paragraph 6  | Orbit of Verdania: the bay door opens and the lander flies out                 |
+| Shot              | When         | Content                                                                                                                                                                                                         |
+| ----------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `intro-title`     | Start screen | Verdania turning against the stars                                                                                                                                                                              |
+| `intro-city`      | Paragraph 1  | The camera comes down over a 3D city at dusk, with its windows lit, lamps along its streets and red beacons blinking on its tallest towers. Stepped crowns and antennas vary the skyline                        |
+| `intro-blackout`  | Paragraph 2  | The same city, in one continuous shot with no black between the two, as its windows, streets and beacons flicker and go dark, block by block, and the stars come out over it                                    |
+| `intro-departure` | Paragraph 3  | The mothership passes close by the camera and leaves Earth behind, lit by the sun on one side and by Earth's blue from below. Earth fills the bottom of the picture, with its night side dark. No exhaust flame |
+| `intro-sleep`     | Paragraph 4  | An explorer asleep in a deep-sleep chamber, among consoles with a pulse line and dust in the light of the lamps. A planet goes past the window with the stars                                                   |
+| `intro-mineral`   | Paragraph 5  | A mineral of the game in a fragment of rock, turning close to the camera, with its glow pulsing and glints around it. Behind it, a world unlike Earth: Crystalis                                                |
+| `intro-arrival`   | Paragraph 6  | Orbit of Verdania: the bay door opens, the lander flies out and the camera leaves the ship to follow it, ending on the lander against the planet                                                                |
 
 **Motion and text**
 
@@ -957,7 +957,7 @@ Stylized and code-generated, with no external 3D models or textures. The POC's s
 - **Lander, mothership, pirates:** low-poly, flat-shaded hard surfaces. The lander is a four-legged descent vehicle inspired by Soviet lunar landers: splayed legs with footpads, a gold descent stage over spherical tanks, a cabin ringed by upright tanks, a solar panel, a dish, a ladder and a main engine.
 - **Thrust feedback:** a flame under the engine while firing, orange for thrusters and blue for turbines, longer under boost, with a matching light.
 - **Minerals:** glowing and slowly rotating, with the shape and color of their kind (section 7.10). Optional items use one shared, clearly different look, so they are never mistaken for a required mineral.
-- **Mothership:** seen in a mission only from inside its bay (section 5.1): dark ribbed walls, lit strips, a cradle, a sliding door and a three-light signal above it. Its light comes from emissive materials, because adding a light would recompile the others (section 10.1). The cinematics draw its outside: the rounded silhouette of the intro's art, low-poly, with the bay as a hangar on one side, so that the lander flies into the same bay the missions start from.
+- **Mothership:** seen in a mission only from inside its bay (section 5.1): dark ribbed walls, lit strips, a cradle, a sliding door and a three-light signal above it. Its light comes from emissive materials, because adding a light would recompile the others (section 10.1). The cinematics draw its outside: the rounded silhouette of the intro's art, low-poly, with the bay as a hangar on one side, so that the lander flies into the same bay the missions start from. Rows of lit windows and a lit porthole show it is crewed, navigation lights mark its sides (red to port, green to starboard) with a white strobe on top and at the tail, and antennas, radiators and dark engine nozzles at the tail give it scale. Its engines never show a flame.
 - **Each world:** its own light color and its own particles in the air near the surface (pollen, ash, snow, dust and so on). With `prefers-reduced-motion`, the particles stay still.
 
 ### 9.2 Planet generation

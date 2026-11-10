@@ -59,8 +59,9 @@ const step = (durationMs: number): ShotTiming => ({ durationMs, fadeOut: true })
 
 export const SHOTS: Record<CinematicShot, ShotTiming> = {
   'intro-title': { durationMs: 60000, fadeOut: false },
-  'intro-city': paragraph,
-  'intro-blackout': paragraph,
+  // One continuous shot of the city, from dusk into the blackout, with no black between them.
+  'intro-city': { ...paragraph, fadeOut: false },
+  'intro-blackout': { ...paragraph, fadeIn: false },
   'intro-departure': paragraph,
   'intro-sleep': paragraph,
   'intro-mineral': paragraph,
@@ -161,3 +162,5 @@ export const VERDANIA_LEVEL_ID = 1;
 export const TERMINUS_LEVEL_ID = 12;
 /** The mineral that turns in front of the camera in the intro. */
 export const INTRO_MINERAL: MineralKind = 'verdanite';
+/** The world behind it: Crystalis, unlike Earth and unlike Verdania (spec 8). */
+export const MINERAL_WORLD_LEVEL_ID = 9;

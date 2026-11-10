@@ -58,16 +58,7 @@ export function aim(
   camera.lookAt(look[0], look[1], look[2]);
 }
 
-/** Mixes two points of the same kind, with a progress that the caller has already shaped. */
-export const between = (
-  from: readonly [number, number, number],
-  to: readonly [number, number, number],
-  k: number,
-): [number, number, number] => [
-  from[0] + (to[0] - from[0]) * k,
-  from[1] + (to[1] - from[1]) * k,
-  from[2] + (to[2] - from[2]) * k,
-];
+export { between } from '../calc/cinematic';
 
 export function worldFrom(look: WorldLook): LevelConfig {
   return {

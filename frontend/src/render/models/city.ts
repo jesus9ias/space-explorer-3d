@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { beaconLevel, blockLit, starsOut } from '../calc/cinematic';
 
 export interface CityModel {
   group: THREE.Group;
@@ -10,9 +12,30 @@ export interface CityModel {
 const ROWS = 34;
 const COLUMNS = 34;
 const BLOCK = 26;
+/** Neighbouring blocks share their moment of going dark, in squares this many blocks wide. */
+const BLOCK_GROUP = 5;
 const CITY_RADIUS = 340;
 const SKY_RADIUS = 1400;
 const GROUND_SIZE = 4000;
+
+/** Buildings this tall carry a stepped crown, and the tallest an antenna with a beacon. */
+const CROWN_FROM = 90;
+const CROWN_WIDTH = 0.62;
+const CROWN_HEIGHT = 0.28;
+const ANTENNA_FROM = 135;
+const ANTENNA_HEIGHT = 0.22;
+const ANTENNA_WIDTH = 1.2;
+const BEACON_COLOR = new THREE.Color(0xff3a2a);
+const BEACON_SIZE = 5;
+
+const LAMP_STEP = 8;
+const LAMP_HEIGHT = 1.5;
+const LAMP_SIZE = 3.2;
+
+const STAR_COUNT = 900;
+const STAR_DISTANCE = 1300;
+/** Only the stars above the horizon, where the sky is. */
+const STAR_HORIZON = 0.03;
 
 // A building is a box of height 1 scaled up, so its windows come from the position in the world.
 const BUILDING_VERTEX = `
@@ -74,14 +97,69 @@ const GROUND_VERTEX = `
     gl_Position = projectionMatrix * viewMatrix * world;
   }`;
 
+// The streets glow under their lamps, and each one goes dark with its block.
 const GROUND_FRAGMENT = `
+  uniform float darkness;
   uniform vec3 fogColor;
   varying vec3 vWorld;
+  const float BLOCK = ${BLOCK.toFixed(1)};
+  const float HALF_ROWS = ${(ROWS / 2).toFixed(1)};
+  const float HALF_COLUMNS = ${(COLUMNS / 2).toFixed(1)};
+  const float GROUP = ${BLOCK_GROUP.toFixed(1)};
+  const float CITY_RADIUS = ${CITY_RADIUS.toFixed(1)};
+
+  float blockTurn(vec2 at) {
+    float row = floor(at.y / BLOCK + HALF_ROWS);
+    float column = floor(at.x / BLOCK + HALF_COLUMNS);
+    return mod(floor(row / GROUP) * 7.0 + floor(column / GROUP) * 13.0, 11.0) / 11.0;
+  }
+
   void main() {
     float away = length(vWorld.xz);
     float haze = smoothstep(420.0, 1350.0, away);
-    gl_FragColor = vec4(mix(vec3(0.024, 0.027, 0.047), fogColor, haze), 1.0);
+    vec2 inBlock = abs(fract(vWorld.xz / BLOCK) - 0.5) * BLOCK;
+    float toStreet = min(inBlock.x, inBlock.y);
+    float street = exp(-pow(toStreet / 4.0, 2.0));
+    float turn = blockTurn(vWorld.xz);
+    float lit = 1.0 - smoothstep(turn - 0.02, turn + 0.02, darkness);
+    float inCity = 1.0 - smoothstep(CITY_RADIUS * 1.1, CITY_RADIUS * 1.4, away);
+    vec3 glow = vec3(1.0, 0.72, 0.38) * street * lit * inCity * 0.3;
+    gl_FragColor = vec4(mix(vec3(0.024, 0.027, 0.047) + glow, fogColor, haze), 1.0);
   }`;
+
+const LAMP_VERTEX = `
+  attribute float turn;
+  attribute float phase;
+  uniform float darkness;
+  uniform float time;
+  uniform float projection;
+  varying float vLevel;
+  varying float vHaze;
+  void main() {
+    vec4 world = modelMatrix * vec4(position, 1.0);
+    vec4 mv = viewMatrix * world;
+    float until = 1.0 - smoothstep(turn - 0.02, turn + 0.02, darkness);
+    float near = 1.0 - smoothstep(0.0, 0.05, abs(turn - darkness));
+    float flicker = 1.0 - near * step(0.5, fract(time * (5.0 + phase * 7.0) + phase * 10.0));
+    vLevel = until * flicker;
+    float distanceToCamera = length(cameraPosition - world.xyz);
+    vHaze = 1.0 - exp(-pow(distanceToCamera / 1500.0, 2.0));
+    gl_PointSize = ${LAMP_SIZE.toFixed(1)} * projection / max(1.0, -mv.z);
+    gl_Position = projectionMatrix * mv;
+  }`;
+
+const LAMP_FRAGMENT = `
+  varying float vLevel;
+  varying float vHaze;
+  void main() {
+    float away = length(gl_PointCoord - 0.5) * 2.0;
+    float level = pow(max(0.0, 1.0 - away), 1.5) * vLevel * (1.0 - vHaze * 0.7);
+    if (level < 0.01) discard;
+    gl_FragColor = vec4(vec3(1.0, 0.74, 0.4), level);
+  }`;
+
+/** The projection of a lamp's world size to pixels, as if the picture were 600 px tall. */
+const LAMP_PROJECTION = 580;
 
 const SKY_FRAGMENT = `
   uniform float darkness;
@@ -115,6 +193,36 @@ function sequence(start: number): () => number {
   };
 }
 
+/** The moment a block goes dark, shared with the shaders. */
+const blockTurn = (row: number, column: number) =>
+  ((Math.floor(row / BLOCK_GROUP) * 7 + Math.floor(column / BLOCK_GROUP) * 13) % 11) / 11;
+
+interface Building {
+  x: number;
+  z: number;
+  width: number;
+  depth: number;
+  height: number;
+  turn: number;
+}
+
+/** One set of boxes drawn with the buildings' material, each with the seed of its block. */
+function instanced(
+  material: THREE.ShaderMaterial,
+  boxes: readonly { matrix: THREE.Matrix4; seed: number }[],
+): THREE.InstancedMesh {
+  const geometry = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
+  const seeds = new Float32Array(boxes.length);
+  const mesh = new THREE.InstancedMesh(geometry, material, boxes.length);
+  boxes.forEach((box, i) => {
+    mesh.setMatrixAt(i, box.matrix);
+    seeds[i] = box.seed;
+  });
+  geometry.setAttribute('seed', new THREE.InstancedBufferAttribute(seeds, 1));
+  mesh.frustumCulled = false;
+  return mesh;
+}
+
 export function createCityModel(): CityModel {
   const group = new THREE.Group();
   const random = sequence(4242);
@@ -122,43 +230,145 @@ export function createCityModel(): CityModel {
   const time = { value: 0 };
   const fogColor = { value: new THREE.Color() };
 
-  const count = ROWS * COLUMNS;
-  const geometry = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
-  const seeds = new Float32Array(count);
-  const buildings = new THREE.InstancedMesh(
-    geometry,
-    new THREE.ShaderMaterial({
-      uniforms: { darkness, time, fogColor },
-      vertexShader: BUILDING_VERTEX,
-      fragmentShader: BUILDING_FRAGMENT,
-    }),
-    count,
-  );
-
-  const matrix = new THREE.Matrix4();
-  let index = 0;
+  const buildings: Building[] = [];
   for (let row = 0; row < ROWS; row++) {
     for (let column = 0; column < COLUMNS; column++) {
       const x = (column - COLUMNS / 2) * BLOCK + (random() - 0.5) * 6;
       const z = (row - ROWS / 2) * BLOCK + (random() - 0.5) * 6;
       const width = 11 + random() * 11;
       const depth = 11 + random() * 11;
-      matrix.makeScale(width, heightAt(x, z, random), depth);
-      matrix.setPosition(x, 0, z);
-      buildings.setMatrixAt(index, matrix);
-      // Neighbouring blocks share their moment of going dark, more or less.
-      seeds[index] = ((Math.floor(row / 5) * 7 + Math.floor(column / 5) * 13) % 11) / 11;
-      index++;
+      buildings.push({
+        x,
+        z,
+        width,
+        depth,
+        height: heightAt(x, z, random),
+        turn: blockTurn(row, column),
+      });
     }
   }
-  geometry.setAttribute('seed', new THREE.InstancedBufferAttribute(seeds, 1));
-  buildings.frustumCulled = false;
-  group.add(buildings);
+
+  const material = new THREE.ShaderMaterial({
+    uniforms: { darkness, time, fogColor },
+    vertexShader: BUILDING_VERTEX,
+    fragmentShader: BUILDING_FRAGMENT,
+  });
+  const box = (b: Building, width: number, depth: number, lift: number, height: number) => ({
+    matrix: new THREE.Matrix4().makeScale(width, height, depth).setPosition(b.x, lift, b.z),
+    seed: b.turn,
+  });
+  group.add(
+    instanced(
+      material,
+      buildings.map((b) => box(b, b.width, b.depth, 0, b.height)),
+    ),
+  );
+
+  // The tallest carry a narrower crown, and the tallest of those an antenna with a beacon.
+  const tall = buildings.filter((b) => b.height >= CROWN_FROM);
+  group.add(
+    instanced(
+      material,
+      tall.map((b) =>
+        box(b, b.width * CROWN_WIDTH, b.depth * CROWN_WIDTH, b.height, b.height * CROWN_HEIGHT),
+      ),
+    ),
+  );
+  const towers = buildings.filter((b) => b.height >= ANTENNA_FROM);
+  const antennaTop = (b: Building) => b.height * (1 + CROWN_HEIGHT + ANTENNA_HEIGHT);
+  group.add(
+    new THREE.Mesh(
+      mergeGeometries(
+        towers.map((b) =>
+          new THREE.BoxGeometry(ANTENNA_WIDTH, b.height * ANTENNA_HEIGHT, ANTENNA_WIDTH).translate(
+            b.x,
+            b.height * (1 + CROWN_HEIGHT + ANTENNA_HEIGHT / 2),
+            b.z,
+          ),
+        ),
+      ),
+      new THREE.MeshBasicMaterial({ color: 0x0a0c14 }),
+    ),
+  );
+  const beaconColors = new Float32Array(towers.length * 3);
+  const beaconColor = new THREE.BufferAttribute(beaconColors, 3);
+  const beaconPhases = towers.map(() => random());
+  const beaconGeometry = new THREE.BufferGeometry();
+  beaconGeometry.setAttribute(
+    'position',
+    new THREE.Float32BufferAttribute(
+      towers.flatMap((b) => [b.x, antennaTop(b) + 1, b.z]),
+      3,
+    ),
+  );
+  beaconGeometry.setAttribute('color', beaconColor);
+  const beacons = new THREE.Points(
+    beaconGeometry,
+    new THREE.PointsMaterial({
+      size: BEACON_SIZE,
+      sizeAttenuation: false,
+      vertexColors: true,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    }),
+  );
+  beacons.frustumCulled = false;
+  group.add(beacons);
+  const lightBeacons = () => {
+    towers.forEach((b, i) => {
+      const level = beaconLevel(time.value, beaconPhases[i]!) * blockLit(darkness.value, b.turn);
+      beaconColors[i * 3] = BEACON_COLOR.r * level;
+      beaconColors[i * 3 + 1] = BEACON_COLOR.g * level;
+      beaconColors[i * 3 + 2] = BEACON_COLOR.b * level;
+    });
+    beaconColor.needsUpdate = true;
+  };
+
+  // Lamps along every street, between the rows and between the columns of blocks.
+  const lampPositions: number[] = [];
+  const lampTurns: number[] = [];
+  const lampPhases: number[] = [];
+  const extent = (ROWS / 2) * BLOCK;
+  const addLamp = (x: number, z: number, row: number, column: number) => {
+    lampPositions.push(x, LAMP_HEIGHT, z);
+    lampTurns.push(blockTurn(row, column));
+    lampPhases.push(random());
+  };
+  for (let column = 0; column < COLUMNS - 1; column++) {
+    const x = (column + 0.5 - COLUMNS / 2) * BLOCK;
+    for (let z = -extent; z <= extent; z += LAMP_STEP) {
+      addLamp(x, z, Math.floor(z / BLOCK + ROWS / 2), column);
+    }
+  }
+  for (let row = 0; row < ROWS - 1; row++) {
+    const z = (row + 0.5 - ROWS / 2) * BLOCK;
+    for (let x = -extent; x <= extent; x += LAMP_STEP) {
+      addLamp(x, z, row, Math.floor(x / BLOCK + COLUMNS / 2));
+    }
+  }
+  const lampGeometry = new THREE.BufferGeometry();
+  lampGeometry.setAttribute('position', new THREE.Float32BufferAttribute(lampPositions, 3));
+  lampGeometry.setAttribute('turn', new THREE.Float32BufferAttribute(lampTurns, 1));
+  lampGeometry.setAttribute('phase', new THREE.Float32BufferAttribute(lampPhases, 1));
+  const lamps = new THREE.Points(
+    lampGeometry,
+    new THREE.ShaderMaterial({
+      uniforms: { darkness, time, projection: { value: LAMP_PROJECTION } },
+      vertexShader: LAMP_VERTEX,
+      fragmentShader: LAMP_FRAGMENT,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    }),
+  );
+  lamps.frustumCulled = false;
+  group.add(lamps);
 
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(GROUND_SIZE, GROUND_SIZE).rotateX(-Math.PI / 2),
     new THREE.ShaderMaterial({
-      uniforms: { fogColor },
+      uniforms: { darkness, fogColor },
       vertexShader: GROUND_VERTEX,
       fragmentShader: GROUND_FRAGMENT,
     }),
@@ -177,6 +387,29 @@ export function createCityModel(): CityModel {
   );
   group.add(sky);
 
+  // The stars, which the glow of the city hides until the blackout.
+  const starPositions: number[] = [];
+  const direction = new THREE.Vector3();
+  while (starPositions.length < STAR_COUNT * 3) {
+    direction.randomDirection();
+    if (direction.y < STAR_HORIZON) continue;
+    direction.multiplyScalar(STAR_DISTANCE);
+    starPositions.push(direction.x, direction.y, direction.z);
+  }
+  const starGeometry = new THREE.BufferGeometry();
+  starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starPositions, 3));
+  const starMaterial = new THREE.PointsMaterial({
+    color: 0xffffff,
+    size: 1.6,
+    sizeAttenuation: false,
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+  });
+  const stars = new THREE.Points(starGeometry, starMaterial);
+  stars.frustumCulled = false;
+  group.add(stars);
+
   // The color of the sky at the horizon, into which the far side of the city fades.
   const duskFog = new THREE.Color(0.95, 0.46, 0.26);
   const nightFog = new THREE.Color(0.11, 0.05, 0.07);
@@ -186,9 +419,12 @@ export function createCityModel(): CityModel {
     setDarkness(value) {
       darkness.value = value;
       fogColor.value.copy(duskFog).lerp(nightFog, value);
+      starMaterial.opacity = starsOut(value);
+      lightBeacons();
     },
     update(seconds) {
       time.value += seconds;
+      lightBeacons();
     },
   };
 }

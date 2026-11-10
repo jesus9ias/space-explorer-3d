@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { LevelConfig } from '../../content/types';
 import { smoothstep } from '../calc/camera';
-import { signalGreens } from '../calc/cinematic';
+import { landerExit, signalGreens } from '../calc/cinematic';
 import { createLanderModel } from '../models/lander';
 import { createMothershipModel } from '../models/mothership';
 import { createPlanetModel } from '../models/planet';
@@ -22,6 +22,12 @@ const NEAR = 62;
 const LEAVING_TO = 110;
 const PLANET_BELOW = 190;
 const PLANET_SPIN = 0.012;
+/** The title's planet sits right of the middle, off the title, and the camera drifts past it. */
+const TITLE_LOOK_X = -0.62;
+const TITLE_LOOK_Y = 0.12;
+const TITLE_DRIFT = 0.12;
+/** Where the camera ends, above and beside the lander, looking down at it over the planet. */
+const CHASE_OFFSET: readonly [number, number, number] = [8, 10, 9];
 
 /**
  * Orbit above a world: the mothership, the lander and the bay's door between them. The lander lies
@@ -73,30 +79,44 @@ export function createOrbitSet(level: LevelConfig, planetDetail: number): Cinema
     far: 30000,
     draw({ shot, progress, seconds, camera }) {
       planet.group.rotateY(seconds * PLANET_SPIN);
+      ship.update(seconds);
 
       switch (shot) {
         case 'intro-title': {
           ship.group.visible = false;
           lander.group.visible = false;
           const center = planet.group.position;
+          const { radius } = level;
+          const drift = TITLE_DRIFT * radius * progress;
           aim(
             camera,
-            [center.x + level.radius * 0.5, center.y + level.radius * 0.5, level.radius * 2.8],
-            [center.x + level.radius * 0.1, center.y, 0],
+            [center.x + radius * 0.5 + drift, center.y + radius * 0.5 - drift * 0.5, radius * 2.8],
+            [center.x + radius * TITLE_LOOK_X, center.y + radius * TITLE_LOOK_Y, 0],
           );
           return;
         }
         case 'intro-arrival': {
           ship.group.visible = true;
-          setSignal(signalGreens(smoothstep(progress, 0, 0.3)));
-          setDoor(smoothstep(progress, 0.2, 0.42));
-          const out = smoothstep(progress, 0.38, 1);
-          const x = cradleX + (doorX - LEAVING_TO - cradleX) * out * out;
-          placeLander(x, true, out > 0 ? 0.25 + out * 0.5 : 0);
+          const exit = landerExit(progress);
+          setSignal(signalGreens(exit.signal));
+          setDoor(exit.door);
+          const x = cradleX + (doorX - LEAVING_TO - cradleX) * exit.out;
+          placeLander(x, true, exit.out > 0 ? 0.25 + exit.out * 0.5 : 0);
+          // The camera stays by the ship until the lander is out, and then leaves to follow it.
+          const shipView = between(
+            [doorX - 46, 13, 46],
+            [doorX - 92, 22, 26],
+            smoothstep(progress, 0, 0.6),
+          );
+          const chaseView: [number, number, number] = [
+            x + CHASE_OFFSET[0],
+            CHASE_OFFSET[1],
+            CHASE_OFFSET[2],
+          ];
           aim(
             camera,
-            between([doorX - 46, 13, 46], [doorX - 92, 22, 26], smoothstep(progress, 0, 1)),
-            between([doorX + 4, 1, 0], [x, 0, 0], smoothstep(progress, 0.3, 0.8)),
+            between(shipView, chaseView, exit.follow),
+            between([doorX + 4, 1, 0], [x, 0, 0], smoothstep(progress, 0.3, 0.7)),
           );
           return;
         }

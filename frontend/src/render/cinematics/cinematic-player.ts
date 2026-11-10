@@ -4,6 +4,7 @@ import {
   CINEMATIC_FADE_MS,
   EARTH_LOOK,
   INTRO_MINERAL,
+  MINERAL_WORLD_LEVEL_ID,
   SHOTS,
   TERMINUS_LEVEL_ID,
   VERDANIA_LEVEL_ID,
@@ -52,7 +53,7 @@ const BUILDERS: Record<CinematicKind, readonly Builder[]> = {
     [['intro-sleep'], () => createSleepSet()],
     [
       ['intro-mineral'],
-      (detail) => createMineralSet(INTRO_MINERAL, levelById(VERDANIA_LEVEL_ID), detail),
+      (detail) => createMineralSet(INTRO_MINERAL, levelById(MINERAL_WORLD_LEVEL_ID), detail),
     ],
   ],
   outro: [
@@ -73,7 +74,11 @@ const BUILDERS: Record<CinematicKind, readonly Builder[]> = {
 /** Lets the page breathe between two sets, each of which takes a moment to build. */
 const nextTask = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
-/** Builds every set of a cinematic before it can draw, so that no shot stalls when it starts. */
+/**
+ * Builds the first set of a cinematic, the one of its first shot, and can draw as soon as it is
+ * built. The other sets are built behind it, in the order they play, and a shot whose set is not
+ * ready yet is black until it is (spec 8).
+ */
 export async function createCinematicPlayer(
   kind: CinematicKind,
   options: CinematicOptions,
@@ -82,17 +87,43 @@ export async function createCinematicPlayer(
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, options.maxPixelRatio));
   renderer.autoClear = false;
+  // The planet past the window of the sleep chamber is cut off at the window's edges.
+  renderer.localClippingEnabled = true;
 
   const camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 1, 30000);
   const detail = Math.min(options.planetDetail, MAX_PLANET_DETAIL);
 
   const sets = new Map<CinematicShot, CinematicSet>();
-  for (const [shots, build] of BUILDERS[kind]) {
-    await nextTask();
-    const set = build(detail);
+  let disposed = false;
+  const build = ([shots, create]: Builder) => {
+    const set = create(detail);
     renderer.compile(set.scene, camera);
     for (const shot of shots) sets.set(shot, set);
-  }
+  };
+  const disposeSets = () => {
+    const scenes = new Set([...sets.values()].map((set) => set.scene));
+    for (const scene of scenes) {
+      scene.traverse((object) => {
+        if (object instanceof THREE.Mesh || object instanceof THREE.Points) {
+          object.geometry.dispose();
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          materials.forEach((material: THREE.Material) => material.dispose());
+        }
+      });
+    }
+    sets.clear();
+  };
+
+  const [first, ...rest] = BUILDERS[kind];
+  await nextTask();
+  build(first!);
+  void (async () => {
+    for (const builder of rest) {
+      await nextTask();
+      if (disposed) return;
+      build(builder);
+    }
+  })();
 
   // The fades are one flat color drawn over the picture.
   const coverMaterial = new THREE.MeshBasicMaterial({
@@ -110,7 +141,10 @@ export async function createCinematicPlayer(
     canvas,
     draw(shot, elapsedMs, seconds) {
       const set = sets.get(shot);
-      if (!set) return;
+      if (!set) {
+        renderer.clear();
+        return;
+      }
       const timing = SHOTS[shot];
       if (camera.near !== set.near || camera.far !== set.far) {
         camera.near = set.near;
@@ -143,16 +177,9 @@ export async function createCinematicPlayer(
       camera.updateProjectionMatrix();
     },
     dispose() {
-      const scenes = new Set([...sets.values()].map((set) => set.scene));
-      for (const scene of [...scenes, cover]) {
-        scene.traverse((object) => {
-          if (object instanceof THREE.Mesh || object instanceof THREE.Points) {
-            object.geometry.dispose();
-            const materials = Array.isArray(object.material) ? object.material : [object.material];
-            materials.forEach((material: THREE.Material) => material.dispose());
-          }
-        });
-      }
+      disposed = true;
+      disposeSets();
+      coverMaterial.dispose();
       renderer.dispose();
       renderer.forceContextLoss();
     },

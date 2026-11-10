@@ -477,6 +477,7 @@ Respect `prefers-reduced-motion` and the reduced-flash setting: no shake, softer
 | Boost                       | `Shift`                 | Orbit only.                                                                                          |
 | Laser                       | `E` (hold)              | Parked only.                                                                                         |
 | Radar                       | `Q`                     |                                                                                                      |
+| Fire                        | `F` (hold)              | On a planet with aliens. Locks on the nearest alien in sight (section 18.5, D-58).                   |
 | Pause                       | `Esc`                   | Continue, Restart, Exit to missions. Exit saves nothing.                                             |
 | Controls help               | `C`                     | Opens over a paused mission.                                                                         |
 | Restart                     | `R`                     | Only on the failure and result screens. In a live mission it is ignored, to avoid accidents.         |
@@ -1246,7 +1247,7 @@ The toast shows a 40 px shield, its label and the name, at the top right, or ful
 - **Briefing:** modules use `aria-pressed`, and `disabled` with the look to match. The slot pips are `aria-hidden`, and the `Slots: n / m` text stays. With no modules owned, the existing explanation replaces the grid and the pips.
 - **Storage:** minerals keep their rendered previews and silhouettes. "From" and "Recovered" stay separate lines.
 - **Result:** aborted uses the failed layout. Next planet or Back to missions is the primary button.
-- **Controls help:** each action's keys are one `kbd`, so "W A S D" is a single keycap, as a test reads it.
+- **Controls help:** each action's keys are one `kbd`, so "W A S D" is a single keycap, as a test reads it. It lists Fire (`F`) along with the other mission keys.
 - **Motion:** dialogs fade and rise 8 px in 150 ms, and sheets slide up in 220 ms. All of it, and the stars' pop, is off under `prefers-reduced-motion`. The reduced flash setting is separate.
 
 **Labels and values (D-41).** On level cards and in the briefing, `Best score: 2480` and `Fuel: 80` stay as one line of text in one style. In the result, the leaderboard and the dossier, the label and the value are separate elements, so that the value can be larger or aligned.

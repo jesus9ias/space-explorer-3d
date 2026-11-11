@@ -1,3 +1,4 @@
+import { LAUNCH, LAUNCH_SECONDS } from '../../content/launch';
 import { smoothstep } from './camera';
 
 export interface CameraPose {
@@ -9,8 +10,8 @@ export interface CameraPose {
   lookZ: number;
 }
 
-/** Higher than in orbit, so that the lander sits below the planet in the bay's door. */
-export const BAY_CAMERA: CameraPose = { x: 0, y: 5, z: 12, lookX: 0, lookY: 1, lookZ: -30 };
+/** Close behind the lander, and higher than in orbit, so that it sits below the planet in the door. */
+export const BAY_CAMERA: CameraPose = { x: 0, y: 3.8, z: 9, lookX: 0, lookY: 0.3, lookZ: -30 };
 
 const ORBIT_CAMERA_UP = 2.6;
 const ORBIT_CAMERA_BACK = 10;
@@ -41,6 +42,21 @@ export function launchCamera(exit: number): CameraPose {
     lookY: mix(BAY_CAMERA.lookY, to.lookY),
     lookZ: mix(BAY_CAMERA.lookZ, to.lookZ),
   };
+}
+
+/** The time along the launch's timeline, which a shorter departure enters partway (D-45). */
+const launchTime = (phaseTime: number, departureTime: number) =>
+  LAUNCH_SECONDS - departureTime + phaseTime;
+
+/** How far the arms of the cradle have opened: they let go on the hold after the third green light. */
+export function cradleRelease(phaseTime: number, departureTime: number): number {
+  const from = LAUNCH.doorSeconds + LAUNCH.lightSeconds * LAUNCH.lights;
+  return smoothstep(launchTime(phaseTime, departureTime), from, from + LAUNCH.holdSeconds);
+}
+
+/** How far out the gangway is: it draws back into the wall while the door opens. */
+export function gangwayOut(phaseTime: number, departureTime: number): number {
+  return 1 - smoothstep(launchTime(phaseTime, departureTime), 0, LAUNCH.doorSeconds);
 }
 
 /** How far the bay has moved back past the lander: constant acceleration up to the orbit's speed. */

@@ -325,13 +325,13 @@ All numbers come from the POC, where they were validated with a scripted pilot. 
 
 `level.orbit.asteroids` is the number of asteroids alive at once. `level.orbit.pirates` is the size of the pirate pool.
 
-**The launch.** The mission starts inside the mothership's bay, with the lander lying on its cradle and its engine toward the camera. The timings live in `content/launch.ts`:
+**The launch.** The mission starts inside the mothership's bay, with the lander lying in its cradle and its engine toward the camera. The cradle's arms hold it from both sides, and a gangway reaches from the wall to its hatch, by which the explorer boards. The explorer is never seen. The bay is built around the lander, about five landers wide at its door, so that the lander looks large in it. The timings live in `content/launch.ts`:
 
 | Step   | Seconds | What happens                                                                                                                                                                |
 | ------ | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Door   | 2       | The bay door slides open and the planet shows beyond it.                                                                                                                    |
+| Door   | 2       | The bay door slides open and the planet shows beyond it. The gangway draws back into the wall.                                                                              |
 | Signal | 2.4     | Three red lights turn green one by one, each after 0.8 s. A green light is also brighter, and the HUD counts them in words, so color is not the only signal (section 10.3). |
-| Hold   | 0.4     | All three lights stay green.                                                                                                                                                |
+| Hold   | 0.4     | All three lights stay green, and the arms of the cradle open and let the lander go.                                                                                         |
 | Exit   | 2.2     | The engine lights and the lander flies out, reaching `FORWARD_SPEED` as the player takes control.                                                                           |
 
 - The exit is drawn by moving the bay backward past the lander and the camera. The lander's position in `core` does not change, so `ORBIT` starts where it always did.
@@ -855,15 +855,15 @@ The story plays as a 3D cinematic made from the game's own models (D-47). The SV
 
 **3D shots.** Each paragraph has one shot, and the scene keys above stay the story's timeline.
 
-| Shot              | When         | Content                                                                                                                                                                                                         |
-| ----------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `intro-title`     | Start screen | Verdania turning against the stars                                                                                                                                                                              |
-| `intro-city`      | Paragraph 1  | The camera comes down over a 3D city at dusk, with its windows lit, lamps along its streets and red beacons blinking on its tallest towers. Stepped crowns and antennas vary the skyline                        |
-| `intro-blackout`  | Paragraph 2  | The same city, in one continuous shot with no black between the two, as its windows, streets and beacons flicker and go dark, block by block, and the stars come out over it                                    |
-| `intro-departure` | Paragraph 3  | The mothership passes close by the camera and leaves Earth behind, lit by the sun on one side and by Earth's blue from below. Earth fills the bottom of the picture, with its night side dark. No exhaust flame |
-| `intro-sleep`     | Paragraph 4  | An explorer asleep in a deep-sleep chamber, among consoles with a pulse line and dust in the light of the lamps. A planet goes past the window with the stars                                                   |
-| `intro-mineral`   | Paragraph 5  | A mineral of the game in a fragment of rock, turning close to the camera, with its glow pulsing and glints around it. Behind it, a world unlike Earth: Crystalis                                                |
-| `intro-arrival`   | Paragraph 6  | Orbit of Verdania: the bay door opens, the lander flies out and the camera leaves the ship to follow it, ending on the lander against the planet                                                                |
+| Shot              | When         | Content                                                                                                                                                                                                                  |
+| ----------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `intro-title`     | Start screen | Verdania turning against the stars                                                                                                                                                                                       |
+| `intro-city`      | Paragraph 1  | The camera comes down over a 3D city at dusk, with its windows lit, lamps along its streets and red beacons blinking on its tallest towers. Stepped crowns and antennas vary the skyline                                 |
+| `intro-blackout`  | Paragraph 2  | The same city, in one continuous shot with no black between the two, as its windows, streets and beacons flicker and go dark, block by block, and the stars come out over it                                             |
+| `intro-departure` | Paragraph 3  | The mothership passes close by the camera and leaves Earth behind, lit by the sun on one side and by Earth's blue from below. Earth fills the bottom of the picture, with its night side dark. No exhaust flame          |
+| `intro-sleep`     | Paragraph 4  | An explorer asleep in a deep-sleep chamber, among consoles with a pulse line and dust in the light of the lamps. A planet goes past the window with the stars                                                            |
+| `intro-mineral`   | Paragraph 5  | A mineral of the game in a fragment of rock, turning close to the camera, with its glow pulsing and glints around it. Behind it, a world unlike Earth: Crystalis                                                         |
+| `intro-arrival`   | Paragraph 6  | Orbit of Verdania: the lights around the bay's door come on, the door opens, the arms of the cradle let the lander go, it flies out and the camera leaves the ship to follow it, ending on the lander against the planet |
 
 **Motion and text**
 
@@ -887,18 +887,18 @@ The first completion of level 12 looks like the end of the game: a montage, musi
 1. **The false ending.** Five shots over the `farewell` track, each one coming out of black and ending in it.
 2. **The credits.** Over black, the credits rise slowly from the bottom of the screen for `OUTRO_CREDITS_MS`, 30 s. The `farewell` track goes on under them and fades out with the pause.
 3. **The pause.** `OUTRO_PAUSE_MS`, 3 s, of black and silence.
-4. **The transmission.** Suddenly the radio sounds and the first line types out over black. Then the ship fades in, alone, with its bay closed and its signal red. The `outro` track starts with the second line, low and tense, and grows until the wormhole.
+4. **The transmission.** Suddenly the radio sounds and the first line types out over black. Then the ship fades in, alone, with its bay closed and dark, and only its navigation lights and strobes on. The `outro` track starts with the second line, low and tense, and grows until the wormhole.
 5. **The last shot.** The ship enters the wormhole and disappears, with no text, and the overlay dissolves to the selector.
 
 **The false ending**
 
-| #   | Shot                                                                                                            | Duration | Text in the box      |
-| --- | --------------------------------------------------------------------------------------------------------------- | -------- | -------------------- |
-| 1   | `outro-approach`: the lander nears the waiting mothership above Terminus, and the signal turns green            | 14 s     | The congratulations  |
-| 2   | `outro-earth`: Earth from space. On its night side, the lights of its cities come on one by one                 | 8 s      |                      |
-| 3   | `outro-near`: the lander arrives in front of the bay, and its door opens                                        | 7 s      |                      |
-| 4   | `outro-relight`: the city of the intro, whose windows light up again block by block as the camera rises over it | 9 s      | The line of the city |
-| 5   | `outro-dock`: the lander enters the bay and the door closes                                                     | 8 s      |                      |
+| #   | Shot                                                                                                                                                                                                               | Duration | Text in the box      |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- | -------------------- |
+| 1   | `outro-approach`: the lander, close to the camera, nears the mothership waiting above Terminus, small at first and then filling the picture. The lights around its door come on in sequence to guide the lander in | 14 s     | The congratulations  |
+| 2   | `outro-earth`: Earth from space. On its night side, the lights of its cities come on one by one                                                                                                                    | 8 s      |                      |
+| 3   | `outro-near`: the lander arrives in front of the bay, and its door opens on the lit bay and its green signal                                                                                                       | 7 s      |                      |
+| 4   | `outro-relight`: the city of the intro, whose windows light up again block by block as the camera rises over it                                                                                                    | 9 s      | The line of the city |
+| 5   | `outro-dock`: seen from in front of the bay, the door opens before the waiting lander, which enters, the arms of the cradle close on it, the gangway reaches its hatch and the door closes                         | 8 s      |                      |
 
 - The congratulations come from Central Command, in the box of the transmission: the title, one line and **Back to missions**. English: "Mission accomplished, explorer. Thanks to your effort, it was not too late for civilization. Now, come back to Earth." Spanish: "Misión cumplida, explorador. Gracias a tu esfuerzo no ha sido demasiado tarde para la civilización. Ahora, regresa a la Tierra."
 - After `OUTRO_CONGRATULATIONS_MS`, the length of shot 1, the box goes away and the montage goes on over the selector, as the intro does.
@@ -925,14 +925,14 @@ The first completion of level 12 looks like the end of the game: a montage, musi
 
 **The transmission**
 
-| #   | Shot                                                                                          | Duration | English                                                                                               | Spanish                                                                                                            |
-| --- | --------------------------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| 1   | `outro-wait`: black for `OUTRO_WAIT_BLACK_MS`, 2.5 s, and then the ship alone, its signal red | 6 s      | Wait… new information is coming in.                                                                   | Espera… está llegando nueva información.                                                                           |
-| 2   | `outro-wormhole`: the wormhole opens beside the ship                                          | 11 s     | We have detected a wormhole near your position. It leads to a region of the galaxy even farther away. | Hemos detectado, cerca de tu posición, un agujero de gusano que conduce a una región aún más lejana de la galaxia. |
-| 3   | `outro-beyond`: an unknown planet, asteroids and pirates                                      | 11 s     | New planets to explore, new dangers, but also new chances to save the future of Earth.                | Nuevos planetas por explorar, nuevos peligros, pero también nuevas oportunidades de salvar el futuro de la Tierra. |
-| 4   | `outro-ready`: the camera passes along the ship, with the open wormhole waiting ahead         | 11 s     | For what you have achieved, you are reassigned. Once again we trust you with the future of everyone.  | Por tus logros, quedas reasignado. Te confiamos de nuevo el futuro de todos.                                       |
-| 5   | `outro-turn`: the ship turns toward the wormhole                                              | 7 s      | There is still time…                                                                                  | Aún hay tiempo…                                                                                                    |
-| —   | `outro-entry`: the ship stretches into the wormhole and disappears                            | 11 s     |                                                                                                       |                                                                                                                    |
+| #   | Shot                                                                                                                                                                          | Duration | English                                                                                               | Spanish                                                                                                            |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| 1   | `outro-wait`: black for `OUTRO_WAIT_BLACK_MS`, 2.5 s, and then the ship alone, its bay closed and dark                                                                        | 6 s      | Wait… new information is coming in.                                                                   | Espera… está llegando nueva información.                                                                           |
+| 2   | `outro-wormhole`: the wormhole opens beside the ship, and its violet light grows on the hull                                                                                  | 11 s     | We have detected a wormhole near your position. It leads to a region of the galaxy even farther away. | Hemos detectado, cerca de tu posición, un agujero de gusano que conduce a una región aún más lejana de la galaxia. |
+| 3   | `outro-beyond`: Umbra, the first world of the frontier (section 18.9), asteroids and a wing of pirates passing close by the camera. The Xaugork stay the surprise of level 13 | 11 s     | New planets to explore, new dangers, but also new chances to save the future of Earth.                | Nuevos planetas por explorar, nuevos peligros, pero también nuevas oportunidades de salvar el futuro de la Tierra. |
+| 4   | `outro-ready`: the camera passes close along the ship, at the height of its windows, with the open wormhole waiting ahead                                                     | 11 s     | For what you have achieved, you are reassigned. Once again we trust you with the future of everyone.  | Por tus logros, quedas reasignado. Te confiamos de nuevo el futuro de todos.                                       |
+| 5   | `outro-turn`: the ship turns toward the wormhole, lit by it                                                                                                                   | 7 s      | There is still time…                                                                                  | Aún hay tiempo…                                                                                                    |
+| —   | `outro-entry`: the ship stretches into the wormhole and disappears                                                                                                            | 11 s     |                                                                                                       |                                                                                                                    |
 
 **Behavior**
 
@@ -954,10 +954,10 @@ Stylized and code-generated, with no external 3D models or textures. The POC's s
 
 - **Planets and terrain:** smooth shading, shared vertices, smooth height-to-color ramps (`ramp` below).
 - **Asteroids:** smooth, lumpy, darker in hollows.
-- **Lander, mothership, pirates:** low-poly, flat-shaded hard surfaces. The lander is a four-legged descent vehicle inspired by Soviet lunar landers: splayed legs with footpads, a gold descent stage over spherical tanks, a cabin ringed by upright tanks, a solar panel, a dish, a ladder and a main engine.
+- **Lander, pirates and the mothership's fittings:** low-poly, flat-shaded hard surfaces. The mothership's hull is smooth (below). The lander is a four-legged descent vehicle inspired by Soviet lunar landers: splayed legs with footpads, a gold descent stage over spherical tanks, a cabin ringed by upright tanks, a solar panel, a dish, a ladder and a main engine.
 - **Thrust feedback:** a flame under the engine while firing, orange for thrusters and blue for turbines, longer under boost, with a matching light.
 - **Minerals:** glowing and slowly rotating, with the shape and color of their kind (section 7.10). Optional items use one shared, clearly different look, so they are never mistaken for a required mineral.
-- **Mothership:** seen in a mission only from inside its bay (section 5.1): dark ribbed walls, lit strips, a cradle, a sliding door and a three-light signal above it. Its light comes from emissive materials, because adding a light would recompile the others (section 10.1). The cinematics draw its outside: the rounded silhouette of the intro's art, low-poly, with the bay as a hangar on one side, so that the lander flies into the same bay the missions start from. Rows of lit windows and a lit porthole show it is crewed, navigation lights mark its sides (red to port, green to starboard) with a white strobe on top and at the tail, and antennas, radiators and dark engine nozzles at the tail give it scale. Its engines never show a flame.
+- **Mothership:** seen in a mission only from inside its bay (section 5.1): dark ribbed walls, lit strips, a sliding door and a three-light signal above it, and the cradle: two posts with arms that hold the lander from both sides and open to let it go, and a gangway from the wall to its hatch, drawn back before the launch. The bay is built around the lander, about five landers wide at its door. Its light comes from emissive materials, because adding a light would recompile the others (section 10.1). The cinematics draw its outside: the rounded silhouette of the intro's art, with a smooth hull, because flat shading on so large a surface made its facets obvious, and flat-shaded fittings. Panel seams ring the hull, a lit bridge stands on top near the nose, and a skirt at the tail holds the dark engine nozzles. The bay of the missions sits inside the hull, behind a door flush with it in a frame ringed by white lights that come on in sequence to guide the lander in, so that the lander flies into the same bay the missions start from. The cinematics draw the lander and the bay at twice their size in a mission, so they keep their proportion to each other while the lander reads large against the ship. Rows of lit windows show it is crewed, navigation lights mark its sides (red to port, green to starboard) with a white strobe on top and at the tail, and a mast with a dish and finned radiators give it scale. Its engines never show a flame.
 - **Each world:** its own light color and its own particles in the air near the surface (pollen, ash, snow, dust and so on). With `prefers-reduced-motion`, the particles stay still.
 
 ### 9.2 Planet generation
@@ -3314,7 +3314,7 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 **Goal:** a mission starts inside the mothership, and the lander flies through orbit lying down (section 5.1, D-45, D-46).
 
 - The launch timeline, its prompts and its sounds.
-- The bay: walls, cradle, door and signal. It replaces the outside of the ship in a mission.
+- The bay: walls, a cradle of arms and a gangway, door and signal. It replaces the outside of the ship in a mission.
 - The lander's orbit attitude, and the launch camera.
 - A short launch on restart, and a mission clock that starts with `ORBIT`.
 

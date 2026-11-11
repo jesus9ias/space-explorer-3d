@@ -6,7 +6,7 @@ import { atmosphereAt, skyColorAt } from '../calc/atmosphere';
 import { smoothstep } from '../calc/camera';
 import { hexToLinear } from '../calc/color-ramp';
 import { interpolatePosition } from '../calc/interpolate';
-import { bayDistance, distanceToFly } from '../calc/launch-view';
+import { bayDistance, cradleRelease, distanceToFly, gangwayOut } from '../calc/launch-view';
 import { planetOrbitOffset } from '../calc/orbit-view';
 import type { View } from '../frame';
 import { createLaunchBayModel } from '../models/launch-bay';
@@ -120,7 +120,8 @@ export function createSkyView(level: LevelConfig, scene: THREE.Scene, camera: TH
 
 /** The inside of the mothership, moving back past the lander during the launch (spec 5.1). */
 export function createLaunchBayView(scene: THREE.Scene): View {
-  const { group, doors, signalLights } = createLaunchBayModel();
+  const bay = createLaunchBayModel();
+  const { group, doors, signalLights } = bay;
   scene.add(group);
   return {
     update({ state }) {
@@ -132,6 +133,8 @@ export function createLaunchBayView(scene: THREE.Scene): View {
       group.position.z = bayDistance(exit, c.FORWARD_SPEED, LAUNCH.exitSeconds);
       const open = smoothstep(door, 0, 1);
       for (const leaf of doors) leaf.mesh.position.x = leaf.closedX + leaf.slide * open;
+      bay.setGangway(gangwayOut(state.phaseTime, c.DEPARTURE_TIME));
+      bay.setRelease(cradleRelease(state.phaseTime, c.DEPARTURE_TIME));
       signalLights.forEach(({ mesh, material }, i) => {
         const green = i < greenLights;
         // Brighter and larger, because color cannot be the only signal (spec 10.3).

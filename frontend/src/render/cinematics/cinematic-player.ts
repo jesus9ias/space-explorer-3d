@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {
-  BEYOND_LOOK,
+  BEYOND_LEVEL_ID,
   CINEMATIC_FADE_MS,
   EARTH_LOOK,
   INTRO_MINERAL,
@@ -67,7 +67,7 @@ const BUILDERS: Record<CinematicKind, readonly Builder[]> = {
       ['outro-wormhole', 'outro-ready', 'outro-turn', 'outro-entry'],
       (detail) => createWormholeSet(levelById(TERMINUS_LEVEL_ID), detail),
     ],
-    [['outro-beyond'], (detail) => createBeyondSet(worldFrom(BEYOND_LOOK), detail)],
+    [['outro-beyond'], (detail) => createBeyondSet(levelById(BEYOND_LEVEL_ID), detail)],
   ],
 };
 

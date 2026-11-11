@@ -60,6 +60,8 @@ const FRAME_LIGHTS_ACROSS = 2;
 const FRAME_LIGHT_RADIUS = 0.6;
 const FRAME_LIGHT_GLOW = 5;
 const FRAME_LIGHT_INSET = 1.6;
+/** How much of the set's light the inside of the bay keeps. */
+const BAY_SHADE = 0.3;
 
 const SEAM_POSITIONS = [-50, -20, 10, 40, 60];
 const SEAM_RADIUS = 0.16;
@@ -241,6 +243,15 @@ export function createMothershipModel(): MothershipModel {
   bay.group.rotation.y = Math.PI / 2;
   bay.group.position.set(cradleX, bayY, 0);
   group.add(bay.group);
+  // The set's sun casts no shadows, so it would light the inside of the bay through the hull. Its
+  // surfaces keep little of that light, and the bay shows by its own strips and lamps.
+  bay.group.traverse((object) => {
+    if (object instanceof THREE.Mesh && object.material instanceof THREE.MeshStandardMaterial) {
+      const shaded = object.material.clone();
+      shaded.color.multiplyScalar(BAY_SHADE);
+      object.material = shaded;
+    }
+  });
 
   // The opening of the door, in the ship's frame: the bay's X becomes -Z.
   const openingHalfZ = (bay.opening.width / 2) * bayScale;
@@ -248,15 +259,14 @@ export function createMothershipModel(): MothershipModel {
   const openingTop = openingBottom + bay.opening.height * bayScale;
 
   const rings = hullRings();
-  const hull = new THREE.Mesh(
-    createRevolvedGeometry(rings, HULL_SEGMENTS, {
-      zMin: -openingHalfZ - HOLE_MARGIN,
-      zMax: openingHalfZ + HOLE_MARGIN,
-      yMin: openingBottom - HOLE_MARGIN,
-      yMax: openingTop + HOLE_MARGIN,
-    }),
-    shell,
-  );
+  // The hull and its belt are cut under the frame, where the door is.
+  const hole: Hole = {
+    zMin: -openingHalfZ - HOLE_MARGIN,
+    zMax: openingHalfZ + HOLE_MARGIN,
+    yMin: openingBottom - HOLE_MARGIN,
+    yMax: openingTop + HOLE_MARGIN,
+  };
+  const hull = new THREE.Mesh(createRevolvedGeometry(rings, HULL_SEGMENTS, hole), shell);
   group.add(hull);
 
   // The frame around the door, proud of the hull, which hides the cut's edge.
@@ -329,7 +339,7 @@ export function createMothershipModel(): MothershipModel {
     const lift = z === BELT_FROM || z === BELT_TO ? 0 : BELT_LIFT;
     beltRings.push({ radius: radiusAt(rings, z) + lift, along: z });
   }
-  group.add(new THREE.Mesh(createRevolvedGeometry(beltRings, HULL_SEGMENTS), belt));
+  group.add(new THREE.Mesh(createRevolvedGeometry(beltRings, HULL_SEGMENTS, hole), belt));
 
   // The bridge, on top near the nose, with a lit band of glass around it.
   const bridgeY = radiusAt(rings, BRIDGE_Z) + BRIDGE_SIZE[1] / 2 - BRIDGE_SINK;

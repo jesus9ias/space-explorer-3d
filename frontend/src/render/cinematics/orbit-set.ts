@@ -14,7 +14,7 @@ const SIGNAL_GREEN = 0x35ff6a;
 const SIGNAL_RED_LEVEL = 1.2;
 const SIGNAL_GREEN_LEVEL = 3;
 const BAY_LAMP_COLOR = 0xbfe3ff;
-const BAY_LAMP_LEVEL = 260;
+const BAY_LAMP_LEVEL = 150;
 const BAY_LAMP_REACH = 90;
 const BAY_LAMP_Y = 8;
 
@@ -39,11 +39,17 @@ const APPROACH_LOOK_AHEAD = 60;
 /** When the lights of the frame come on, over the approach. */
 const GUIDE_LIGHTS_FROM = 0.55;
 const GUIDE_LIGHTS_TO = 0.9;
-/** The arms close, the gangway comes out and the door closes, over the docking. */
-const DOCK_INSIDE_TO = 0.6;
-const DOCK_ARMS_TO = 0.72;
+/**
+ * Over the docking: the door opens, the lander goes in, the arms close, the gangway comes out and
+ * the door closes.
+ */
+const DOCK_DOOR_OPEN_FROM = 0.03;
+const DOCK_DOOR_OPEN_TO = 0.22;
+const DOCK_INSIDE_FROM = 0.24;
+const DOCK_INSIDE_TO = 0.64;
+const DOCK_ARMS_TO = 0.74;
 const DOCK_GANGWAY_TO = 0.86;
-const DOCK_DOOR_FROM = 0.8;
+const DOCK_DOOR_FROM = 0.84;
 const DOCK_DOOR_TO = 0.98;
 
 /**
@@ -190,7 +196,7 @@ export function createOrbitSet(level: LevelConfig, planetDetail: number): Cinema
           placeLander(x, false, (1 - arrived) * 0.3 + 0.08);
           aim(
             camera,
-            between([doorX - 120, 18, 56], [doorX - 90, 12, 42], smoothstep(progress, 0, 1)),
+            between([doorX - 124, 18, 46], [doorX - 92, 12, 30], smoothstep(progress, 0, 1)),
             [doorX - 8, 0, 0],
           );
           return;
@@ -214,16 +220,20 @@ export function createOrbitSet(level: LevelConfig, planetDetail: number): Cinema
           ship.group.visible = true;
           ship.setGuideLights(1);
           setSignal(3);
-          const inside = smoothstep(progress, 0.05, DOCK_INSIDE_TO);
+          const inside = smoothstep(progress, DOCK_INSIDE_FROM, DOCK_INSIDE_TO);
           const x = doorX - WAITING + (cradleX - doorX + WAITING) * inside;
-          placeLander(x, false, 0.15 * (1 - inside));
+          placeLander(x, false, inside > 0 && inside < 1 ? 0.15 : 0.05);
           bay.setRelease(1 - smoothstep(progress, DOCK_INSIDE_TO, DOCK_ARMS_TO));
           bay.setGangway(smoothstep(progress, DOCK_ARMS_TO, DOCK_GANGWAY_TO));
-          setDoor(1 - smoothstep(progress, DOCK_DOOR_FROM, DOCK_DOOR_TO));
+          setDoor(
+            smoothstep(progress, DOCK_DOOR_OPEN_FROM, DOCK_DOOR_OPEN_TO) -
+              smoothstep(progress, DOCK_DOOR_FROM, DOCK_DOOR_TO),
+          );
+          // From in front of the bay, so that the door and the depth behind it can be seen.
           aim(
             camera,
-            between([doorX - 58, 15, 42], [doorX - 40, 8, 28], smoothstep(progress, 0, 1)),
-            [doorX + 2, 0, 0],
+            between([doorX - 84, 14, 34], [doorX - 46, 7, 16], smoothstep(progress, 0, 1)),
+            [doorX + 6, -1, 0],
           );
           return;
         }

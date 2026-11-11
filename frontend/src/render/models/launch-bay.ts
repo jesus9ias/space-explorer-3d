@@ -215,11 +215,18 @@ export function createLaunchBayModel(): LaunchBayModel {
   const leafHeight = OPENING_TOP - OPENING_BOTTOM + 1;
   const leafZ = DOOR_Z + 0.35;
   const leafY = (OPENING_TOP + OPENING_BOTTOM) / 2;
+  // The leaves are lighter than the bay, with a hazard band and a dark edge where they meet, on
+  // both faces, so that they read as a door from inside and from outside.
+  const leafMaterial = flatMaterial(0x9aa4b4, { emissive: 0x2c3139, metalness: 0.4 });
   const doors = [-1, 1].map((side) => {
-    const leaf = new THREE.Mesh(new THREE.BoxGeometry(leafWidth, leafHeight, 0.5), steel);
-    const band = new THREE.Mesh(new THREE.BoxGeometry(leafWidth, 0.8, 0.1), hazard);
-    band.position.set(0, -1.5, 0.3);
-    leaf.add(band);
+    const leaf = new THREE.Mesh(new THREE.BoxGeometry(leafWidth, leafHeight, 0.5), leafMaterial);
+    for (const face of [-0.3, 0.3]) {
+      const band = new THREE.Mesh(new THREE.BoxGeometry(leafWidth, 1.2, 0.1), hazard);
+      band.position.set(0, -1.5, face);
+      const edge = new THREE.Mesh(new THREE.BoxGeometry(0.5, leafHeight, 0.1), dark);
+      edge.position.set((-side * (leafWidth - 0.5)) / 2, 0, face);
+      leaf.add(band, edge);
+    }
     const closedX = (side * leafWidth) / 2;
     leaf.position.set(closedX, leafY, leafZ);
     group.add(leaf);

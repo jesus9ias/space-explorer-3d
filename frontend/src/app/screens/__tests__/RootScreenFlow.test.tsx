@@ -110,7 +110,7 @@ describe('RootScreen: flow (spec 4.1)', () => {
   it('has no next planet on the last level', async () => {
     // Level 24 is the last since Region II (spec 18).
     const { user } = setup(completedUpTo(23));
-    await launch(user, 'Xaugor');
+    await launch(user, 'Xaugora');
     expect(screen.queryByRole('button', { name: 'go to next planet' })).not.toBeInTheDocument();
   });
 

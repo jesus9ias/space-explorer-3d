@@ -123,7 +123,7 @@ describe('the Warlord: movement', () => {
       warlord: { ...near.warlord!, x: near.warlord!.x * 4, z: near.warlord!.z * 4 },
     });
     const after = run(far, NO_INPUT, 1).state;
-    // Xaugor's wind moves the lander too, so this measures the Warlord's own path.
+    // Xaugora's wind moves the lander too, so this measures the Warlord's own path.
     const moved = Math.hypot(after.warlord!.x - far.warlord!.x, after.warlord!.z - far.warlord!.z);
     expect(moved).toBeCloseTo(B.BOSS_SPEED, 1);
   });
@@ -208,7 +208,7 @@ describe('the Warlord: volleys', () => {
     withState(state, { warlord: { ...state.warlord!, cooldown: 0 } });
 
   it('locks BOSS_VOLLEY points across its line of sight when the lander does not move sideways', () => {
-    // Parked, so that neither gravity nor Xaugor's wind moves it sideways.
+    // Parked, so that neither gravity nor Xaugora's wind moves it sideways.
     const base = ready(fight({}));
     const parked = withState(base, {
       lander: { y: ground(base, 0, 0), vx: 0, vy: 0, vz: 0, parked: true },

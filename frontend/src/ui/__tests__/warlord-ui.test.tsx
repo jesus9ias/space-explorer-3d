@@ -27,7 +27,7 @@ const planet: PlanetHudView = {
 
 const hud = (extra: Partial<PlanetHudView>): HudView => ({
   phase: 'ESCAPE',
-  planetName: 'Xaugor',
+  planetName: 'Xaugora',
   hp: 3,
   maxHp: 3,
   shieldCharges: 0,
@@ -68,7 +68,7 @@ describe('T-UI: the Warlord on the HUD (spec 18.11)', () => {
 describe('T-UI: the briefing of level 24 (spec 18.6)', () => {
   const view: BriefingView = {
     levelId: 24,
-    name: 'Xaugor',
+    name: 'Xaugora',
     minerals: { surface: 2, underwater: 1, buried: 1, carried: 2 },
     fuel: 300,
     battery: 100,
@@ -116,7 +116,7 @@ describe('T-UI: the Warlord marker (spec 18.2)', () => {
     levelId: 24,
     icon: '⚙️',
     designation: 'XG-66x',
-    name: 'Xaugor',
+    name: 'Xaugora',
     distanceLy: 270.9,
     gravity: 2,
     locked: false,
@@ -137,7 +137,7 @@ describe('T-UI: the Warlord marker (spec 18.2)', () => {
         onLanguageChange={vi.fn()}
       />,
     );
-    const article = screen.getByRole('article', { name: 'Xaugor' });
+    const article = screen.getByRole('article', { name: 'Xaugora' });
     expect(article).toHaveAttribute('data-warlord', 'true');
     expect(screen.getByText('The Warlord waits here')).toBeInTheDocument();
   });

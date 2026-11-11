@@ -1083,7 +1083,7 @@ Budgets must be measured in a visible window. Hidden or background tabs throttle
 
 The 144 fps look like the monitor's refresh limit. The high part of the descent is the most expensive moment, when the planet fills the screen, and its cost follows the number of pixels. So the pixel ratio stays capped at 1 unless a player chooses High (D-24, D-29). An integrated graphics card, the target device, is still to be measured.
 
-**Region II, Stage 11.6, 2026-11-10.** Measured without a window, so these are the budgets that do not depend on drawing. `step()`, timed in Node over whole reference-pilot runs with the pilot's own decisions included, takes 0.003 to 0.005 ms per step on levels 13 to 24, and 0.005 ms on Xaugor with the Warlord's fight. The initial bundle is 184 KB compressed. The busiest moment, Xaugor in ESCAPE with the Warlord, its drones, the weather and the aliens on screen (`?level=24&phase=escape&perf`), was then measured by Claude in the desktop app's visible browser pane, at 1195 x 630 with a device pixel ratio of 1.25, on the owner's machine (not the target device). Over six readings of the last 600 frames, with the lander held beside the Warlord through its volleys, the drones' shots, lightning and meteors: 144 fps (the refresh limit), 1% lows of 137 to 139 fps, a worst frame of 7.7 ms, `step()` at 0.15 to 0.19 ms per frame in the development build, and a load of 392 ms. Every budget holds.
+**Region II, Stage 11.6, 2026-11-10.** Measured without a window, so these are the budgets that do not depend on drawing. `step()`, timed in Node over whole reference-pilot runs with the pilot's own decisions included, takes 0.003 to 0.005 ms per step on levels 13 to 24, and 0.005 ms on Xaugora with the Warlord's fight. The initial bundle is 184 KB compressed. The busiest moment, Xaugora in ESCAPE with the Warlord, its drones, the weather and the aliens on screen (`?level=24&phase=escape&perf`), was then measured by Claude in the desktop app's visible browser pane, at 1195 x 630 with a device pixel ratio of 1.25, on the owner's machine (not the target device). Over six readings of the last 600 frames, with the lander held beside the Warlord through its volleys, the drones' shots, lightning and meteors: 144 fps (the refresh limit), 1% lows of 137 to 139 fps, a worst frame of 7.7 ms, `step()` at 0.15 to 0.19 ms per frame in the development build, and a load of 392 ms. Every budget holds.
 
 ### 10.2 Persistence
 
@@ -3666,7 +3666,7 @@ Levels 21 to 24 hold no module. `full_bay` keeps its meaning, the 12 modules of 
 
 ### 18.8 The Warlord
 
-The Warlord of the Xaugork guards Xaugor, level 24. It is the only boss in the game.
+The Warlord of the Xaugork guards Xaugora, level 24. It is the only boss in the game.
 
 **Arrival.** When the last required mineral of level 24 is collected and the mission enters `ESCAPE`, the Warlord arrives (`BossArrived`): it descends over `BOSS_ARRIVAL_TIME` to hover `BOSS_ALTITUDE` above the ground, `BOSS_DISTANCE` from the lander. Then it follows the lander horizontally at up to `BOSS_SPEED`, keeping that distance. Its hit radius is `BOSS_RADIUS`, and it has `BOSS_HP`.
 
@@ -3713,7 +3713,7 @@ Names, codes and values are first proposals, to be checked by the owner in Stage
 | 21  | Tempestas | XG-47m | Storm 🌩️       | 219.8      | 1.8     | 2/0/1/2          | None   | 15   | Lightning, gusts, ion storm | 4/3/2/2        | 64 / 68 / 8 / 5                            | 130–300    | `disruptor_shard`  | `tempestite` |
 | 22  | Scoria    | XG-52j | Volcanic 🌋    | 236.0      | 1.9     | 2/0/1/2          | Lava   | 8    | Meteors, lightning          | 4/3/2/3        | 66 / 70 / 8 / 5                            | 130–305    | `power_cell`       | `scorite`    |
 | 23  | Mordrax   | XG-58p | Metallic ⚙️    | 251.4      | 1.9     | 2/1/1/2          | Acid   | 10   | Lightning, ion storm        | 5/3/2/3        | 68 / 72 / 8 / 6                            | 135–310    | `power_cell`       | `mordraxite` |
-| 24  | Xaugor    | XG-66x | Metallic ⚙️    | 270.9      | 2.0     | 2/1/1/2          | Water  | 11   | Lightning, gusts, meteors   | 5/3/2/3        | 70 / 75 / 8 / 6                            | 140–320    | None (the Warlord) | `xaugorite`  |
+| 24  | Xaugora   | XG-66x | Metallic ⚙️    | 270.9      | 2.0     | 2/1/1/2          | Water  | 11   | Lightning, gusts, meteors   | 5/3/2/3        | 70 / 75 / 8 / 6                            | 140–320    | None (the Warlord) | `xaugorite`  |
 
 Level 13's dossier and tip introduce the Xaugork. Level 24 is the Xaugork's own world, and its dossier says so.
 
@@ -3732,7 +3732,7 @@ Level 13's dossier and tip introduce the Xaugork. Level 24 is the Xaugork's own 
 | Tempestas | `tempestite` | Torus knot                   | Coral `#FF7F6B`         |
 | Scoria    | `scorite`    | Hollow cinder sphere         | Bronze `#B8733A`        |
 | Mordrax   | `mordraxite` | Toothed disc, like a gear    | Teal `#3A9C9C`          |
-| Xaugor    | `xaugorite`  | Sphere in a cradle of spikes | Xaugork green `#39FF14` |
+| Xaugora   | `xaugorite`  | Sphere in a cradle of spikes | Xaugork green `#39FF14` |
 
 ### 18.10 Balance and solvability of Region II
 
@@ -3762,7 +3762,7 @@ Each of these must hold for levels 13 to 24, in CI, besides the rules of section
 | 21  | Tempestas | 209       | 260  | 19%       | 60      | 12.2 s     | 19 s  | 234 s      | 300 s |
 | 22  | Scoria    | 246       | 290  | 15%       | 60      | 12.2 s     | 19 s  | 252 s      | 315 s |
 | 23  | Mordrax   | 286       | 350  | 18%       | 100     | 12.7 s     | 20 s  | 299 s      | 385 s |
-| 24  | Xaugor    | 244       | 275  | 11%       | 100     | 11.7 s     | 19 s  | 255 s      | 315 s |
+| 24  | Xaugora   | 244       | 275  | 11%       | 100     | 11.7 s     | 19 s  | 255 s      | 315 s |
 
 Region II's mean fuel, 233, is about 2.2 times Region I's. The carriers' minerals and the fights add most of the difference from Stage 11.0. The Stage 11.2 re-run above includes the weather: the pilot hops away from strike markers, waits out engine faults on the ground, and pulses the radar inside the ion storm's shorter radius. Dodging and detours raise the fuel used on the stormy levels by a few percent, every rule of this section still holds with the Stage 11.0 resources, and no level value changed.
 

@@ -873,7 +873,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
   regionTwo({
     id: 24,
     slug: 'xaugor',
-    name: 'Xaugor',
+    name: 'Xaugora',
     designation: 'XG-66x',
     worldType: 'metallic',
     distanceLy: 270.9,

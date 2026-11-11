@@ -152,7 +152,7 @@ const TABLE = [
     'mordraxite',
   ],
   [
-    'Xaugor',
+    'Xaugora',
     'XG-66x',
     'metallic',
     270.9,

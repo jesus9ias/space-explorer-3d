@@ -149,14 +149,8 @@ export const EARTH_LOOK: WorldLook = {
   atmosphere: '#7fb4ff',
 };
 
-/** The unknown world beyond the wormhole. It is no planet of the campaign yet. */
-export const BEYOND_LOOK: WorldLook = {
-  baseLevelId: 8,
-  seed: 77,
-  seaLevel: 0.02,
-  palette: ['#1a0a38', '#4a1f80', '#b04ac0', '#e07a9a', '#3a2a5a', '#ffe8f4'],
-  atmosphere: '#c070ff',
-};
+/** The world beyond the wormhole: Umbra, the first of the frontier (spec 8.1, 18.9). */
+export const BEYOND_LEVEL_ID = 13;
 
 export const VERDANIA_LEVEL_ID = 1;
 export const TERMINUS_LEVEL_ID = 12;

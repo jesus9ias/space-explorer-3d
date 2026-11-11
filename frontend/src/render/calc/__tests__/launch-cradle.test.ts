@@ -4,8 +4,8 @@ import { LAUNCH, LAUNCH_SECONDS } from '../../../content/launch';
 import { cradleRelease, gangwayOut } from '../launch-view';
 
 const FULL = LAUNCH_SECONDS;
-/** The short launch of a restart: door open and lights green (D-45). */
-const SHORT = LAUNCH.exitSeconds + 1;
+/** The short launch of a restart enters the timeline with the door open (D-45, D-46). */
+const SHORT = 3;
 const thirdGreen = LAUNCH.doorSeconds + LAUNCH.lightSeconds * LAUNCH.lights;
 const exitStart = FULL - LAUNCH.exitSeconds;
 
@@ -30,8 +30,9 @@ describe('T-RENDER: the arms of the cradle', () => {
     expect(cradleRelease((thirdGreen + exitStart) / 2, FULL)).toBeGreaterThan(0);
   });
 
-  it('are already open on the short launch', () => {
-    expect(cradleRelease(0, SHORT)).toBe(1);
+  it('open before the exit of the short launch too', () => {
+    expect(cradleRelease(0, SHORT)).toBeLessThan(1);
+    expect(cradleRelease(SHORT - LAUNCH.exitSeconds, SHORT)).toBe(1);
   });
 });
 

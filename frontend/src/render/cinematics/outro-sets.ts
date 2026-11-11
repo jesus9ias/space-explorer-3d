@@ -13,6 +13,9 @@ const HOLE_RADIUS = 620;
 /** The ship's heading before it turns toward the wormhole. */
 const SIDEWAYS = 1.35;
 const WAY_UP = 40;
+/** The wormhole's light on the hull, once it is open. */
+const HOLE_LIGHT_COLOR = 0x9b7bff;
+const HOLE_LIGHT_LEVEL = 3;
 
 /** The wormhole by the ship, for its opening, the pass along the ship, the turn and the entry. */
 export function createWormholeSet(world: LevelConfig, planetDetail: number): CinematicSet {
@@ -32,8 +35,18 @@ export function createWormholeSet(world: LevelConfig, planetDetail: number): Cin
   mouth.add(hole.group);
   scene.add(mouth);
 
+  // The violet light of the open mouth, which falls on the ship from where the mouth is.
+  const holeLight = new THREE.DirectionalLight(HOLE_LIGHT_COLOR, 0);
+  holeLight.position.copy(mouth.position);
+  scene.add(holeLight, holeLight.target);
+
   const ship = createMothershipModel();
   scene.add(ship.group);
+
+  const setOpen = (open: number) => {
+    hole.setOpen(open);
+    holeLight.intensity = open * HOLE_LIGHT_LEVEL;
+  };
 
   return {
     scene,
@@ -44,7 +57,7 @@ export function createWormholeSet(world: LevelConfig, planetDetail: number): Cin
       ship.update(seconds);
       switch (shot) {
         case 'outro-wormhole': {
-          hole.setOpen(smoothstep(progress, 0.05, 0.75));
+          setOpen(smoothstep(progress, 0.05, 0.75));
           ship.group.position.set(0, 0, 0);
           ship.group.scale.setScalar(1);
           ship.group.rotation.y = SIDEWAYS;
@@ -56,20 +69,21 @@ export function createWormholeSet(world: LevelConfig, planetDetail: number): Cin
           return 0;
         }
         case 'outro-ready': {
-          // Along the ship, from its tail to its nose, with the open wormhole waiting ahead.
-          hole.setOpen(1);
+          // Close along the ship, from its tail to its nose at the height of its windows, with the
+          // open wormhole waiting ahead.
+          setOpen(1);
           ship.group.position.set(0, 0, 0);
           ship.group.scale.setScalar(1);
           ship.group.rotation.y = SIDEWAYS;
           aim(
             camera,
-            between([-230, 130, -170], [190, 110, -150], smoothstep(progress, 0, 1)),
-            between([0, 0, 0], [0, WAY_UP, 900], smoothstep(progress, 0.3, 1)),
+            between([-150, 32, -115], [120, 26, -95], smoothstep(progress, 0, 1)),
+            between([0, 12, 0], [0, WAY_UP, 900], smoothstep(progress, 0.3, 1)),
           );
           return 0;
         }
         case 'outro-turn': {
-          hole.setOpen(1);
+          setOpen(1);
           ship.group.position.set(0, 0, 0);
           ship.group.scale.setScalar(1);
           ship.group.rotation.y = easeBetween(SIDEWAYS, 0, progress);
@@ -82,7 +96,7 @@ export function createWormholeSet(world: LevelConfig, planetDetail: number): Cin
         }
         case 'outro-entry': {
           const entry = wormholeEntry(progress);
-          hole.setOpen(entry.holeOpen);
+          setOpen(entry.holeOpen);
           ship.group.rotation.y = 0;
           ship.group.visible = entry.scale > 0;
           ship.group.position.set(0, WAY_UP * entry.travel, HOLE_DISTANCE * entry.travel);
@@ -105,10 +119,19 @@ const ROCK_COUNT = 26;
 const ROCK_SHAPES = 6;
 const ROCK_DRIFT = 3;
 const BEYOND_PLANET_SPIN = 0.02;
-const PIRATE_TRAVEL = 1200;
-const PIRATE_START = -600;
+/** A wing of pirates crosses the picture from left to right, close by the camera. */
+const PIRATE_TRAVEL = 1000;
+const PIRATE_START = -500;
+const PIRATE_SCALE = 4.5;
+const PIRATE_WING: readonly (readonly [number, number, number])[] = [
+  [0, 0, 0],
+  [-70, -20, -40],
+  [-70, 25, 40],
+];
+const PIRATE_Y = 10;
+const PIRATE_Z = -80;
 
-/** The region beyond: a world no one has seen, and the dangers that come with it. */
+/** The region beyond: the first world of the frontier, and the dangers that come with it. */
 export function createBeyondSet(world: LevelConfig, planetDetail: number): CinematicSet {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x03010a);
@@ -136,11 +159,12 @@ export function createBeyondSet(world: LevelConfig, planetDetail: number): Cinem
     };
   });
 
-  const pirates = [0, 1].map((kind) => {
-    const pirate = createPirateModel(kind);
-    pirate.scale.setScalar(3);
+  const pirates = PIRATE_WING.map((offset, i) => {
+    const pirate = createPirateModel(i % 2);
+    pirate.scale.setScalar(PIRATE_SCALE);
+    pirate.rotation.y = Math.PI / 2;
     scene.add(pirate);
-    return pirate;
+    return { pirate, offset };
   });
 
   return {
@@ -154,12 +178,10 @@ export function createBeyondSet(world: LevelConfig, planetDetail: number): Cinem
         mesh.rotation.y += spin.y * seconds;
         mesh.position.z += ROCK_DRIFT * seconds;
       }
-      const travelled = progress * PIRATE_TRAVEL;
-      pirates.forEach((pirate, i) => {
-        const side = i === 0 ? 1 : -1;
-        pirate.position.set(side * (PIRATE_START + travelled), 24 - i * 46, -90 - i * 60);
-        pirate.rotation.y = (side * Math.PI) / 2;
-      });
+      const travelled = PIRATE_START + progress * PIRATE_TRAVEL;
+      for (const { pirate, offset } of pirates) {
+        pirate.position.set(travelled + offset[0], PIRATE_Y + offset[1], PIRATE_Z + offset[2]);
+      }
       aim(camera, between([0, 18, 120], [24, 8, 92], smoothstep(progress, 0, 1)), [40, -6, -300]);
     },
   };

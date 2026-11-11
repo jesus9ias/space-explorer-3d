@@ -77,10 +77,17 @@ export function lightLevel(progress: number, threshold: number): number {
 }
 
 const SIGNAL_LIGHTS = 3;
+/** Keeps a sum of tenths from falling a hair short of the last light. */
+const LIGHT_EPSILON = 0.001;
+
+/** How many of a row of lights are on, one more at each equal step of the progress. */
+export function lightsOn(progress: number, count: number): number {
+  return Math.min(count, Math.floor(clamp01(progress) * (count + LIGHT_EPSILON)));
+}
 
 /** How many lights of the bay's signal are green. */
 export function signalGreens(progress: number): number {
-  return Math.min(SIGNAL_LIGHTS, Math.floor(clamp01(progress) * (SIGNAL_LIGHTS + 0.001)));
+  return lightsOn(progress, SIGNAL_LIGHTS);
 }
 
 /** A value that moves from one end to the other and eases in and out. */

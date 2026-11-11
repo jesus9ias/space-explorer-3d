@@ -13,8 +13,8 @@ describe('T-CINEMA: lights that come on in sequence', () => {
   it('come on one by one, never going back', () => {
     let last = 0;
     const seen = new Set<number>();
-    for (let k = 0; k <= 1; k += 0.001) {
-      const on = lightsOn(k, 12);
+    for (let i = 0; i <= 1000; i++) {
+      const on = lightsOn(i / 1000, 12);
       expect(Number.isInteger(on)).toBe(true);
       expect(on).toBeGreaterThanOrEqual(last);
       expect(on - last).toBeLessThanOrEqual(1);

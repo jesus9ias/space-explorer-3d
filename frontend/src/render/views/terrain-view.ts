@@ -12,11 +12,12 @@ import {
   type VertexRange,
 } from '../calc/patch';
 import type { PatchRequest } from '../patch-worker';
-import type { View } from '../frame';
+import { RENDER_ORDER, type View } from '../frame';
 
 const PATCH_SIZE = 400;
 const DEFAULT_PATCH_RESOLUTION = 180;
-const RECENTER_MARGIN = 90;
+// Rebuilt once the lander is 60 m off center, so its opaque disc never ends near the lander.
+const RECENTER_MARGIN = 140;
 const SHOW_BELOW_ALTITUDE = 320;
 const FADE_SECONDS = 2;
 const WATER_SEGMENTS = 40;
@@ -65,8 +66,9 @@ export function createTerrainView(
   });
   const terrain = new THREE.Mesh(geometry, terrainMaterial);
   terrain.frustumCulled = false;
-  terrain.visible = false;
-  terrain.renderOrder = 1;
+  // Visible from the start, at opacity 0, so that the renderer compiles its material before the
+  // mission rather than at 320 m (spec 10.1).
+  terrain.renderOrder = RENDER_ORDER.terrain;
   group.add(terrain);
 
   // The water plane uses the same edge fade as the terrain.
@@ -97,8 +99,7 @@ export function createTerrainView(
   });
   const water = new THREE.Mesh(waterGeometry, waterMaterial);
   water.frustumCulled = false;
-  water.visible = false;
-  water.renderOrder = 2;
+  water.renderOrder = RENDER_ORDER.water;
   group.add(water);
 
   const worker = new Worker(new URL('../patch-worker.ts', import.meta.url), { type: 'module' });
@@ -166,6 +167,7 @@ export function createTerrainView(
     pending = { id: requestId, craters };
     const message: PatchRequest = {
       id: requestId,
+      kind: 'patch',
       level,
       craters: [...craters],
       centerX: x,
@@ -193,6 +195,8 @@ export function createTerrainView(
     },
     update({ state, lander, onPlanet, seconds }) {
       latestCraters = state.craters;
+      terrain.visible = shown;
+      water.visible = shown && level.liquid !== 'none';
       if (!onPlanet) return;
 
       const altitude = lander.y - groundY(level, state.craters, lander.x, lander.z);

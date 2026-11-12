@@ -5,6 +5,7 @@ import type { MissionState } from '../core/mission/types';
 import { interpolatePosition } from './calc/interpolate';
 import type { Frame, View } from './frame';
 import { createAmbienceView } from './views/ambience-view';
+import { createCapView } from './views/cap-view';
 import {
   createCameraView,
   createEffectsView,
@@ -67,12 +68,15 @@ export function createMissionRenderer(
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Render order: sphere and ocean, terrain, water, then overlays (spec 9.3).
+  // Render order: icosphere, cap, ocean, terrain, water, then overlays (spec 9.3).
   const terrain = createTerrainView(level, quality.patchResolution);
   scene.add(terrain.group);
+  const planet = createPlanetView(level, scene, quality.planetDetail);
+  const cap = createCapView(level, planet.group);
   const views: View[] = [
     terrain,
-    createPlanetView(level, scene, quality.planetDetail),
+    planet,
+    cap,
     createObstaclesView(level, scene),
     createFightersView(level, scene),
     createLaunchBayView(scene),
@@ -121,6 +125,7 @@ export function createMissionRenderer(
     dispose() {
       window.removeEventListener('resize', resize);
       terrain.dispose();
+      cap.dispose();
       // Every level builds its own scene, so a finished one must give all of it back.
       scene.traverse((object) => {
         if (object instanceof THREE.Mesh || object instanceof THREE.Points) {

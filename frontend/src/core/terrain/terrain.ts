@@ -113,6 +113,21 @@ export function craterDepth(craters: readonly Crater[], x: number, z: number): n
   return depth;
 }
 
+/**
+ * The direction of the sphere that a local point maps to, through the tangent frame of the
+ * landing point (spec 9.2). The sphere, its cap and the patch all sample it.
+ */
+export function groundDirection(level: LevelConfig, x: number, z: number): Vec3 {
+  const { base, u, v } = fieldOf(level);
+  const dx = x / level.radius;
+  const dz = z / level.radius;
+  return normalize([
+    base[0] + u[0] * dx + v[0] * dz,
+    base[1] + u[1] * dx + v[1] * dz,
+    base[2] + u[2] * dx + v[2] * dz,
+  ]);
+}
+
 /** Ground height in metres at a local point, craters included. */
 export function groundY(
   level: LevelConfig,
@@ -120,16 +135,9 @@ export function groundY(
   x: number,
   z: number,
 ): number {
-  const { noise2, noise3, base, u, v } = fieldOf(level);
-  const dx = x / level.radius;
-  const dz = z / level.radius;
-  const direction = normalize([
-    base[0] + u[0] * dx + v[0] * dz,
-    base[1] + u[1] * dx + v[1] * dz,
-    base[2] + u[2] * dx + v[2] * dz,
-  ]);
+  const { noise2, noise3 } = fieldOf(level);
   return (
-    heightFromNoise(noise3, level, direction) * level.amp +
+    heightFromNoise(noise3, level, groundDirection(level, x, z)) * level.amp +
     noise2(x * DETAIL_LARGE.frequency, z * DETAIL_LARGE.frequency) * DETAIL_LARGE.amplitude +
     noise2(x * DETAIL_SMALL.frequency, z * DETAIL_SMALL.frequency) * DETAIL_SMALL.amplitude -
     craterDepth(craters, x, z)

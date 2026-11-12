@@ -8,12 +8,15 @@ import { hexToLinear } from '../calc/color-ramp';
 import { interpolatePosition } from '../calc/interpolate';
 import { bayDistance, cradleRelease, distanceToFly, gangwayOut } from '../calc/launch-view';
 import { planetOrbitOffset } from '../calc/orbit-view';
+import { planetFrame } from '../calc/planet-anchor';
 import type { View } from '../frame';
 import { createLaunchBayModel } from '../models/launch-bay';
 import { createAsteroidGeometries, createPirateModel } from '../models/obstacles';
 import { createPlanetModel } from '../models/planet';
 
-const TERRAIN_SINK = 15;
+// The planet sinks under the patch, and the icosphere further under the cap (spec 9.3).
+const PATCH_SINK = 5;
+const SPHERE_SINK = 8;
 const STAR_COUNT = 3000;
 const STAR_DISTANCE = 15000;
 const ORBIT_FOG = { near: 100000, far: 200000 };
@@ -26,27 +29,51 @@ const SIGNAL_GREEN_LEVEL = 2.5;
 const SIGNAL_GREEN_SIZE = 1.15;
 const NIGHT_LIGHT = 0.45;
 
-/** The planet: far away in orbit, then under the terrain patch (spec 9.3). */
+export interface PlanetView extends View {
+  /** The planet's group, which the cap joins (spec 9.2). */
+  group: THREE.Group;
+}
+
+/** The planet: far away in orbit, then anchored under the lander, beneath the patch (spec 9.3). */
 export function createPlanetView(
   level: LevelConfig,
   scene: THREE.Scene,
   planetDetail?: number,
-): View {
-  const { group, atmosphereMaterial } = createPlanetModel(level, planetDetail);
+): PlanetView {
+  const { group, atmosphereMaterial, surface, atmosphere } = createPlanetModel(level, planetDetail);
   scene.add(group);
+  const orbitQuaternion = group.quaternion.clone();
+  const basis = new THREE.Matrix4();
+  const right = new THREE.Vector3();
+  const up = new THREE.Vector3();
+  const forward = new THREE.Vector3();
   return {
+    group,
     update({ state, lander, onPlanet, terrainFade }) {
       if (!onPlanet) {
         const progress = Math.min(1, state.orbit.distance / state.orbit.goal);
         const offset = planetOrbitOffset(lander.x, lander.y, progress, level.radius);
         group.position.set(offset.x, offset.y, offset.z);
-        group.visible = true;
+        group.quaternion.copy(orbitQuaternion);
+        surface.position.y = 0;
+        surface.visible = true;
+        atmosphere.visible = true;
         atmosphereMaterial.uniforms.opacity!.value = 1;
         return;
       }
       const air = atmosphereAt(lander.y, state.constants.START_ALTITUDE);
-      group.position.set(0, -level.radius - TERRAIN_SINK * terrainFade, 0);
-      group.visible = air.planetVisible;
+      // The tangent point follows the lander, so the sphere agrees with the flat world there.
+      const frame = planetFrame(level, lander.x, lander.z);
+      basis.makeBasis(
+        right.set(...frame.right),
+        up.set(...frame.up),
+        forward.set(...frame.forward),
+      );
+      group.quaternion.setFromRotationMatrix(basis.transpose());
+      group.position.set(lander.x, -level.radius - PATCH_SINK * terrainFade, lander.z);
+      surface.position.y = -SPHERE_SINK;
+      surface.visible = air.planetVisible;
+      atmosphere.visible = air.planetVisible;
       atmosphereMaterial.uniforms.opacity!.value = air.shellOpacity;
     },
   };

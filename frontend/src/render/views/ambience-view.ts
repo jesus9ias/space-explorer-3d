@@ -2,11 +2,10 @@ import * as THREE from 'three';
 import type { LevelConfig } from '../../content/types';
 import { WORLD_LOOKS } from '../../content/worlds';
 import { ambienceOpacity, softDotPixels, wrapAround } from '../calc/ambience';
-import type { View } from '../frame';
+import { RENDER_ORDER, type View } from '../frame';
 
 const BOX_SIZE = 70;
 const BOX_HEIGHT = 40;
-const RENDER_ORDER = 3;
 const DOT_PIXELS = 16;
 
 /** The air of the world: particles in a box that follows the lander (spec 9.1). */
@@ -49,7 +48,7 @@ export function createAmbienceView(
   });
   const points = new THREE.Points(geometry, material);
   points.frustumCulled = false;
-  points.renderOrder = RENDER_ORDER;
+  points.renderOrder = RENDER_ORDER.overlay;
   points.visible = false;
   scene.add(points);
 

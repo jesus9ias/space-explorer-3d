@@ -1,10 +1,9 @@
 import * as THREE from 'three';
-
-const OVERLAY_ORDER = 3;
+import { RENDER_ORDER } from '../frame';
 
 /** Transparent overlays draw after the terrain and water, which are transparent too (spec 9.3). */
 function overlay(mesh: THREE.Mesh): THREE.Mesh {
-  mesh.renderOrder = OVERLAY_ORDER;
+  mesh.renderOrder = RENDER_ORDER.overlay;
   mesh.visible = false;
   return mesh;
 }
@@ -116,7 +115,7 @@ export function createFireball(reducedFlash = false): Fireball {
   );
   const puffs = Array.from({ length: PUFFS }, (_, i) => {
     const mesh = new THREE.Mesh(geometry, materials[i % materials.length]);
-    mesh.renderOrder = OVERLAY_ORDER;
+    mesh.renderOrder = RENDER_ORDER.overlay;
     group.add(mesh);
     return { mesh, direction: new THREE.Vector3(), speed: 0, size: 0 };
   });

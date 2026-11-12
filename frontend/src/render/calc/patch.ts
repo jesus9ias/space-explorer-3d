@@ -60,13 +60,23 @@ function setVertex(patch: PatchArrays, grid: Grid, row: number, column: number):
   patch.positions[i * 3 + 1] = y;
   patch.positions[i * 3 + 2] = z;
 
+  patch.colors.set(groundColor(level, craters, palette, x, z, y), i * 4);
+  patch.colors[i * 4 + 3] = edgeAlpha(localX, localZ, size);
+}
+
+/** The ramp's color at a ground height, darkened toward rock where a crater was dug. */
+export function groundColor(
+  level: LevelConfig,
+  craters: readonly Crater[],
+  palette: readonly Rgb[],
+  x: number,
+  z: number,
+  y: number,
+): Rgb {
   const [r, g, b] = rampColor(y / level.amp, level.seaLevel, palette);
   const rock = palette[ROCK_INDEX]!;
   const dug = Math.min(1, craterDepth(craters, x, z) / CRATER_COLOR_DEPTH);
-  patch.colors[i * 4] = r + (rock[0] - r) * dug;
-  patch.colors[i * 4 + 1] = g + (rock[1] - g) * dug;
-  patch.colors[i * 4 + 2] = b + (rock[2] - b) * dug;
-  patch.colors[i * 4 + 3] = edgeAlpha(localX, localZ, size);
+  return [r + (rock[0] - r) * dug, g + (rock[1] - g) * dug, b + (rock[2] - b) * dug];
 }
 
 function setNormal(patch: PatchArrays, grid: Grid, row: number, column: number): void {

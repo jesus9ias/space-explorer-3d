@@ -46,6 +46,16 @@ export interface ShotTiming {
 }
 
 export const CINEMATIC_FADE_MS = 700;
+/**
+ * Whether a cinematic builds every set before it can draw, behind the dark picture. The intro
+ * shows its title as soon as that set is built, and builds the rest while the title waits for
+ * Begin. An ending plays on a clock, and building a set while it plays stalls it (spec 8).
+ */
+export const CINEMATIC_WAITS_FOR_ALL: Record<CinematicKind, boolean> = {
+  intro: false,
+  outro: true,
+  final: true,
+};
 /** Under reduced motion each shot is one picture, taken this far along it (spec 8.1). */
 export const STILL_PROGRESS = 0.6;
 

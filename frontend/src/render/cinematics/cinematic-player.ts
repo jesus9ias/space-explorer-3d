@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {
   BEYOND_LEVEL_ID,
   CINEMATIC_FADE_MS,
+  CINEMATIC_WAITS_FOR_ALL,
   EARTH_LOOK,
   FINAL_WORLD_LEVEL_ID,
   INTRO_MINERAL,
@@ -96,9 +97,10 @@ const BUILDERS: Record<CinematicKind, readonly Builder[]> = {
 const nextTask = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 
 /**
- * Builds the first set of a cinematic, the one of its first shot, and can draw as soon as it is
- * built. The other sets are built behind it, in the order they play, and a shot whose set is not
- * ready yet is black until it is (spec 8).
+ * Builds the first set of a cinematic, the one of its first shot. The intro can draw as soon as it
+ * is built, and builds the other sets behind it in the order they play, so a shot whose set is not
+ * ready yet is black until it is. An ending builds them all first, so that nothing is built while
+ * it plays (spec 8).
  */
 export async function createCinematicPlayer(
   kind: CinematicKind,
@@ -112,6 +114,17 @@ export async function createCinematicPlayer(
   renderer.localClippingEnabled = true;
 
   const camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, 1, 30000);
+  // Sized to the window from the start, so that the sets are drawn at the size they will play at
+  // and showing the canvas does not reallocate its drawing buffer.
+  let size = { width: 0, height: 0 };
+  const resize = (width: number, height: number) => {
+    camera.aspect = width / Math.max(1, height);
+    camera.updateProjectionMatrix();
+    if (width === size.width && height === size.height) return;
+    size = { width, height };
+    renderer.setSize(width, height, false);
+  };
+  resize(window.innerWidth, window.innerHeight);
   const detail = Math.min(options.planetDetail, MAX_PLANET_DETAIL);
 
   const sets = new Map<CinematicShot, CinematicSet>();
@@ -119,6 +132,13 @@ export async function createCinematicPlayer(
   const build = ([shots, create]: Builder) => {
     const set = create(detail);
     renderer.compile(set.scene, camera);
+    // Each shot drawn once out of sight, so that the graphics card takes in its geometry now and
+    // not on its first picture, which stalled for up to 347 ms (spec 8).
+    for (const shot of shots) {
+      set.draw({ shot, progress: 0, seconds: 0, camera });
+      renderer.render(set.scene, camera);
+    }
+    renderer.clear();
     for (const shot of shots) sets.set(shot, set);
   };
   const disposeSets = () => {
@@ -138,13 +158,15 @@ export async function createCinematicPlayer(
   const [first, ...rest] = BUILDERS[kind];
   await nextTask();
   build(first!);
-  void (async () => {
+  const buildRest = async () => {
     for (const builder of rest) {
       await nextTask();
       if (disposed) return;
       build(builder);
     }
-  })();
+  };
+  if (CINEMATIC_WAITS_FOR_ALL[kind]) await buildRest();
+  else void buildRest();
 
   // The fades are one flat color drawn over the picture.
   const coverMaterial = new THREE.MeshBasicMaterial({
@@ -192,11 +214,7 @@ export async function createCinematicPlayer(
         renderer.render(cover, coverCamera);
       }
     },
-    resize(width, height) {
-      renderer.setSize(width, height, false);
-      camera.aspect = width / Math.max(1, height);
-      camera.updateProjectionMatrix();
-    },
+    resize,
     dispose() {
       disposed = true;
       disposeSets();

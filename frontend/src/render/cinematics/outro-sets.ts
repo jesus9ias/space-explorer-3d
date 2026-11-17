@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { LevelConfig } from '../../content/types';
 import { smoothstep } from '../calc/camera';
-import { easeBetween, wormholeEntry } from '../calc/cinematic';
+import { easeBetween, homeWormhole, wormholeEntry } from '../calc/cinematic';
 import { createMothershipModel } from '../models/mothership';
 import { createAsteroidGeometries, createPirateModel } from '../models/obstacles';
 import { createPlanetModel } from '../models/planet';
@@ -16,6 +16,8 @@ const WAY_UP = 40;
 /** The wormhole's light on the hull, once it is open. */
 const HOLE_LIGHT_COLOR = 0x9b7bff;
 const HOLE_LIGHT_LEVEL = 3;
+/** The light of the wormhole home, once its violet has turned warm (spec 8.2). */
+const HOLE_LIGHT_WARM = new THREE.Color(0xffe0b0);
 
 /** The wormhole by the ship, for its opening, the pass along the ship, the turn and the entry. */
 export function createWormholeSet(world: LevelConfig, planetDetail: number): CinematicSet {
@@ -107,6 +109,24 @@ export function createWormholeSet(world: LevelConfig, planetDetail: number): Cin
             HOLE_DISTANCE,
           ]);
           return entry.flash;
+        }
+        case 'final-wormhole-home': {
+          // It opens, its violet turns to a warm white, and it takes the ship home.
+          const home = homeWormhole(progress);
+          const entry = wormholeEntry(home.entry);
+          setOpen(home.entry > 0 ? entry.holeOpen : home.open);
+          hole.setWarmth(home.warmth);
+          holeLight.color.setHex(HOLE_LIGHT_COLOR).lerp(HOLE_LIGHT_WARM, home.warmth);
+          ship.group.rotation.y = 0;
+          ship.group.visible = entry.scale > 0;
+          ship.group.position.set(0, WAY_UP * entry.travel, HOLE_DISTANCE * entry.travel);
+          ship.group.scale.set(entry.scale, entry.scale, entry.scale * entry.stretch);
+          aim(camera, between([-260, 90, -380], [-60, 60, -200], smoothstep(progress, 0, 0.8)), [
+            0,
+            WAY_UP,
+            HOLE_DISTANCE * 0.6,
+          ]);
+          return home.entry > 0 ? entry.flash : 0;
         }
         default:
           return 0;

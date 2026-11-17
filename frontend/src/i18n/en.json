@@ -328,6 +328,7 @@
     "achievements": "Achievements",
     "replayIntro": "Replay intro",
     "replayEnding": "Replay ending",
+    "replayFinal": "Replay final ending",
     "campaign": "Campaign",
     "progress": "{{done}} of {{total}} planets completed · {{stars}} of {{maxStars}} stars",
     "progressShort": "{{done}} / {{total}}",
@@ -584,6 +585,17 @@
     "line3": "New planets to explore, new dangers, but also new chances to save the future of Earth.",
     "line4": "For what you have achieved, you are reassigned. Once again we trust you with the future of everyone.",
     "line5": "There is still time…"
+  },
+  "final": {
+    "line1": "Explorer, this is Central Command. Confirmed: the Warlord has fallen, and the key is on board.",
+    "line2": "The Xaugork ships are pulling back. No one will block our way again.",
+    "line3": "The minerals you gathered will give Earth back its energy for generations. Thank you, explorer.",
+    "line4": "It is time to come home. Rest now: you have earned it.",
+    "line5": "Welcome home, explorer. Thanks to you, the future of Earth is secure for a long time to come.",
+    "line6": "But this is not the end…",
+    "line7": "The universe is vast, and there is still so much to explore.",
+    "line8": "Rest, explorer. Soon we will need you again.",
+    "theEnd": "The End"
   },
   "congratulations": {
     "title": "Congratulations!",

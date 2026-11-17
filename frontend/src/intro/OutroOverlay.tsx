@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   OUTRO_CREDITS_MS,
@@ -7,6 +7,7 @@ import {
   type MontageCaption,
 } from '../content/cinematics';
 import type { CreditEntry } from '../content/credits';
+import { CreditsRoll } from './CreditsRoll';
 import { IntroScene } from './IntroScene';
 import type { OutroView } from './outro-view';
 import { typedText } from './timeline';
@@ -74,28 +75,7 @@ export function OutroOverlay({
         </section>
       )}
 
-      {view.phase === 'credits' && (
-        <section
-          className="credits"
-          data-testid="credits"
-          aria-label={t('credits.label')}
-          style={{ '--credits-ms': `${OUTRO_CREDITS_MS}ms` } as CSSProperties}
-        >
-          <div className="credits__roll">
-            <h2 className="credits__title">{t('app.title')}</h2>
-            <dl className="credits__list">
-              {credits.map(({ label, value }) => (
-                <div key={label} className="credits__entry">
-                  <dt>{t(`credits.${label}`)}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="credits__note">{t('credits.generated')}</p>
-            <p className="credits__thanks">{t('credits.thanks')}</p>
-          </div>
-        </section>
-      )}
+      {view.phase === 'credits' && <CreditsRoll credits={credits} durationMs={OUTRO_CREDITS_MS} />}
 
       {view.phase === 'message' && (
         <section key={view.line} className="transmission" role="log" aria-live="polite">

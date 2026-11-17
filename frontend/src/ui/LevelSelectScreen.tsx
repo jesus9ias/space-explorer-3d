@@ -23,6 +23,8 @@ interface LevelSelectScreenProps {
   onReplayIntro?: () => void;
   /** Only once the last level has been completed. */
   onReplayOutro?: () => void;
+  /** Only once the game is complete (spec 8.2). */
+  onReplayFinal?: () => void;
   onLanguageChange(language: Language): void;
   /** Only once Region II is open (spec 18.2). */
   regions?: readonly RegionTabView[];
@@ -204,6 +206,7 @@ export function LevelSelectScreen({
   onAchievements,
   onReplayIntro,
   onReplayOutro,
+  onReplayFinal,
   onLanguageChange,
   regions,
   onRegionChange,
@@ -286,6 +289,12 @@ export function LevelSelectScreen({
             <button type="button" className="button button--quiet" onClick={onReplayOutro}>
               <Icon name="replay" />
               {t('select.replayEnding')}
+            </button>
+          )}
+          {onReplayFinal && (
+            <button type="button" className="button button--quiet" onClick={onReplayFinal}>
+              <Icon name="replay" />
+              {t('select.replayFinal')}
             </button>
           )}
         </div>

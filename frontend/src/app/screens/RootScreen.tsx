@@ -28,6 +28,7 @@ import { newAchievements, recordExplosion, type CompletedRun } from '../../meta/
 import { slotsFor, toggleLoadout } from '../../meta/loadout';
 import {
   commitMission,
+  isGameComplete,
   markIntroSeen,
   markTransmissionSeen,
   resetProgress,
@@ -67,6 +68,7 @@ import { loadoutView, ownedLoadout, resourcesWithLoadout } from '../viewmodels/s
 import { CinematicBackdrop, prefersReducedMotion, useCinematicPlayer } from './cinematic';
 import { IntroContainer } from './IntroContainer';
 import type { OutroStart } from '../outro-state';
+import { FinalContainer } from './FinalContainer';
 import { OutroContainer } from './OutroContainer';
 import { StorageContainer } from './StorageContainer';
 import { useAchievementToasts } from './use-achievement-toasts';
@@ -152,6 +154,8 @@ export function RootScreen({
         : INITIAL_ROUTE;
   const [current, dispatch] = useReducer(route, initial);
   const congratulationsDue = useRef(false);
+  // The first commit of the wormhole key leads into the final ending (spec 8.2).
+  const finalDue = useRef(false);
   // The loadout being chosen in the briefing. It is saved on Launch (spec 10.2).
   const [draftLoadout, setDraftLoadout] = useState(save.loadout);
   const [selectedRegion, setSelectedRegion] = useState<Region | null>(null);
@@ -167,6 +171,8 @@ export function RootScreen({
   const [outro, setOutro] = useState<OutroStart | null>(null);
   const closeOutro = useCallback(() => setOutro(null), []);
   const inEnding = current.screen === 'congratulations' || outro !== null;
+  const [finalOpen, setFinalOpen] = useState(startCinematic === 'final');
+  const closeFinal = useCallback(() => setFinalOpen(false), []);
 
   const { maxPixelRatio, planetDetail } = QUALITY_PRESETS[save.settings.quality];
   const { reducedFlash } = save.settings;
@@ -176,6 +182,7 @@ export function RootScreen({
   );
   // It lives here, because its canvas goes from the congratulations to the overlay of the ending.
   const outroCinematic = useCinematicPlayer('outro', inEnding ? cinematicOptions : null);
+  const finalCinematic = useCinematicPlayer('final', finalOpen ? cinematicOptions : null);
 
   // The clock goes on with the montage, and the button goes to the credits. Neither skips the surprise.
   const leaveCongratulations = useCallback((start: OutroStart) => {
@@ -206,9 +213,9 @@ export function RootScreen({
   const outroOpen = outro !== null;
   const congratulationsOpen = current.screen === 'congratulations';
   useEffect(() => {
-    if (inMission || outroOpen) return;
+    if (inMission || outroOpen || finalOpen) return;
     audio?.playTrack(introOpen ? null : congratulationsOpen ? 'farewell' : 'menu');
-  }, [audio, inMission, introOpen, outroOpen, congratulationsOpen]);
+  }, [audio, inMission, introOpen, outroOpen, finalOpen, congratulationsOpen]);
 
   if (!webgl2) return <NoWebGLMessage />;
 
@@ -286,6 +293,7 @@ export function RootScreen({
       const { before, after } = saveAndAnnounce((previous) =>
         commitMission(previous, levelId, ending, items, { run, date, frontier }),
       );
+      finalDue.current = !before.frontier.wormholeKey && after.frontier.wormholeKey;
       setSummary(
         ending === 'COMPLETE' && run
           ? completeSummaryView(before, after, levelId, items, run.result)
@@ -316,8 +324,13 @@ export function RootScreen({
             onExit={() => {
               dispatch({ type: 'exitMission', firstFinalCompletion: congratulationsDue.current });
               congratulationsDue.current = false;
+              if (finalDue.current) setFinalOpen(true);
+              finalDue.current = false;
             }}
-            onReplay={() => dispatch({ type: 'replay' })}
+            onReplay={() => {
+              finalDue.current = false;
+              dispatch({ type: 'replay' });
+            }}
             onNextPlanet={nextLevel(levelId) ? () => dispatch({ type: 'nextPlanet' }) : undefined}
           />
         </Suspense>
@@ -367,6 +380,7 @@ export function RootScreen({
         onAchievements={() => dispatch({ type: 'openAchievements' })}
         onReplayIntro={() => setIntroOpen(true)}
         {...(lastLevelDone && { onReplayOutro: () => setOutro('replay') })}
+        {...(isGameComplete(save) && { onReplayFinal: () => setFinalOpen(true) })}
         onLanguageChange={changeLanguage}
       />
       {outro && (
@@ -377,6 +391,16 @@ export function RootScreen({
           reducedMotion={cinematics && prefersReducedMotion()}
           audio={audio}
           onClose={closeOutro}
+        />
+      )}
+      {finalOpen && (
+        <FinalContainer
+          cinematic={finalCinematic}
+          credits={credits}
+          reducedMotion={cinematics && prefersReducedMotion()}
+          silent={save.settings.musicVolume === 0}
+          audio={audio}
+          onClose={closeFinal}
         />
       )}
       {introOpen && (

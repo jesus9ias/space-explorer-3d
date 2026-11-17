@@ -79,7 +79,8 @@ export type TrackId =
   | 'siege'
   | 'warlord'
   | 'outro'
-  | 'farewell';
+  | 'farewell'
+  | 'homecoming';
 
 export type Liquid = 'none' | 'water' | 'acid' | 'lava';
 

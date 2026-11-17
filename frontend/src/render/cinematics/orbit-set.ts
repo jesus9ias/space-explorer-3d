@@ -215,7 +215,8 @@ export function createOrbitSet(level: LevelConfig, planetDetail: number): Cinema
           );
           return;
         }
-        case 'outro-dock': {
+        case 'outro-dock':
+        case 'final-dock': {
           // In through the door, the arms close, the gangway reaches the hatch, the door closes.
           ship.group.visible = true;
           ship.setGuideLights(1);

@@ -952,7 +952,7 @@ The first commit of the wormhole key ends the game for real (section 18.8, D-66)
 
 1. **The victory.** Three shots above Xaugora, with three lines from Central Command.
 2. **The way home.** Five shots, from the wormhole to the city celebrating, with two lines.
-3. **The credits.** The credits of section 8.1 rise for `FINAL_CREDITS_MS`, 40 s, over the city still celebrating, not over black. That is how the player knows that this time it is the end.
+3. **The credits.** The credits of section 8.1 rise for `FINAL_CREDITS_MS`, 40 s, over the city still celebrating, not over black. That is how the player knows that this time it is the end. A soft shade behind them keeps them readable over the lights.
 4. **The coda.** Later that night, three shots with the last three lines, and then the title card.
 
 **The victory**
@@ -1004,7 +1004,7 @@ The first commit of the wormhole key ends the game for real (section 18.8, D-66)
 - On the result screen of the mission that first commits the key, **Back to missions** leads into the final ending instead of the selector. A later commit of the key leads to the selector as usual (section 18.8).
 - The final ending is an overlay with a **Skip** button, and `Esc` skips too, from the start and also the first time, because there is no surprise to keep (D-66). Skipping ends in the selector.
 - The lines show in the box of the transmission under "Transmission · Central Command", type out at `OUTRO_TYPE_MS_PER_CHARACTER`, and reach assistive technology as in section 8.1. Shots without a line show no box.
-- Music: `homecoming` from the first shot through the credits. It is restrained above Xaugora, grows on the way home, opens fully when Earth appears in `final-arrival`, and resolves under the credits, fading out with them. The coda plays over the intro's track, low, from its first line to the title card, so that the game ends on the music it began with. Line 1 opens with the `transmission` cue, `final-wormhole-home` has the `wormhole` cue, and each burst of fireworks has the soft `firework` cue. When the overlay dissolves, the `menu` track fades in.
+- Music: `homecoming` from the first shot through the credits. It is restrained above Xaugora, grows on the way home, opens fully when Earth appears in `final-arrival`, and resolves under the credits, fading out with them. The coda plays over the intro's track, low, from its first line to the title card, so that the game ends on the music it began with. Line 1 opens with the `transmission` cue, `final-wormhole-home` has the `wormhole` cue, and each burst of fireworks has the soft `firework` cue. When the overlay dissolves, the `menu` track fades in. `homecoming` is kept apart from the tracks of the levels, after all of them, so that their generated seeds stay the same.
 - The clock starts once the 3D picture is ready, as in section 8.1.
 - Under `prefers-reduced-motion` each shot is one still picture, the credits stand still and whole, and the text simply appears. If the 3D drawing is off or cannot be built, the shots play over the cosmos of the intro. The reduced flash setting draws the fireworks and the wormhole without their flashes.
 - **Replay final ending**, in the selector beside Replay ending, is available once the game is complete (section 18.1). It plays the whole final ending, with Skip from the start.

@@ -62,6 +62,30 @@ const COMPOSITIONS: Record<TrackId, Composition> = {
     air: { gain: 0.05, cutoff: 1200 },
     enter: { hat: 4, arp: 8, kick: 8, snare: 16 },
   },
+  // The final ending (spec 8.2): restrained above Xaugora, then opening up on the way home and
+  // resolving under the credits. D major, I-V-vi-IV and then IV-V-I, one layer at a time.
+  homecoming: {
+    bpm: 76,
+    bars: 16,
+    chords: [
+      [50, 57, 62, 66],
+      [45, 57, 61, 64],
+      [47, 54, 62, 66],
+      [43, 55, 59, 62],
+      [43, 55, 59, 64],
+      [45, 57, 61, 64],
+      [50, 57, 62, 66],
+      [50, 57, 62, 69],
+    ],
+    pad: { gain: 0.6, cutoff: 1100 },
+    arp: { every: 0.5, pattern: [0, 2, 3, 2, 1, 2, 3, 2], octave: 12, gain: 0.26, voice: 'bell' },
+    bass: { beats: [0, 2, 2.5], gain: 0.38, octave: -12 },
+    kick: { beats: [0, 2], gain: 0.4 },
+    snare: { beats: [3], gain: 0.14 },
+    hat: { every: 1, gain: 0.035 },
+    air: { gain: 0.03, cutoff: 1800 },
+    enter: { bass: 2, arp: 4, hat: 8, kick: 8, snare: 12 },
+  },
   // Warm and resolved: the story seems to end well. C major, closing on the dominant each time.
   farewell: {
     bpm: 66,

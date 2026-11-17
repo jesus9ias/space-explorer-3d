@@ -36,7 +36,7 @@ describe('T-CINEMA: FinalOverlay', () => {
   it('shows a line of Central Command in the box of the transmission', () => {
     setup(view('story', 0), 1);
     expect(screen.getByTestId('final-line')).toHaveTextContent('the Warlord has fallen');
-    expect(screen.getByText(/Central Command/)).toBeInTheDocument();
+    expect(screen.getByText('Incoming transmission · Central Command')).toBeInTheDocument();
     expect(screen.getByRole('log')).toContainElement(screen.getByTestId('final-line'));
   });
 

@@ -4,8 +4,13 @@ import { beaconLevel, blockLit, starsOut } from '../calc/cinematic';
 
 export interface CityModel {
   group: THREE.Group;
-  /** From fully lit, 0, to dark, 1. */
+  /** From fully lit, 0, to dark, 1. The sky and the stars follow it. */
   setDarkness(darkness: number): void;
+  /**
+   * The sky from dusk, 0, to night, 1, and how visible the stars are, apart from how lit the
+   * city is. Call it after setDarkness.
+   */
+  setSky(night: number, stars: number): void;
   update(seconds: number): void;
 }
 
@@ -162,14 +167,14 @@ const LAMP_FRAGMENT = `
 const LAMP_PROJECTION = 580;
 
 const SKY_FRAGMENT = `
-  uniform float darkness;
+  uniform float night;
   varying vec3 vDirection;
 
   void main() {
     float up = max(0.0, normalize(vDirection).y);
     vec3 dusk = mix(vec3(0.95, 0.46, 0.26), vec3(0.14, 0.13, 0.36), pow(up, 0.45));
-    vec3 night = mix(vec3(0.11, 0.05, 0.07), vec3(0.012, 0.015, 0.04), pow(up, 0.4));
-    gl_FragColor = vec4(mix(dusk, night, darkness), 1.0);
+    vec3 nightSky = mix(vec3(0.11, 0.05, 0.07), vec3(0.012, 0.015, 0.04), pow(up, 0.4));
+    gl_FragColor = vec4(mix(dusk, nightSky, night), 1.0);
   }`;
 
 const SKY_VERTEX = `
@@ -223,10 +228,16 @@ function instanced(
   return mesh;
 }
 
-export function createCityModel(): CityModel {
+export interface CityOptions {
+  /** An open square of this radius at the heart of the city, where the lander lands (spec 8.2). */
+  plaza?: number;
+}
+
+export function createCityModel({ plaza = 0 }: CityOptions = {}): CityModel {
   const group = new THREE.Group();
   const random = sequence(4242);
   const darkness = { value: 0 };
+  const night = { value: 0 };
   const time = { value: 0 };
   const fogColor = { value: new THREE.Color() };
 
@@ -245,6 +256,13 @@ export function createCityModel(): CityModel {
         height: heightAt(x, z, random),
         turn: blockTurn(row, column),
       });
+    }
+  }
+  // The square is cleared after the city is laid out, so that the rest of it stays the same.
+  for (let i = buildings.length - 1; i >= 0; i--) {
+    const b = buildings[i]!;
+    if (plaza > 0 && Math.hypot(b.x, b.z) < plaza + Math.max(b.width, b.depth) / 2) {
+      buildings.splice(i, 1);
     }
   }
 
@@ -378,7 +396,7 @@ export function createCityModel(): CityModel {
   const sky = new THREE.Mesh(
     new THREE.SphereGeometry(SKY_RADIUS, 32, 16),
     new THREE.ShaderMaterial({
-      uniforms: { darkness },
+      uniforms: { night },
       vertexShader: SKY_VERTEX,
       fragmentShader: SKY_FRAGMENT,
       side: THREE.BackSide,
@@ -418,9 +436,15 @@ export function createCityModel(): CityModel {
     group,
     setDarkness(value) {
       darkness.value = value;
+      night.value = value;
       fogColor.value.copy(duskFog).lerp(nightFog, value);
       starMaterial.opacity = starsOut(value);
       lightBeacons();
+    },
+    setSky(value, starLevel) {
+      night.value = value;
+      fogColor.value.copy(duskFog).lerp(nightFog, value);
+      starMaterial.opacity = starLevel;
     },
     update(seconds) {
       time.value += seconds;

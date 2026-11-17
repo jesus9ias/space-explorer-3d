@@ -9,6 +9,7 @@ import { createAudioDirector } from './audio/audio-director';
 import { connectAudioToPage } from './audio/connect-page';
 import { creditsSettings } from './credits-settings';
 import { createWebAudioEngine } from './audio/web-audio-engine';
+import type { CinematicKind } from '../content/cinematics';
 import { readDebugOptions } from './debug';
 import { connectHeldKeys } from './held-keys';
 import { connectModalFocus } from './modal-focus';
@@ -38,7 +39,7 @@ const store = createSaveStore(
 
 let startLevelId: number | undefined;
 let showStyleGuide = false;
-let startCinematic: 'intro' | 'outro' | undefined;
+let startCinematic: CinematicKind | undefined;
 if (import.meta.env.DEV) {
   const debug = readDebugOptions(window.location.search);
   if (debug.mission) startLevelId = debug.level ?? 1;

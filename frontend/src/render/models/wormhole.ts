@@ -4,6 +4,8 @@ export interface WormholeModel {
   group: THREE.Group;
   /** From closed, 0, to fully open, 1. */
   setOpen(open: number): void;
+  /** From its violet, 0, to the warm white of the way home, 1 (spec 8.2). */
+  setWarmth(warmth: number): void;
   update(seconds: number): void;
 }
 
@@ -11,6 +13,8 @@ const DISK_RADIUS = 1;
 const PARTICLES = 900;
 const PARTICLE_INNER = 0.62;
 const PARTICLE_OUTER = 1.45;
+const MATTER_COLOR = new THREE.Color(0x9fc4ff);
+const MATTER_WARM = new THREE.Color(0xffe2b0);
 
 const VERTEX = `
   varying vec2 vPosition;
@@ -22,6 +26,7 @@ const VERTEX = `
 // The far region shows through the middle, ringed by a bright spiral that turns inward.
 const FRAGMENT = `
   uniform float time;
+  uniform float warmth;
   varying vec2 vPosition;
 
   float hash(vec2 p) {
@@ -53,6 +58,8 @@ const FRAGMENT = `
 
     float alpha = max(inside, rim * (0.45 + 0.55 * arms));
     alpha *= 1.0 - smoothstep(0.85, 1.0, radius);
+    vec3 warm = vec3(1.0, 0.86, 0.62) * (0.4 + dot(color, vec3(0.33)));
+    color = mix(color, warm, warmth * (1.0 - inside * 0.5));
     gl_FragColor = vec4(color, alpha);
   }`;
 
@@ -60,10 +67,11 @@ const FRAGMENT = `
 export function createWormholeModel(): WormholeModel {
   const group = new THREE.Group();
   const time = { value: 0 };
+  const warmth = { value: 0 };
   const disk = new THREE.Mesh(
     new THREE.CircleGeometry(DISK_RADIUS, 96),
     new THREE.ShaderMaterial({
-      uniforms: { time },
+      uniforms: { time, warmth },
       vertexShader: VERTEX,
       fragmentShader: FRAGMENT,
       transparent: true,
@@ -85,18 +93,16 @@ export function createWormholeModel(): WormholeModel {
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  const matter = new THREE.Points(
-    geometry,
-    new THREE.PointsMaterial({
-      color: 0x9fc4ff,
-      size: 1.6,
-      sizeAttenuation: false,
-      transparent: true,
-      opacity: 0.8,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-    }),
-  );
+  const matterMaterial = new THREE.PointsMaterial({
+    color: MATTER_COLOR,
+    size: 1.6,
+    sizeAttenuation: false,
+    transparent: true,
+    opacity: 0.8,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  });
+  const matter = new THREE.Points(geometry, matterMaterial);
   group.add(matter);
 
   return {
@@ -104,6 +110,10 @@ export function createWormholeModel(): WormholeModel {
     setOpen(open) {
       group.visible = open > 0;
       group.scale.setScalar(Math.max(open, 1e-3));
+    },
+    setWarmth(value) {
+      warmth.value = value;
+      matterMaterial.color.copy(MATTER_COLOR).lerp(MATTER_WARM, value);
     },
     update(seconds) {
       time.value += seconds;

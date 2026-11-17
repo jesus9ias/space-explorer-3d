@@ -3,6 +3,7 @@ import {
   BEYOND_LEVEL_ID,
   CINEMATIC_FADE_MS,
   EARTH_LOOK,
+  FINAL_WORLD_LEVEL_ID,
   INTRO_MINERAL,
   MINERAL_WORLD_LEVEL_ID,
   SHOTS,
@@ -15,6 +16,7 @@ import { levelById } from '../../content/levels';
 import { shotBlackness, shotProgress } from '../calc/cinematic';
 import { createCitySet } from './city-set';
 import { createEarthSet } from './earth-set';
+import { createGalaxySet, createRetreatSet, createRiseSet } from './final-sets';
 import { createDepartureSet, createMineralSet, createSleepSet } from './intro-sets';
 import { createOrbitSet } from './orbit-set';
 import { createBeyondSet, createWormholeSet } from './outro-sets';
@@ -68,6 +70,25 @@ const BUILDERS: Record<CinematicKind, readonly Builder[]> = {
       (detail) => createWormholeSet(levelById(TERMINUS_LEVEL_ID), detail),
     ],
     [['outro-beyond'], (detail) => createBeyondSet(levelById(BEYOND_LEVEL_ID), detail)],
+  ],
+  final: [
+    [['final-rise'], () => createRiseSet(levelById(FINAL_WORLD_LEVEL_ID))],
+    [['final-retreat'], (detail) => createRetreatSet(levelById(FINAL_WORLD_LEVEL_ID), detail)],
+    [['final-dock'], (detail) => createOrbitSet(levelById(FINAL_WORLD_LEVEL_ID), detail)],
+    [
+      ['final-wormhole-home'],
+      (detail) => createWormholeSet(levelById(FINAL_WORLD_LEVEL_ID), detail),
+    ],
+    [['final-sleep'], () => createSleepSet()],
+    [
+      ['final-arrival'],
+      (detail) => createDepartureSet(worldFrom(EARTH_LOOK), detail, { arriving: true }),
+    ],
+    [
+      ['final-landing', 'final-welcome', 'final-festival', 'final-quiet'],
+      () => createCitySet({ celebration: true }),
+    ],
+    [['final-sky'], () => createGalaxySet()],
   ],
 };
 

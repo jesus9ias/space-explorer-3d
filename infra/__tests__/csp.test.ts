@@ -16,7 +16,7 @@ const TYPES: Record<string, string> = {
   '.html': 'text/html',
   '.js': 'text/javascript',
   '.css': 'text/css',
-  '.wav': 'audio/wav',
+  '.flac': 'audio/flac',
   '.json': 'application/json',
   '.svg': 'image/svg+xml',
   '.md': 'text/plain',
@@ -105,7 +105,7 @@ describe('the build under the CSP', () => {
     async () => {
       let sounds = 0;
       page.on('response', (response) => {
-        if (response.ok() && /\/audio\/.+\.wav$/.test(response.url())) sounds += 1;
+        if (response.ok() && /\/assets\/audio\/.+\.flac$/.test(response.url())) sounds += 1;
       });
       await page.goto(url);
       await page.getByRole('button', { name: 'Saltar' }).click();

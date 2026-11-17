@@ -1,6 +1,8 @@
 import { CUTOFF_FADE_SECONDS, OPEN_CUTOFF_HZ, UNDERWATER_CUTOFF_HZ } from '../../content/audio';
 import type { LoopId } from '../../content/audio';
+import builtFiles from 'virtual:served-audio';
 import type { AudioBus, AudioEngine, AudioSound } from './audio-director';
+import { servedUrl } from './served-audio';
 
 const CLICK_FREE_SECONDS = 0.01;
 const ANALYSER_SIZE = 512;
@@ -62,7 +64,7 @@ export function createWebAudioEngine(): AudioEngine {
   return {
     async load(url) {
       try {
-        const response = await fetch(url);
+        const response = await fetch(servedUrl(builtFiles, url));
         if (!response.ok) return null;
         return await context.decodeAudioData(await response.arrayBuffer());
       } catch {

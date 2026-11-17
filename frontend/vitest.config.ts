@@ -1,8 +1,9 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
+import { servedAudio } from './tools/audio/vite-plugin';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), servedAudio()],
   test: {
     environment: 'jsdom',
     // ESLint's first load is slow when many test files run in parallel.

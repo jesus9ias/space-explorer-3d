@@ -45,7 +45,10 @@ test('a browser decodes each built file to the samples of its WAV', async ({ pag
         const data = buffer.getChannelData(0);
         let sum = 0;
         for (let i = 0; i < data.length; i++) {
-          sum = (sum * 31 + Math.round(data[i]! * 32768) + 32768) % 1_000_000_007;
+          // Chrome scales negative samples by 1/32768 and positive ones by 1/32767.
+          const value = data[i]!;
+          const sample = Math.round(value < 0 ? value * 32768 : value * 32767);
+          sum = (sum * 31 + sample + 32768) % 1_000_000_007;
         }
         result[path] = `${buffer.sampleRate}:${data.length}:${sum}`;
       }

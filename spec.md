@@ -822,7 +822,7 @@ A level's minerals are all of its planet's kind. The surface, underwater and bur
 
 ## 8. Story intro
 
-The story plays as a 3D cinematic made from the game's own models (D-47). The SVG scenes ported from the 2D game stay only as its fallback: they show under `prefers-reduced-motion`, and if the 3D drawing is off or cannot be built. While the 3D code loads the player sees a dark picture, never the SVG scenes (D-49). Central Command narrates the story (D-49). The title shows as soon as its own set is built, and the other sets are built behind it in the order they play, so a shot whose set is not ready yet is black until it is.
+The story plays as a 3D cinematic made from the game's own models (D-47). The SVG scenes ported from the 2D game stay only as its fallback: they show under `prefers-reduced-motion`, and if the 3D drawing is off or cannot be built. While the 3D code loads the player sees a dark picture, never the SVG scenes (D-49). Central Command narrates the story (D-49). The title shows as soon as its own set is built, and the other sets are built behind it in the order they play, so a shot whose set is not ready yet is black until it is. Each set is drawn once out of sight, every shot of it, as soon as it is built, so that its first shot does not stall while the graphics card takes it in. The endings wait for every set instead, behind the dark picture, so that nothing is built while they play (sections 8.1 and 8.2). Building a set took up to 215 ms, and the first picture of a set up to 347 ms, in the measure of 2026-11-17.
 
 **Behavior**
 

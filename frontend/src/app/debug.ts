@@ -1,3 +1,4 @@
+import type { CinematicKind } from '../content/cinematics';
 import { compass } from '../core/tools/tools';
 import { groundY } from '../core/terrain/terrain';
 import type { InputFrame, MissionState } from '../core/mission/types';
@@ -24,8 +25,11 @@ export interface DebugOptions {
   pixelRatio?: number;
   /** Build the planet with this detail: ?detail=40 */
   planetDetail?: number;
-  /** Open a cinematic: ?cinematic=intro, or ?cinematic=outro for the congratulations screen */
-  cinematic?: 'intro' | 'outro';
+  /**
+   * Open a cinematic: ?cinematic=intro, ?cinematic=outro for the congratulations screen, or
+   * ?cinematic=final for the final ending
+   */
+  cinematic?: CinematicKind;
 }
 
 export const NO_DEBUG: DebugOptions = {
@@ -52,7 +56,9 @@ export function readDebugOptions(search: string): DebugOptions {
     styleGuide: params.has('styleguide'),
     ...(params.has('dpr') && { pixelRatio: Number(params.get('dpr')) }),
     ...(params.has('detail') && { planetDetail: Number(params.get('detail')) }),
-    ...((cinematic === 'intro' || cinematic === 'outro') && { cinematic }),
+    ...((cinematic === 'intro' || cinematic === 'outro' || cinematic === 'final') && {
+      cinematic,
+    }),
   };
 }
 

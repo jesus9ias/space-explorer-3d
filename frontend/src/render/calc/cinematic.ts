@@ -188,3 +188,60 @@ export function landerExit(progress: number): LanderExit {
     follow: smoothstep(k, EXIT_FOLLOW_FROM, EXIT_FOLLOW_TO),
   };
 }
+
+/** Where the ship starts on its way home, far ahead of the camera, and how far it goes. */
+const ARRIVAL_FROM = 900;
+const ARRIVAL_TRAVEL = 1100;
+const ARRIVAL_DESCENT = 30;
+const ARRIVAL_CAMERA_FROM: Point = [-150, 58, 60];
+const ARRIVAL_CAMERA_TO: Point = [-115, 42, 0];
+
+/**
+ * The framing of the departure the other way (spec 8.2): the ship comes from far away, passes
+ * close by the camera, which turns with it, and goes on toward Earth. It only ever moves forward.
+ */
+export function arrivalPath(progress: number): DeparturePath {
+  const k = clamp01(progress);
+  const travel = k * (2 - k);
+  const ship: Point = [0, ARRIVAL_DESCENT * (1 - travel), ARRIVAL_FROM - ARRIVAL_TRAVEL * travel];
+  return {
+    ship,
+    camera: between(ARRIVAL_CAMERA_FROM, ARRIVAL_CAMERA_TO, smoothstep(k, 0, 0.7)),
+    look: [ship[0], ship[1] + DEPARTURE_LOOK_LIFT, ship[2]],
+  };
+}
+
+export interface HomeWormhole {
+  open: number;
+  /** From its violet, 0, to a warm white, 1. */
+  warmth: number;
+  /** The progress of the ship's entry, as `wormholeEntry` takes it. */
+  entry: number;
+}
+
+const HOME_OPEN_TO = 0.3;
+const HOME_WARM_FROM = 0.25;
+const HOME_WARM_TO = 0.45;
+
+/** The wormhole home opens, its light turns warm, and only then does it take the ship in. */
+export function homeWormhole(progress: number): HomeWormhole {
+  const k = clamp01(progress);
+  return {
+    open: smoothstep(k, 0, HOME_OPEN_TO),
+    warmth: smoothstep(k, HOME_WARM_FROM, HOME_WARM_TO),
+    entry: clamp01((k - HOME_WARM_TO) / (1 - HOME_WARM_TO)),
+  };
+}
+
+export interface FireworkBurst {
+  /** Which burst since the start of the shot. */
+  index: number;
+  /** How long ago it was launched. */
+  ageMs: number;
+}
+
+/** The latest firework of a shot that launches one at each interval, from its start. */
+export function fireworkBurst(elapsedMs: number, everyMs: number): FireworkBurst {
+  const index = Math.floor(Math.max(0, elapsedMs) / everyMs);
+  return { index, ageMs: Math.max(0, elapsedMs) - index * everyMs };
+}

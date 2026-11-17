@@ -17,6 +17,12 @@ export const TRACK_IDS: readonly TrackId[] = [
   'warlord',
 ];
 
+/**
+ * The tracks of the endings that no level plays. They are kept apart, after every track above, so
+ * that the seeds of the level tracks stay the same (spec 8.2).
+ */
+export const ENDING_TRACK_IDS: readonly TrackId[] = ['homecoming'];
+
 export const STING_IDS = ['complete', 'failure'] as const;
 export type StingId = (typeof STING_IDS)[number];
 
@@ -57,6 +63,8 @@ export const CUE_IDS = [
   'warlord_arrival',
   'shield_down',
   'warlord_destroyed',
+  // The final ending, spec 8.2
+  'firework',
 ] as const;
 export type CueId = (typeof CUE_IDS)[number];
 

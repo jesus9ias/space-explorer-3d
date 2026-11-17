@@ -220,6 +220,17 @@ const CUES: Record<CueId, () => Sound> = {
     );
     return clean(out, 0.05);
   },
+  // The final ending, spec 8.2. A firework far over the city: a soft thump, then a crackle.
+  firework: () => {
+    const crackle = highPass(noise(1.8, 77), 3200).map((value, i) => {
+      const grain = Math.sin(i * 12.9898) * 43758.5453;
+      return value * (grain - Math.floor(grain) > 0.96 ? 1 : 0.08);
+    });
+    return clean(
+      add(scaled(burst(1.8, 76, 420, 0.14), 0.8), scaled(decay(crackle, 0.18, 0.35), 0.35)),
+      0.05,
+    );
+  },
   // Deep, and rising into the mouth of the wormhole.
   wormhole: () =>
     add(

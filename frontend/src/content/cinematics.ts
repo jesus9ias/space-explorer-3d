@@ -1,8 +1,8 @@
 import type { LevelConfig, MineralKind } from './types';
 
-/** The shots of the intro and the ending (spec 8 and 8.1). */
+/** The shots of the intro and the endings (spec 8, 8.1 and 8.2). */
 
-export type CinematicKind = 'intro' | 'outro';
+export type CinematicKind = 'intro' | 'outro' | 'final';
 
 export type CinematicShot =
   | 'intro-title'
@@ -22,7 +22,18 @@ export type CinematicShot =
   | 'outro-beyond'
   | 'outro-ready'
   | 'outro-turn'
-  | 'outro-entry';
+  | 'outro-entry'
+  | 'final-rise'
+  | 'final-retreat'
+  | 'final-dock'
+  | 'final-wormhole-home'
+  | 'final-sleep'
+  | 'final-arrival'
+  | 'final-landing'
+  | 'final-welcome'
+  | 'final-festival'
+  | 'final-quiet'
+  | 'final-sky';
 
 export interface ShotTiming {
   durationMs: number;
@@ -51,6 +62,13 @@ export const OUTRO_TYPE_MS_PER_CHARACTER = 32;
 /** The line of the transmission where the music of the new mission starts. */
 export const OUTRO_MUSIC_FROM_LINE = 1;
 
+/** How long the credits of the final ending take to rise, over the city celebrating (spec 8.2). */
+export const FINAL_CREDITS_MS = 40000;
+/** How long "The End" stays on black before the overlay dissolves. */
+export const FINAL_CARD_MS = 4000;
+/** One firework bursts at each of these intervals, from the start of a shot that has them. */
+export const FIREWORK_EVERY_MS = 1600;
+
 /** The same as `INTRO_PARAGRAPH_DURATION_MS`, which a test checks: this layer's lint rules keep `./intro` out. */
 const PARAGRAPH_MS = 9000;
 const paragraph: ShotTiming = { durationMs: PARAGRAPH_MS, fadeOut: true };
@@ -78,6 +96,17 @@ export const SHOTS: Record<CinematicShot, ShotTiming> = {
   // It goes on into the entry, so it does not end in black.
   'outro-turn': { durationMs: 7000, fadeOut: false },
   'outro-entry': step(OUTRO_ENTRY_MS),
+  'final-rise': step(10000),
+  'final-retreat': step(8000),
+  'final-dock': step(9000),
+  'final-wormhole-home': step(10000),
+  'final-sleep': step(8000),
+  'final-arrival': step(11000),
+  'final-landing': step(10000),
+  'final-welcome': step(14000),
+  'final-festival': step(FINAL_CREDITS_MS),
+  'final-quiet': step(9000),
+  'final-sky': step(10000),
 };
 
 /** The text of a shot of the montage, in the box of the transmission. */
@@ -158,3 +187,47 @@ export const TERMINUS_LEVEL_ID = 12;
 export const INTRO_MINERAL: MineralKind = 'verdanite';
 /** The world behind it: Crystalis, unlike Earth and unlike Verdania (spec 8). */
 export const MINERAL_WORLD_LEVEL_ID = 9;
+
+/**
+ * A step of the final ending: its shot, or black, and the number of its line in i18n
+ * (`final.line1` and so on), if it has one (spec 8.2).
+ */
+export interface FinalStep {
+  shot: CinematicShot | null;
+  durationMs: number;
+  line?: number;
+}
+
+const finalStep = (shot: CinematicShot, line?: number): FinalStep => ({
+  shot,
+  durationMs: SHOTS[shot].durationMs,
+  ...(line !== undefined && { line }),
+});
+
+/** The victory above Xaugora and the way home. */
+export const FINAL_STORY: readonly FinalStep[] = [
+  finalStep('final-rise', 1),
+  finalStep('final-retreat', 2),
+  finalStep('final-dock', 3),
+  finalStep('final-wormhole-home', 4),
+  finalStep('final-sleep'),
+  finalStep('final-arrival'),
+  finalStep('final-landing'),
+  finalStep('final-welcome', 5),
+];
+
+/** The credits roll over this shot. */
+export const FINAL_CREDITS_SHOT: CinematicShot = 'final-festival';
+
+/** Later that night, and the last line over black. */
+export const FINAL_CODA: readonly FinalStep[] = [
+  finalStep('final-quiet', 6),
+  finalStep('final-sky', 7),
+  { shot: null, durationMs: 8000, line: 8 },
+];
+
+/** The shots where fireworks burst, each with the `firework` cue. */
+export const FIREWORK_SHOTS: readonly CinematicShot[] = ['final-welcome', 'final-festival'];
+
+/** Xaugora, where the Warlord fell. */
+export const FINAL_WORLD_LEVEL_ID = 24;

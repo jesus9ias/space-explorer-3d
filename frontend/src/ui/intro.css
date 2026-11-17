@@ -821,3 +821,42 @@ html:has(.closing-story) {
     margin-bottom: 20px;
   }
 }
+
+/* The credits of the final ending roll over the city, so a shade keeps them readable (spec 8.2). */
+.credits--over-picture {
+  background: radial-gradient(
+    ellipse 60% 90% at 50% 50%,
+    rgb(0 0 0 / 62%),
+    rgb(0 0 0 / 30%) 70%,
+    rgb(0 0 0 / 10%)
+  );
+  text-shadow: 0 1px 6px rgb(0 0 0 / 90%);
+}
+
+/* The title card that ends the game, alone on black. */
+.final-card {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  background: #000;
+  color: #e8eef8;
+  font-size: clamp(40px, 9vw, 88px);
+  font-weight: 300;
+  letter-spacing: 0.18em;
+  animation: final-card-in 1.6s ease-out both;
+}
+
+@keyframes final-card-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .final-card {
+    animation: none;
+  }
+}

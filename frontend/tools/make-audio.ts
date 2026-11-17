@@ -3,6 +3,7 @@ import { dirname, resolve } from 'node:path';
 import {
   CUE_IDS,
   cueUrl,
+  ENDING_TRACK_IDS,
   LOOP_IDS,
   loopUrl,
   STING_IDS,
@@ -31,6 +32,9 @@ function write(url: string, sound: Sound): void {
 }
 
 TRACK_IDS.forEach((track, i) => write(trackUrl(track), renderMusic(track, 100 + i)));
+ENDING_TRACK_IDS.forEach((track, i) =>
+  write(trackUrl(track), renderMusic(track, 100 + TRACK_IDS.length + i)),
+);
 for (const sting of STING_IDS) write(stingUrl(sting), renderSting(sting));
 for (const cue of CUE_IDS) write(cueUrl(cue), renderCue(cue));
 for (const loop of LOOP_IDS) write(loopUrl(loop), renderLoop(loop));

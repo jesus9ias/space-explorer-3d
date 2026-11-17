@@ -328,6 +328,7 @@
     "achievements": "Logros",
     "replayIntro": "Repetir introducción",
     "replayEnding": "Repetir final",
+    "replayFinal": "Repetir final definitivo",
     "campaign": "Campaña",
     "progress": "{{done}} de {{total}} planetas completados · {{stars}} de {{maxStars}} estrellas",
     "progressShort": "{{done}} / {{total}}",
@@ -584,6 +585,17 @@
     "line3": "Nuevos planetas por explorar, nuevos peligros, pero también nuevas oportunidades de salvar el futuro de la Tierra.",
     "line4": "Por tus logros, quedas reasignado. Te confiamos de nuevo el futuro de todos.",
     "line5": "Aún hay tiempo…"
+  },
+  "final": {
+    "line1": "Explorador, aquí Comando Central. Confirmado: el Señor de la Guerra ha caído y la llave está a bordo.",
+    "line2": "Las naves Xaugork se retiran. Ya nadie nos cerrará el paso.",
+    "line3": "Los minerales que reuniste bastarán para devolverle la energía a la Tierra por generaciones. Gracias, explorador.",
+    "line4": "Es hora de volver a casa. Descansa: te lo has ganado.",
+    "line5": "Bienvenido a casa, explorador. Gracias a ti, el futuro de la Tierra está garantizado por mucho tiempo.",
+    "line6": "Pero esto no es el fin…",
+    "line7": "El universo es vasto, y aún queda mucho por explorar.",
+    "line8": "Descansa, explorador. Pronto te necesitaremos de nuevo.",
+    "theEnd": "Fin"
   },
   "congratulations": {
     "title": "¡Felicidades!",

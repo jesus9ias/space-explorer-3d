@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import type { LevelConfig, MineralKind } from '../../content/types';
 import { smoothstep } from '../calc/camera';
-import { departurePath } from '../calc/cinematic';
+import { arrivalPath, departurePath } from '../calc/cinematic';
 import { createGlowPoints } from '../models/materials';
 import { createMineralModel } from '../models/minerals';
 import { createMothershipModel } from '../models/mothership';
+import { createNightLights } from '../models/night-lights';
 import { createAsteroidGeometries } from '../models/obstacles';
 import { createPlanetModel } from '../models/planet';
 import { createSleepChamberModel } from '../models/sleep-chamber';
@@ -14,12 +15,25 @@ const EARTH_SPIN = 0.01;
 /** Earth sits below and ahead, so that it fills the bottom of the picture as the camera turns. */
 const EARTH_CENTER: readonly [number, number] = [150, 250];
 const EARTH_BELOW = 200;
+/** On the way home Earth lies ahead of the ship, on the other side of the camera (spec 8.2). */
+const EARTH_AHEAD = -250;
+/** How far past the edge of the day the cities still show their lights. */
+const NIGHT_EDGE = 0.05;
+
+export interface DepartureOptions {
+  /** The way home: the same framing the other way, toward an Earth lit across its night side. */
+  arriving?: boolean;
+}
 
 /**
  * The ship passes close by the camera and leaves Earth behind. The sun lights it from the
  * camera's side and Earth's blue from below, and it has no exhaust flame (spec 8).
  */
-export function createDepartureSet(earth: LevelConfig, planetDetail: number): CinematicSet {
+export function createDepartureSet(
+  earth: LevelConfig,
+  planetDetail: number,
+  { arriving = false }: DepartureOptions = {},
+): CinematicSet {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x000000);
   addStars(scene);
@@ -34,10 +48,29 @@ export function createDepartureSet(earth: LevelConfig, planetDetail: number): Ci
   scene.add(earthshine);
 
   const planet = createPlanetModel(earth, planetDetail);
-  planet.group.position.set(EARTH_CENTER[0], -earth.radius - EARTH_BELOW, EARTH_CENTER[1]);
+  planet.group.position.set(
+    EARTH_CENTER[0],
+    -earth.radius - EARTH_BELOW,
+    arriving ? EARTH_AHEAD : EARTH_CENTER[1],
+  );
   scene.add(planet.group);
 
+  if (arriving) {
+    // Every city on the night side is lit: the side away from the sun, seen in the world.
+    const toSun = sun.position.clone().normalize();
+    const facing = new THREE.Vector3();
+    const lights = createNightLights(
+      earth,
+      (direction) =>
+        facing.copy(direction).applyQuaternion(planet.group.quaternion).dot(toSun) < NIGHT_EDGE,
+    );
+    lights.setLevels(() => 1);
+    planet.group.add(lights.points);
+  }
+
   const ship = createMothershipModel();
+  // Home is the other way, so the ship's nose looks toward -Z.
+  if (arriving) ship.group.rotation.y = Math.PI;
   scene.add(ship.group);
 
   return {
@@ -47,7 +80,7 @@ export function createDepartureSet(earth: LevelConfig, planetDetail: number): Ci
     draw({ progress, seconds, camera }) {
       planet.group.rotateY(seconds * EARTH_SPIN);
       ship.update(seconds);
-      const path = departurePath(progress);
+      const path = arriving ? arrivalPath(progress) : departurePath(progress);
       ship.group.position.set(...path.ship);
       aim(camera, path.camera, path.look);
     },
@@ -149,6 +182,8 @@ export function createMineralSet(
 }
 
 const BREATH_PERIOD = 4.5;
+/** On the way home the sleeper breathes slower and calmer (spec 8.2). */
+const HOME_BREATH_PERIOD = 7;
 const LAMP = new THREE.Color(0x66e0ff);
 
 /** The deep-sleep chamber, with the window at the far end and a planet going past it. */
@@ -168,11 +203,12 @@ export function createSleepSet(): CinematicSet {
     scene,
     near: 0.1,
     far: 100,
-    draw({ progress, seconds, camera }) {
+    draw({ shot, progress, seconds, camera }) {
       chamber.update(seconds);
       chamber.setPassing(progress);
       breath += seconds;
-      const level = 0.55 + 0.45 * Math.sin((breath / BREATH_PERIOD) * Math.PI * 2);
+      const period = shot === 'final-sleep' ? HOME_BREATH_PERIOD : BREATH_PERIOD;
+      const level = 0.55 + 0.45 * Math.sin((breath / period) * Math.PI * 2);
       chamber.lamp.color.copy(LAMP).multiplyScalar(0.35 + level * 0.65);
       chamber.setBreath(level);
       glow.intensity = 8 + level * 8;

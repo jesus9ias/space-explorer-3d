@@ -257,7 +257,7 @@ MISSION -> LEVEL_SELECT (Exit from pause)
 RESULT -> MISSION (Restart from a failed or aborted mission)
 RESULT -> MISSION (Retry from the atmosphere, after a failure past the orbit)
 RESULT -> CONGRATULATIONS -> LEVEL_SELECT (first completion of level 12)
-RESULT -> FINAL ENDING -> LEVEL_SELECT (first commit of the wormhole key, Stage 12)
+RESULT -> FINAL ENDING -> LEVEL_SELECT (first commit of the wormhole key, section 8.2)
 ```
 
 Restart goes straight to a new mission with the same loadout and a new orbit seed. Retry from the atmosphere goes back to the mission's checkpoint and skips the launch and the orbit (section 5.8). Replay from a completed mission goes through the briefing.
@@ -644,7 +644,7 @@ Each card shows a planet orb, designation, name, distance, gravity, stars, best 
 
 The numeric `id` is never displayed. A card shows a marker when the level still holds an unclaimed item, or a "new tool can reach something here" hint once a required tool has been unlocked. It does not reveal which item.
 
-Above the cards, a campaign summary shows planets completed and stars earned, for example "5 of 12 planets completed · 11 of 36 stars". Beside it, a route strip names the 12 planets in order, with those completed, the current one and the rest. The route is an `ol` with an `aria-label`, its current step has `aria-current="step"`, it shows names and never numbers, and it is replaced by a progress bar below 900 px. "Replay intro" sits at the end of the page, and beside it "Replay ending" once level 12 has been completed. The look is in section 11.1.
+Above the cards, a campaign summary shows planets completed and stars earned, for example "5 of 12 planets completed · 11 of 36 stars". Beside it, a route strip names the 12 planets in order, with those completed, the current one and the rest. The route is an `ol` with an `aria-label`, its current step has `aria-current="step"`, it shows names and never numbers, and it is replaced by a progress bar below 900 px. "Replay intro" sits at the end of the page, and beside it "Replay ending" once level 12 has been completed, and "Replay final ending" once the game is complete (section 8.2). The look is in section 11.1.
 
 ### 7.3 Modules
 
@@ -946,6 +946,72 @@ The first completion of level 12 looks like the end of the game: a montage, musi
 
 In development, `/?cinematic=intro` opens the intro and `/?cinematic=outro` opens the congratulations screen, without having to finish the game.
 
+### 8.2 The final ending
+
+The first commit of the wormhole key ends the game for real (section 18.8, D-66). The ending of section 8.1 looked like an end and was not. This one is: the explorer comes home, Earth celebrates, and Central Command closes with a promise that there is more to explore. Each shot answers one of the intro or of the first ending.
+
+1. **The victory.** Three shots above Xaugora, with three lines from Central Command.
+2. **The way home.** Five shots, from the wormhole to the city celebrating, with two lines.
+3. **The credits.** The credits of section 8.1 rise for `FINAL_CREDITS_MS`, 40 s, over the city still celebrating, not over black. That is how the player knows that this time it is the end. A soft shade behind them keeps them readable over the lights.
+4. **The coda.** Later that night, three shots with the last three lines, and then the title card.
+
+**The victory**
+
+| #   | Shot                                                                                                                                                                         | Duration | English                                                                                         | Spanish                                                                                                           |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 1   | `final-rise`: the lander climbs away from Xaugora, seen from below and behind. On the ground the wreck of the Warlord smokes, and the storm opens on a patch of sky          | 10 s     | Explorer, this is Central Command. Confirmed: the Warlord has fallen, and the key is on board.  | Explorador, aquí Comando Central. Confirmado: el Señor de la Guerra ha caído y la llave está a bordo.             |
+| 2   | `final-retreat`: the mothership above Xaugora. A wing of Xaugork fighters breaks formation around it and leaves without firing                                               | 8 s      | The Xaugork ships are pulling back. No one will block our way again.                            | Las naves Xaugork se retiran. Ya nadie nos cerrará el paso.                                                       |
+| 3   | `final-dock`: the docking of `outro-dock`, above Xaugora. The door opens, the lander enters, the arms of the cradle close, the gangway reaches its hatch and the door closes | 9 s      | The minerals you gathered will give Earth back its energy for generations. Thank you, explorer. | Los minerales que reuniste bastarán para devolverle la energía a la Tierra por generaciones. Gracias, explorador. |
+
+**The way home**
+
+| #   | Shot                                                                                                                                                                                                                                                                      | Duration | English                                                                                       | Spanish                                                                                                |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| 4   | `final-wormhole-home`: the wormhole opens beside the ship, its violet turns to a warm white, and the ship stretches into it and disappears                                                                                                                                | 10 s     | It is time to come home. Rest now: you have earned it.                                        | Es hora de volver a casa. Descansa: te lo has ganado.                                                  |
+| 5   | `final-sleep`: the deep-sleep chamber of the intro. The explorer sleeps, the pulse line beats slow and calm, and through the window streaks of light turn into stars and then into the sun                                                                                | 8 s      |                                                                                               |                                                                                                        |
+| 6   | `final-arrival`: the framing of `intro-departure`, the other way: the ship passes close by the camera toward Earth, which fills the bottom of the picture. Its night side is no longer dark, and its cities shine across all of it                                        | 11 s     |                                                                                               |                                                                                                        |
+| 7   | `final-landing`: night over the city of the intro. The lander comes down from the sky on its engine, crossed by searchlights, and settles on a pad in the main square. It is the first time it lands on Earth                                                             | 10 s     |                                                                                               |                                                                                                        |
+| 8   | `final-welcome`: the camera rises from the square over the city, as `intro-city` came down over it. Every window, street and beacon is lit, fireworks burst over the towers, searchlights cross the sky, and around the lander the square holds thousands of small lights | 14 s     | Welcome home, explorer. Thanks to you, the future of Earth is secure for a long time to come. | Bienvenido a casa, explorador. Gracias a ti, el futuro de la Tierra está garantizado por mucho tiempo. |
+
+- The credits play over `final-festival`: the city seen wide from above, turning slowly, with fireworks at intervals, for `FINAL_CREDITS_MS`.
+
+**The coda**
+
+| #   | Shot                                                                                                                                                       | Duration | English                                                      | Spanish                                                 |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------ | ------------------------------------------------------- |
+| 9   | `final-quiet`: later that night. The celebration is over, the square is empty but for the lander, and the city stays lit. The camera tilts up to the stars | 9 s      | But this is not the end…                                     | Pero esto no es el fin…                                 |
+| 10  | `final-sky`: the camera pulls back through the stars until the whole galaxy turns in the picture                                                           | 10 s     | The universe is vast, and there is still so much to explore. | El universo es vasto, y aún queda mucho por explorar.   |
+| 11  | `final-card`: black                                                                                                                                        | 8 s      | Rest, explorer. Soon we will need you again.                 | Descansa, explorador. Pronto te necesitaremos de nuevo. |
+
+- After the last line, the title card "The End" (Spanish: "Fin") fades in over black, alone and centered, for `FINAL_CARD_MS`, 4 s. Then the overlay dissolves to the selector.
+- The coda promises nothing in particular: no new region, enemy or signal. It leaves the universe open without committing the game to more content.
+
+**The echoes**
+
+| Before                                                     | In the final ending                                                      |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `intro-city` and `intro-blackout`: the city goes dark      | `final-welcome`: the city fully lit and celebrating                      |
+| `intro-departure`: the ship leaves Earth                   | `final-arrival`: the same framing, coming back                           |
+| `intro-sleep`: the sleep that shortens the explorer's life | `final-sleep`: the sleep as rest                                         |
+| `outro-earth`: the lights come back one by one             | `final-arrival`: Earth's night side lit across                           |
+| `outro-wormhole`: into the unknown                         | `final-wormhole-home`: the way back                                      |
+| The intro ends: "…before it is too late"                   | `final-welcome`: "the future of Earth is secure for a long time to come" |
+
+**The look of the celebration.** The explorer is never seen. The crowd is told only with light: thousands of small points around the lander, as lanterns and phones, drawn as one instanced mesh, with no human models. The fireworks are particles of the existing palette. The city, the ship, the bay, the deep-sleep chamber, Earth and the wormhole are the models of Stage 9.8. The new models are the pad in the square, the searchlights, the fireworks, the crowd's lights and the wreck of the Warlord.
+
+**Behavior**
+
+- On the result screen of the mission that first commits the key, **Back to missions** leads into the final ending instead of the selector. A later commit of the key leads to the selector as usual (section 18.8).
+- The final ending is an overlay with a **Skip** button, and `Esc` skips too, from the start and also the first time, because there is no surprise to keep (D-66). Skipping ends in the selector.
+- The lines show in the box of the transmission under "Transmission · Central Command", type out at `OUTRO_TYPE_MS_PER_CHARACTER`, and reach assistive technology as in section 8.1. Shots without a line show no box.
+- Music: `homecoming` from the first shot through the credits. It is restrained above Xaugora, grows on the way home, opens fully when Earth appears in `final-arrival`, and resolves under the credits, fading out with them. The coda plays over the intro's track, low, from its first line to the title card, so that the game ends on the music it began with. Line 1 opens with the `transmission` cue, `final-wormhole-home` has the `wormhole` cue, and each burst of fireworks has the soft `firework` cue. When the overlay dissolves, the `menu` track fades in. `homecoming` is kept apart from the tracks of the levels, after all of them, so that their generated seeds stay the same.
+- The clock starts once the 3D picture is ready, as in section 8.1.
+- Under `prefers-reduced-motion` each shot is one still picture, the credits stand still and whole, and the text simply appears. If the 3D drawing is off or cannot be built, the shots play over the cosmos of the intro. The reduced flash setting draws the fireworks and the wormhole without their flashes.
+- **Replay final ending**, in the selector beside Replay ending, is available once the game is complete (section 18.1). It plays the whole final ending, with Skip from the start.
+- Under `--mode e2e` the 3D drawing stays off unless a scenario asks for it through `window.__e2eCinematics` (D-47).
+
+The timeline lives in `content/cinematics.ts` with the other shots, and the drawing in `render/cinematics/`, as for section 8.1. In development, `/?cinematic=final` opens the final ending without having to finish the game.
+
 ## 9. Art, rendering and audio
 
 ### 9.1 Look
@@ -991,21 +1057,22 @@ Audio lives in the `app` layer. A pure function, `cuesFor(events, state)`, turns
 
 **Music.** Every level names a track, and tracks may be shared between levels. The full 12 do not need unique tracks, but at least 5 different ones must be used, so that the campaign audibly changes.
 
-| Track       | Mood                  | Levels                            |
-| ----------- | --------------------- | --------------------------------- |
-| `menu`      | Calm, wide, hopeful   | Level selector and other menus    |
-| `discovery` | Curious, light        | 1 Verdania, 6 Maris               |
-| `heat`      | Tense, low percussion | 2 Ferrum, 5 Caldera               |
-| `ice`       | Sparse, glassy, cold  | 3 Glacius, 12 Terminus            |
-| `dust`      | Dry, slow, windy      | 4 Aridus, 7 Cavus                 |
-| `hazard`    | Uneasy, pulsing       | 8 Toxina, 11 Ferrox               |
-| `wonder`    | Strange, shimmering   | 9 Crystalis                       |
-| `storm`     | Fast, driving         | 10 Procella                       |
-| `farewell`  | Warm, resolved        | The false ending and the credits  |
-| `outro`     | Tense, then rising    | The transmission and the wormhole |
+| Track        | Mood                  | Levels                               |
+| ------------ | --------------------- | ------------------------------------ |
+| `menu`       | Calm, wide, hopeful   | Level selector and other menus       |
+| `discovery`  | Curious, light        | 1 Verdania, 6 Maris                  |
+| `heat`       | Tense, low percussion | 2 Ferrum, 5 Caldera                  |
+| `ice`        | Sparse, glassy, cold  | 3 Glacius, 12 Terminus               |
+| `dust`       | Dry, slow, windy      | 4 Aridus, 7 Cavus                    |
+| `hazard`     | Uneasy, pulsing       | 8 Toxina, 11 Ferrox                  |
+| `wonder`     | Strange, shimmering   | 9 Crystalis                          |
+| `storm`      | Fast, driving         | 10 Procella                          |
+| `farewell`   | Warm, resolved        | The false ending and the credits     |
+| `outro`      | Tense, then rising    | The transmission and the wormhole    |
+| `homecoming` | Triumphant, then warm | The final ending through its credits |
 
 - A level's track starts at Launch and loops through the whole mission, including orbit. Tracks crossfade over about 1 s when screens change.
-- The intro keeps its own track (section 8). The ending has `farewell` and then `outro`, with silence between them (section 8.1). `outro` grows over its first bars, one layer at a time, so that it lasts the whole transmission before it loops. When the intro or the ending ends, the `menu` track fades in.
+- The intro keeps its own track (section 8). The ending has `farewell` and then `outro`, with silence between them (section 8.1). `outro` grows over its first bars, one layer at a time, so that it lasts the whole transmission before it loops. The final ending has `homecoming` and then, for its coda, the intro's own track (section 8.2). When the intro or an ending ends, the `menu` track fades in.
 - Short stings play on Mission Complete and on failure, replacing the track.
 
 **Sound effects**
@@ -2658,6 +2725,56 @@ Feature: Cinematics
     And no line of the transmission shows
     When the credits pass
     Then the transmission line 1 shows
+
+  @CIN-10
+  Scenario: The first key leads into the final ending
+    Given the wormhole key has never been committed
+    When level 24 is completed with the wormhole key
+    And the player presses Back to missions
+    Then the final ending plays
+    And the final ending can be skipped
+
+  @CIN-11
+  Scenario: A later key leads to the selector
+    Given the wormhole key is in storage
+    When level 24 is completed with the wormhole key
+    And the player presses Back to missions
+    Then the level selector shows
+
+  @CIN-12
+  Scenario: The final ending plays to the selector
+    Given the final ending is replayed
+    When the victory and the way home pass
+    Then the credits roll
+    When the final credits pass
+    Then each line of the coda shows in order
+    And the title card shows
+    And the overlay dissolves after the title card
+    And the level selector shows
+
+  @CIN-13
+  Scenario: The final ending ends on the music of the intro
+    Given the final ending is replayed
+    Then the music track is "homecoming"
+    When the victory, the way home and the credits pass
+    Then the music of the intro plays
+    When the player presses Skip
+    Then the music track is "menu"
+
+  @CIN-14
+  Scenario Outline: Replay final ending needs the key
+    Given a save where the wormhole key <state>
+    Then the Replay final ending control is <shown>
+
+    Examples:
+      | state             | shown     |
+      | is in storage     | shown     |
+      | is not in storage | not shown |
+
+  @CIN-15
+  Scenario: The final ending follows the language
+    Given the language is Spanish and the final ending is replayed
+    Then the final line 1 is in Spanish
 ```
 
 ### 12.17 Region II
@@ -3143,34 +3260,34 @@ Feature: Checkpoint after the orbit
 
 Scenarios cover behavior end to end. Unit tests cover the pure functions directly. Each area below needs its tests before its code.
 
-| ID       | Module                                                                         | What to test                                                                                                                                                                                                                                                                                                                           |
-| -------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T-FLT    | `core/flight`                                                                  | Gravity, thrust, drag and wind integration. `impact` formula. Landing classification at each threshold boundary. Hop rules. In-water test at the boundary. Burn rates.                                                                                                                                                                 |
-| T-TER    | `core/terrain`                                                                 | `height()` is deterministic per seed. `groundY` matches the local-frame mapping, and `groundDirection` is the direction it samples. `craterDepth` at center, edge and outside. Crater merge rule. Patch regeneration leaves `groundY` unchanged.                                                                                       |
-| T-ORB    | `core/orbit`                                                                   | Sphere collision. Field wrap on both axes. Spawn within limits. Same seed gives the same obstacles.                                                                                                                                                                                                                                    |
-| T-TOOL   | `core/tools`                                                                   | Radar range and rounding. Cooldown. Detection state. Digging rate and charge. Exposure rule.                                                                                                                                                                                                                                           |
-| T-MIS    | `core/mission`                                                                 | Every state transition, including illegal ones. Escape arming. Stranded timers, and their reset when conditions change. Event emission.                                                                                                                                                                                                |
-| T-LOAD   | `meta/loadout`                                                                 | `applyLoadout` for each module and for stacking. No mutation of level data. Slot limit by region.                                                                                                                                                                                                                                      |
-| T-PROG   | `meta/progress`                                                                | Unlocking. Tool unlocking. `commit` for each ending. Item removal. Mineral totals.                                                                                                                                                                                                                                                     |
-| T-SCORE  | `meta/score`                                                                   | Formula, floors, boundaries. Stars. Best-result rules. Top 10 ordering and ties (older run stays ahead). Campaign total.                                                                                                                                                                                                               |
-| T-ACH    | `meta/achievements`                                                            | Every achievement's true and false cases. Already-unlocked achievements stay unchanged.                                                                                                                                                                                                                                                |
-| T-SAVE   | `app/persistence`                                                              | Parse, validate, partial recovery, migrations, tampering, unavailable storage.                                                                                                                                                                                                                                                         |
-| T-CON    | `content`                                                                      | Schema and integrity rules of section 12.14.                                                                                                                                                                                                                                                                                           |
-| T-I18N   | `i18n`                                                                         | Same keys, no empty values, interpolation variables match.                                                                                                                                                                                                                                                                             |
-| T-INTRO  | `intro`                                                                        | Scene selection by paragraph. Seen flag rules.                                                                                                                                                                                                                                                                                         |
-| T-AUDIO  | `app/audio`                                                                    | `cuesFor` for every event in section 9.4. Loops start and stop with their state. Warnings are rate-limited. Every level's track exists in the catalog.                                                                                                                                                                                 |
-| T-ARCH   | Build                                                                          | ESLint import rules. `core` and `meta` build with no DOM types.                                                                                                                                                                                                                                                                        |
-| T-VM     | `app/viewmodels`                                                               | Every viewmodel, from state to what the screen shows.                                                                                                                                                                                                                                                                                  |
-| T-UI     | `ui`                                                                           | Each component with React Testing Library: what it shows for its props, and which callback each control calls.                                                                                                                                                                                                                         |
-| T-LOOK   | `ui/styles.css`, `app/screens/StyleGuide.tsx`                                  | Every text and control pair of section 11.1 in both themes, `.night` equal to dark, fonts present and credited, no `100vh`, no `backdrop-filter`. The style guide shows every token, icon, world, achievement and `ui` component, stores nothing, and is absent from the production build.                                             |
-| T-RENDER | `render` pure functions                                                        | Camera blend, fog curve, phase blending, color ramp. The bay's distance and the launch camera. The orbit attitude, with the lander's center on the collision sphere. The planet's anchor frame under the lander, and the cap's vertices on the sphere with the patch's heights.                                                        |
-| T-LAUNCH | `content/launch`, `app`                                                        | The steps of the timeline at each boundary, on the full and the short launch. The timeline adds up to `DEPARTURE_TIME`. A restart plays the short one. Sounds and prompts follow the steps.                                                                                                                                            |
-| T-CINEMA | `content/cinematics`, `render/calc/cinematic`, `render/models`, `app`, `intro` | A shot for every paragraph and line. The clock, fades and paths of a shot at their boundaries. The ship disappears at the end of the entry. The models of the ship and the wormhole. The ending's state machine, its montage and its music. The credits and the build settings they read. Its overlay and how `RootScreen` reaches it. |
-| T-CMB    | `core` combat                                                                  | Line of sight at its margins. Target choice and lock. Charge, shot radius, invulnerability and water. Fire drain and damage. Drops. Drone circle. Fighters and bolts.                                                                                                                                                                  |
-| T-WEA    | `core` weather                                                                 | Same level seed, same strikes. Warning, radius and fault at their boundaries. Gust envelope. Ion radar. Night. Meteor craters.                                                                                                                                                                                                         |
-| T-BOSS   | `core` boss                                                                    | Arrival, shield and disruptor with and without shards, lens, volleys, enraged cooldown, drones, defeat and key.                                                                                                                                                                                                                        |
-| T-CHK    | `app/mission-controller`, `ui`                                                 | The checkpoint is set on the step that reaches `ENTRY` from `ORBIT`, and not by a debug jump. A retry restores the state and the run's record and clears the pause and the message. Only a failure with a checkpoint offers it. Restart clears it. `R` retries when it can. The result screen's buttons and focus with and without it. |
-| T-TEST   | `features/support`                                                             | Active scenario filter. Every active ID exists in a `.feature` file.                                                                                                                                                                                                                                                                   |
+| ID       | Module                                                                         | What to test                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| -------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| T-FLT    | `core/flight`                                                                  | Gravity, thrust, drag and wind integration. `impact` formula. Landing classification at each threshold boundary. Hop rules. In-water test at the boundary. Burn rates.                                                                                                                                                                                                                                                                |
+| T-TER    | `core/terrain`                                                                 | `height()` is deterministic per seed. `groundY` matches the local-frame mapping, and `groundDirection` is the direction it samples. `craterDepth` at center, edge and outside. Crater merge rule. Patch regeneration leaves `groundY` unchanged.                                                                                                                                                                                      |
+| T-ORB    | `core/orbit`                                                                   | Sphere collision. Field wrap on both axes. Spawn within limits. Same seed gives the same obstacles.                                                                                                                                                                                                                                                                                                                                   |
+| T-TOOL   | `core/tools`                                                                   | Radar range and rounding. Cooldown. Detection state. Digging rate and charge. Exposure rule.                                                                                                                                                                                                                                                                                                                                          |
+| T-MIS    | `core/mission`                                                                 | Every state transition, including illegal ones. Escape arming. Stranded timers, and their reset when conditions change. Event emission.                                                                                                                                                                                                                                                                                               |
+| T-LOAD   | `meta/loadout`                                                                 | `applyLoadout` for each module and for stacking. No mutation of level data. Slot limit by region.                                                                                                                                                                                                                                                                                                                                     |
+| T-PROG   | `meta/progress`                                                                | Unlocking. Tool unlocking. `commit` for each ending. Item removal. Mineral totals.                                                                                                                                                                                                                                                                                                                                                    |
+| T-SCORE  | `meta/score`                                                                   | Formula, floors, boundaries. Stars. Best-result rules. Top 10 ordering and ties (older run stays ahead). Campaign total.                                                                                                                                                                                                                                                                                                              |
+| T-ACH    | `meta/achievements`                                                            | Every achievement's true and false cases. Already-unlocked achievements stay unchanged.                                                                                                                                                                                                                                                                                                                                               |
+| T-SAVE   | `app/persistence`                                                              | Parse, validate, partial recovery, migrations, tampering, unavailable storage.                                                                                                                                                                                                                                                                                                                                                        |
+| T-CON    | `content`                                                                      | Schema and integrity rules of section 12.14.                                                                                                                                                                                                                                                                                                                                                                                          |
+| T-I18N   | `i18n`                                                                         | Same keys, no empty values, interpolation variables match.                                                                                                                                                                                                                                                                                                                                                                            |
+| T-INTRO  | `intro`                                                                        | Scene selection by paragraph. Seen flag rules.                                                                                                                                                                                                                                                                                                                                                                                        |
+| T-AUDIO  | `app/audio`                                                                    | `cuesFor` for every event in section 9.4. Loops start and stop with their state. Warnings are rate-limited. Every level's track exists in the catalog.                                                                                                                                                                                                                                                                                |
+| T-ARCH   | Build                                                                          | ESLint import rules. `core` and `meta` build with no DOM types.                                                                                                                                                                                                                                                                                                                                                                       |
+| T-VM     | `app/viewmodels`                                                               | Every viewmodel, from state to what the screen shows.                                                                                                                                                                                                                                                                                                                                                                                 |
+| T-UI     | `ui`                                                                           | Each component with React Testing Library: what it shows for its props, and which callback each control calls.                                                                                                                                                                                                                                                                                                                        |
+| T-LOOK   | `ui/styles.css`, `app/screens/StyleGuide.tsx`                                  | Every text and control pair of section 11.1 in both themes, `.night` equal to dark, fonts present and credited, no `100vh`, no `backdrop-filter`. The style guide shows every token, icon, world, achievement and `ui` component, stores nothing, and is absent from the production build.                                                                                                                                            |
+| T-RENDER | `render` pure functions                                                        | Camera blend, fog curve, phase blending, color ramp. The bay's distance and the launch camera. The orbit attitude, with the lander's center on the collision sphere. The planet's anchor frame under the lander, and the cap's vertices on the sphere with the patch's heights.                                                                                                                                                       |
+| T-LAUNCH | `content/launch`, `app`                                                        | The steps of the timeline at each boundary, on the full and the short launch. The timeline adds up to `DEPARTURE_TIME`. A restart plays the short one. Sounds and prompts follow the steps.                                                                                                                                                                                                                                           |
+| T-CINEMA | `content/cinematics`, `render/calc/cinematic`, `render/models`, `app`, `intro` | A shot for every paragraph and line. The clock, fades and paths of a shot at their boundaries. The ship disappears at the end of the entry. The models of the ship and the wormhole. The ending's state machine, its montage and its music. The credits and the build settings they read. Its overlay and how `RootScreen` reaches it. The final ending's timeline, its way in from the first key only, its music and its title card. |
+| T-CMB    | `core` combat                                                                  | Line of sight at its margins. Target choice and lock. Charge, shot radius, invulnerability and water. Fire drain and damage. Drops. Drone circle. Fighters and bolts.                                                                                                                                                                                                                                                                 |
+| T-WEA    | `core` weather                                                                 | Same level seed, same strikes. Warning, radius and fault at their boundaries. Gust envelope. Ion radar. Night. Meteor craters.                                                                                                                                                                                                                                                                                                        |
+| T-BOSS   | `core` boss                                                                    | Arrival, shield and disruptor with and without shards, lens, volleys, enraged cooldown, drones, defeat and key.                                                                                                                                                                                                                                                                                                                       |
+| T-CHK    | `app/mission-controller`, `ui`                                                 | The checkpoint is set on the step that reaches `ENTRY` from `ORBIT`, and not by a debug jump. A retry restores the state and the run's record and clears the pause and the message. Only a failure with a checkpoint offers it. Restart clears it. `R` retries when it can. The result screen's buttons and focus with and without it.                                                                                                |
+| T-TEST   | `features/support`                                                             | Active scenario filter. Every active ID exists in a `.feature` file.                                                                                                                                                                                                                                                                                                                                                                  |
 
 Coverage target: 90% lines in `core` and `meta`. No coverage target for meshes, materials and shaders in `render`.
 
@@ -3422,7 +3539,14 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 
 ### Stage 12: The final ending
 
-To be defined with the owner. It plays after the first commit of the wormhole key (section 18.8).
+**Goal:** after the first commit of the wormhole key, the explorer comes home and the game ends (section 8.2, D-66).
+
+- The victory, the way home, the credits over the city and the coda, with their lines in both languages.
+- New models: the wreck of the Warlord, the pad in the square, the searchlights, the fireworks and the crowd's lights. The city at night fully lit, and Earth with its night side lit.
+- The `homecoming` track, the coda over the intro's track, and the `firework` cue.
+- The way in from the result screen, Skip from the start, Replay final ending and `/?cinematic=final`.
+
+**Done when:** scenarios CIN-10 to CIN-15 and T-CINEMA pass, every earlier CIN-* scenario still passes, `npm run ci` passes, no performance budget regresses with the fireworks and the crowd on screen, and the owner has watched it with sound, in both languages.
 
 ## 15. Decisions
 
@@ -3494,6 +3618,7 @@ To be defined with the owner. It plays after the first commit of the wormhole ke
 | D-63 | A fighter holds at its own post beside the lander, between `FIGHTER_POST_MIN` and `FIGHTER_SPAWN_XY` off its line, not on the lander's line | Found while building Stage 11.3: fighters that drift onto the lander's line hide behind it from the orbit camera, and two of them stack into one. The bolt still aims at the lander, so it crosses the screen and can be read and dodged. |
 | D-64 | A failure on the planet retries from the atmosphere, at the state the mission had when it left orbit. The checkpoint is set on reaching the atmosphere, not on collecting the first mineral, and Restart, an early escape, a completion or leaving the mission clear it | Owner's decision on 2026-11-10, during the playtest of Region II: flying the orbit again punishes a mistake made on the planet twice. Orbit has already been passed by then, and going back to the start of the planet is exact, while a point in the middle of it would have to hold the aliens, the Warlord, the weather and the craters. |
 | D-65 | The patch keeps its static edge fade, and the detail cap under it makes that fade invisible. The icosphere's cut stays at 120 m | Stage 11.8. A disc following the lander in the patch's own shader would have to fit inside the patch's opaque 132 m with the lander up to 60 m off center, so it would be 72 m wide, or the patch would grow to 700 m. The cap samples the same heights, so the patch's edge has nothing to reveal. With the cap opaque to 700 m and the fog ending at 430 m at 120 m, the icosphere's cut is hidden, so the test that fixes it stays. |
+| D-66 | The final ending brings the explorer home to a celebrating Earth, rolls the credits over the city and not over black, and closes with a coda that leaves the universe open without promising a new region. Skip is there from the start. The lander lands on Earth, and the crowd is told with light, with no human models | Owner's request on 2026-11-17. The first ending surprised the player. This one has to read as the true end, and close the circle of the intro. The shots of section 8.2 are first proposals for the owner to check in Stage 12. |
 
 ### Open decisions, with the default used in this spec
 
@@ -3708,7 +3833,7 @@ The Warlord of the Xaugork guards Xaugora, level 24. It is the only boss in the 
 - The Warlord never blocks the escape. The player can climb out at any moment, and the mission ends in `COMPLETE` with score and stars as usual, without the key.
 - A failure or an abort loses the key with the rest of the cargo, and the player must defeat the Warlord again.
 - The Warlord appears on every run of level 24, also once the key is in storage. It drops the key again, and committing it again changes nothing.
-- **The final ending.** Committing the key for the first time leads into the final ending, which a later stage defines (Stage 12). Until then the result screen says that the wormhole is open and the way home is clear.
+- **The final ending.** Committing the key for the first time leads into the final ending of section 8.2. The result screen of that mission says that the wormhole is open and the way home is clear, and its Back to missions leads into the final ending.
 
 ### 18.9 The 12 planets of Region II
 

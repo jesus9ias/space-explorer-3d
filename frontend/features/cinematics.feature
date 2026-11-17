@@ -72,3 +72,53 @@ Feature: Cinematics
     And no line of the transmission shows
     When the credits pass
     Then the transmission line 1 shows
+
+  @CIN-10
+  Scenario: The first key leads into the final ending
+    Given the wormhole key has never been committed
+    When level 24 is completed with the wormhole key
+    And the player presses Back to missions
+    Then the final ending plays
+    And the final ending can be skipped
+
+  @CIN-11
+  Scenario: A later key leads to the selector
+    Given the wormhole key is in storage
+    When level 24 is completed with the wormhole key
+    And the player presses Back to missions
+    Then the level selector shows
+
+  @CIN-12
+  Scenario: The final ending plays to the selector
+    Given the final ending is replayed
+    When the victory and the way home pass
+    Then the credits roll
+    When the final credits pass
+    Then each line of the coda shows in order
+    And the title card shows
+    And the overlay dissolves after the title card
+    And the level selector shows
+
+  @CIN-13
+  Scenario: The final ending ends on the music of the intro
+    Given the final ending is replayed
+    Then the music track is "homecoming"
+    When the victory, the way home and the credits pass
+    Then the music of the intro plays
+    When the player presses Skip
+    Then the music track is "menu"
+
+  @CIN-14
+  Scenario Outline: Replay final ending needs the key
+    Given a save where the wormhole key <state>
+    Then the Replay final ending control is <shown>
+
+    Examples:
+      | state             | shown     |
+      | is in storage     | shown     |
+      | is not in storage | not shown |
+
+  @CIN-15
+  Scenario: The final ending follows the language
+    Given the language is Spanish and the final ending is replayed
+    Then the final line 1 is in Spanish

@@ -2746,7 +2746,7 @@ Feature: Cinematics
     Given the final ending is replayed
     When the victory and the way home pass
     Then the credits roll
-    When the credits pass
+    When the final credits pass
     Then each line of the coda shows in order
     And the title card shows
     And the overlay dissolves after the title card

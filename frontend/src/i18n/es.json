@@ -3,6 +3,21 @@
     "title": "Explorador Espacial 3D",
     "loading": "Preparando la misión…"
   },
+  "cinematic": {
+    "loading": {
+      "label": "Cargando la cinemática",
+      "thrusters": "Activando propulsores…",
+      "route": "Analizando la ruta…",
+      "storage": "Cargando almacén…",
+      "crew": "Despertando a la tripulación…",
+      "comms": "Abriendo el canal de comunicaciones…",
+      "routeHome": "Analizando la ruta a casa…",
+      "wormhole": "Calibrando el agujero de gusano…",
+      "wayHome": "Trazando el camino a casa…",
+      "sleep": "Preparando las cámaras de sueño…",
+      "lights": "Encendiendo la ciudad…"
+    }
+  },
   "language": {
     "label": "Idioma",
     "en": "English",

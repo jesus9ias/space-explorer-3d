@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  CINEMATIC_LOADING_PHRASE_MS,
   SHOTS,
   STILL_PROGRESS,
   type CinematicKind,
   type CinematicShot,
 } from '../../content/cinematics';
+import { CinematicLoading } from '../../intro/CinematicLoading';
 import type { CinematicOptions, CinematicPlayer } from '../../render/cinematics/cinematic-player';
+import { cinematicLoadProgress, loadingPhrase } from '../cinematic-loading';
 
 const MS_PER_SECOND = 1000;
 /** A long pause, such as a hidden tab, must not spin the models on the first picture back. */
@@ -18,6 +21,14 @@ export interface CinematicState {
   player: CinematicPlayer | null;
   /** It is still being built, so nothing should show yet (D-49). */
   pending: boolean;
+  /** What the loading bar over the dark picture shows while it is pending (D-68). */
+  loading?: CinematicLoad;
+}
+
+export interface CinematicLoad {
+  kind: CinematicKind;
+  /** From 0 to 1. */
+  progress: number;
 }
 
 /**
@@ -30,6 +41,7 @@ export function useCinematicPlayer(
 ): CinematicState {
   const [player, setPlayer] = useState<CinematicPlayer | null>(null);
   const [failed, setFailed] = useState(false);
+  const [progress, setProgress] = useState(0);
   const wanted = options !== null;
   const reducedFlash = options?.reducedFlash ?? false;
   const maxPixelRatio = options?.maxPixelRatio ?? 1;
@@ -42,7 +54,13 @@ export function useCinematicPlayer(
     // Three.js stays out of the initial bundle (spec 10.1).
     void import('../../render/cinematics/cinematic-player')
       .then(({ createCinematicPlayer }) =>
-        createCinematicPlayer(kind, { reducedFlash, maxPixelRatio, planetDetail }),
+        createCinematicPlayer(
+          kind,
+          { reducedFlash, maxPixelRatio, planetDetail },
+          (sets, waited) => {
+            if (!cancelled) setProgress(cinematicLoadProgress(true, sets, waited));
+          },
+        ),
       )
       .then((created) => {
         if (cancelled) {
@@ -57,10 +75,11 @@ export function useCinematicPlayer(
       cancelled = true;
       built?.dispose();
       setPlayer(null);
+      setProgress(0);
     };
   }, [kind, wanted, reducedFlash, maxPixelRatio, planetDetail]);
 
-  return { player, pending: wanted && !player && !failed };
+  return { player, pending: wanted && !player && !failed, loading: { kind, progress } };
 }
 
 interface CinematicBackdropProps {
@@ -75,7 +94,25 @@ export function CinematicBackdrop({ cinematic, shot, seamless = false }: Cinemat
   if (cinematic.player) {
     return <CinematicCanvas player={cinematic.player} shot={shot} seamless={seamless} />;
   }
-  return cinematic.pending ? <div className="cinematic" aria-hidden="true" /> : null;
+  if (!cinematic.pending) return null;
+  return (
+    <>
+      <div className="cinematic" aria-hidden="true" />
+      {cinematic.loading && <CinematicLoadingBar load={cinematic.loading} />}
+    </>
+  );
+}
+
+/** Changes the phrase of the loading bar on its own clock while the cinematic loads (D-68). */
+function CinematicLoadingBar({ load }: { load: CinematicLoad }) {
+  const [step, setStep] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => setStep((current) => current + 1), CINEMATIC_LOADING_PHRASE_MS);
+    return () => clearInterval(timer);
+  }, []);
+
+  return <CinematicLoading phrase={loadingPhrase(load.kind, step)} progress={load.progress} />;
 }
 
 interface CinematicCanvasProps {

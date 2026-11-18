@@ -105,6 +105,7 @@ const nextTask = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
 export async function createCinematicPlayer(
   kind: CinematicKind,
   options: CinematicOptions,
+  onProgress: (built: number, waited: number) => void = () => undefined,
 ): Promise<CinematicPlayer> {
   const canvas = document.createElement('canvas');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -156,13 +157,22 @@ export async function createCinematicPlayer(
   };
 
   const [first, ...rest] = BUILDERS[kind];
+  // The sets that the player waits for before it is ready, which the loading bar counts (D-68).
+  const waited = CINEMATIC_WAITS_FOR_ALL[kind] ? BUILDERS[kind].length : 1;
+  let built = 0;
+  const buildAndCount = (builder: Builder) => {
+    build(builder);
+    built += 1;
+    if (built <= waited) onProgress(built, waited);
+  };
+  onProgress(0, waited);
   await nextTask();
-  build(first!);
+  buildAndCount(first!);
   const buildRest = async () => {
     for (const builder of rest) {
       await nextTask();
       if (disposed) return;
-      build(builder);
+      buildAndCount(builder);
     }
   };
   if (CINEMATIC_WAITS_FOR_ALL[kind]) await buildRest();

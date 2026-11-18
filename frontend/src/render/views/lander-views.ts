@@ -362,12 +362,29 @@ export function createCameraView(
   const top = new THREE.Vector3();
   const FOLLOW_RATE = 5;
   const SHAKE = 0.5;
+  // The Warlord's fall shakes the camera briefly, and no other alien's does (D-69).
+  const BOSS_SHAKE = 0.6;
+  const BOSS_SHAKE_SECONDS = 1.2;
   let base: THREE.Vector3 | null = null;
+  let bossShake = 0;
+  const shakeOffset = new THREE.Vector3();
+  const jitter = () => Math.random() * 2 - 1;
 
   return {
+    onEvents(events) {
+      if (!reducedMotion && events.some((event) => event.type === 'BossDefeated')) {
+        bossShake = BOSS_SHAKE_SECONDS;
+      }
+    },
+    reset() {
+      bossShake = 0;
+    },
     update(frame) {
       const { state, lander, seconds, onPlanet } = frame;
       const c = state.constants;
+      // Last frame's shake comes off first, so that the follow below never drifts with it.
+      camera.position.sub(shakeOffset);
+      shakeOffset.set(0, 0, 0);
 
       if (state.phase === 'EXPLODING' || state.phase === 'FAILED') {
         base ??= camera.position.clone();
@@ -407,6 +424,13 @@ export function createCameraView(
 
       camera.up.copy(worldUp).lerp(topUp, k).normalize();
       camera.lookAt(lander.x, lander.y + 1.5 * (1 - k), lander.z);
+
+      if (bossShake > 0) {
+        bossShake = Math.max(0, bossShake - seconds);
+        const amount = (bossShake / BOSS_SHAKE_SECONDS) * BOSS_SHAKE;
+        shakeOffset.set(jitter(), jitter(), jitter()).multiplyScalar(amount);
+        camera.position.add(shakeOffset);
+      }
     },
   };
 }

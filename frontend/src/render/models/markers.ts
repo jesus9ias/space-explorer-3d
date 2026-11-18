@@ -90,7 +90,8 @@ export function createLandingShadow(): THREE.Mesh {
 
 export interface Fireball {
   group: THREE.Group;
-  start(x: number, y: number, z: number): void;
+  /** `scale` sizes the fireball to what exploded: 1 is the lander's. */
+  start(x: number, y: number, z: number, scale?: number): void;
   update(seconds: number, progress: number): void;
   hide(): void;
 }
@@ -122,8 +123,9 @@ export function createFireball(reducedFlash = false): Fireball {
 
   return {
     group,
-    start(x, y, z) {
+    start(x, y, z, scale = 1) {
       group.position.set(x, y, z);
+      group.scale.setScalar(scale);
       group.visible = true;
       for (const puff of puffs) {
         puff.direction.randomDirection();

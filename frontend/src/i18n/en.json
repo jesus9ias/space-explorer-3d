@@ -3,6 +3,21 @@
     "title": "Space Explorer 3D",
     "loading": "Preparing the mission…"
   },
+  "cinematic": {
+    "loading": {
+      "label": "Loading the cinematic",
+      "thrusters": "Firing the thrusters…",
+      "route": "Plotting the route…",
+      "storage": "Loading the storage bay…",
+      "crew": "Waking the crew…",
+      "comms": "Opening the comms channel…",
+      "routeHome": "Analyzing the route home…",
+      "wormhole": "Calibrating the wormhole…",
+      "wayHome": "Plotting the way home…",
+      "sleep": "Warming up the sleep chambers…",
+      "lights": "Lighting up the city…"
+    }
+  },
   "language": {
     "label": "Language",
     "en": "English",

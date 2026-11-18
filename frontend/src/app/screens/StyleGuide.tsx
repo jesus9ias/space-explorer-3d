@@ -5,6 +5,7 @@ import { levelById } from '../../content/levels';
 import type { WorldType } from '../../content/types';
 import { WORLD_ICONS } from '../../content/worlds';
 import { CONSTANTS } from '../../core/constants';
+import { CinematicLoading } from '../../intro/CinematicLoading';
 import { createNewSave, type Save } from '../../meta/save';
 import { AchievementShield } from '../../ui/AchievementShield';
 import { AchievementsScreen } from '../../ui/AchievementsScreen';
@@ -438,6 +439,13 @@ export function StyleGuide() {
             onRestart={noop}
             onExit={noop}
           />
+        </Stage>
+      </Section>
+
+      <Section title="Story">
+        <Stage label="CinematicLoading, over the dark picture (D-68)" height={260}>
+          <div className="cinematic" aria-hidden="true" />
+          <CinematicLoading phrase="thrusters" progress={0.6} />
         </Stage>
       </Section>
     </div>

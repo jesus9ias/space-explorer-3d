@@ -56,6 +56,14 @@ export const CINEMATIC_WAITS_FOR_ALL: Record<CinematicKind, boolean> = {
   outro: true,
   final: true,
 };
+/** How long each phrase of the loading bar stays, while a cinematic loads (spec 8, D-68). */
+export const CINEMATIC_LOADING_PHRASE_MS = 1500;
+/** The phrases of the loading bar of each cinematic, in order, as keys of `cinematic.loading`. */
+export const CINEMATIC_LOADING_PHRASES: Record<CinematicKind, readonly string[]> = {
+  intro: ['thrusters', 'route', 'storage', 'crew'],
+  outro: ['comms', 'routeHome', 'storage', 'wormhole'],
+  final: ['wayHome', 'sleep', 'wormhole', 'lights'],
+};
 /** Under reduced motion each shot is one picture, taken this far along it (spec 8.1). */
 export const STILL_PROGRESS = 0.6;
 

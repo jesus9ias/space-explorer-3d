@@ -13,6 +13,7 @@ import {
   createSitesView,
 } from './views/lander-views';
 import { createCombatView, createFightersView, createWarlordView } from './views/combat-views';
+import { createBlastLight } from './views/explosions';
 import { createTerrainView } from './views/terrain-view';
 import { createWeatherView } from './views/weather-views';
 import {
@@ -73,6 +74,9 @@ export function createMissionRenderer(
   scene.add(terrain.group);
   const planet = createPlanetView(level, scene, quality.planetDetail);
   const cap = createCapView(level, planet.group);
+  // One light for the fight's explosions, only on a level that has one (D-69).
+  const fight = (level.aliens?.length ?? 0) > 0 || level.boss !== undefined;
+  const blast = fight ? createBlastLight(scene) : null;
   const views: View[] = [
     terrain,
     planet,
@@ -82,8 +86,9 @@ export function createMissionRenderer(
     createLaunchBayView(scene),
     createLanderView(level, scene),
     createSitesView(level, scene),
-    createCombatView(level, scene),
-    createWarlordView(level, scene),
+    createCombatView(level, scene, quality.reducedFlash, blast),
+    createWarlordView(level, scene, quality.reducedFlash, blast),
+    ...(blast ? [blast] : []),
     createWeatherView(level, scene),
     createEffectsView(level, scene, quality.reducedFlash),
     createAmbienceView(level, scene, reducedMotion, quality.particleDensity),

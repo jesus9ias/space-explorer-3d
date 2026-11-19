@@ -28,6 +28,12 @@ export const MODULE_IDS = [
 
 export type ModuleId = (typeof MODULE_IDS)[number];
 
+/** The kinds of asteroid in orbit (spec 19.1). */
+export const ASTEROID_KIND_IDS = ['pebble', 'rock', 'boulder', 'shard'] as const;
+export type AsteroidKind = (typeof ASTEROID_KIND_IDS)[number];
+/** A weight for each kind. A kind left out is never drawn. */
+export type AsteroidMix = Partial<Record<AsteroidKind, number>>;
+
 export type WorldType =
   | 'verdant'
   | 'volcanic'
@@ -160,8 +166,18 @@ export interface LevelConfig {
   battery: number;
   laser: number;
   tools: ToolId[];
-  /** fighters: the Xaugork's pool in orbit, Region II only (spec 18.5). */
-  orbit: { duration: number; asteroids: number; pirates: number; fighters?: number };
+  /**
+   * fighters: the Xaugork's pool in orbit, Region II only (spec 18.5). asteroidMix and aggression:
+   * the asteroid kinds and how hard the ships hunt (spec 19).
+   */
+  orbit: {
+    duration: number;
+    asteroids: number;
+    pirates: number;
+    fighters?: number;
+    asteroidMix?: AsteroidMix;
+    aggression?: number;
+  };
   landingDir: [number, number, number];
   siteRange: [number, number];
   minerals: MineralSite[];

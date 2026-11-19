@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { AlienKind, LevelConfig } from '../../content/types';
 import type { AlienState, Point } from '../../core/mission/types';
 import type { Frame, View } from '../frame';
+import { ORBIT_VARIETY } from '../../core/constants';
 import { WARLORD_TARGET } from '../../core/combat/warlord';
 import {
   createAlienModel,
@@ -233,8 +234,8 @@ export function createCombatView(
   }
 }
 
-/** Room for the bolts in flight: each fighter has at most a couple at once. */
-const BOLTS_PER_FIGHTER = 2;
+/** Room for the bolts in flight: each fighter has at most a couple of fans at once (spec 19.6). */
+const BOLTS_PER_FIGHTER = 2 * ORBIT_VARIETY.FIGHTER_FAN_BOLTS;
 /** Drawn larger than life, so that a fighter 90 u ahead reads at a glance. */
 const FIGHTER_SCALE = 2.6;
 /** A move longer than this in one step is a respawn, not a flight. */
@@ -268,7 +269,12 @@ export function createFightersView(level: LevelConfig, scene: THREE.Scene): View
         const before = previous.orbit.fighters[i] ?? now;
         const at = interpolatePosition(before.active ? before : now, now, alpha, MAX_STEP_JUMP);
         group.position.set(at.x, at.y, at.z);
-        const charged = now.charge > 0 ? 1 - now.charge / state.combat.FIGHTER_CHARGE : 0;
+        // A diving fighter glows fully until it leaves (spec 19.6).
+        const charged = now.dive
+          ? 1
+          : now.charge > 0
+            ? 1 - now.charge / state.combat.FIGHTER_CHARGE
+            : 0;
         glow.emissiveIntensity = GLOW_IDLE + (GLOW_CHARGED - GLOW_IDLE) * charged;
       });
       bolts.forEach((mesh, i) => {

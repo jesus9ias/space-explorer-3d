@@ -1,6 +1,6 @@
 import './zod-setup';
 import { z } from 'zod';
-import { MODULE_IDS } from './types';
+import { ASTEROID_KIND_IDS, MODULE_IDS } from './types';
 
 const hex = z.string().regex(/^#[0-9a-f]{6}$/i);
 
@@ -56,6 +56,18 @@ const weather = z.object({
 });
 
 /** Spec 6.1. Tests check every level against this. */
+/** Weights of the asteroid kinds: none negative, and something to draw (spec 19.6). */
+const asteroidMix = z
+  .object(
+    Object.fromEntries(
+      ASTEROID_KIND_IDS.map((kind) => [kind, z.number().nonnegative().optional()]),
+    ),
+  )
+  .strict()
+  .refine((mix) => Object.values(mix).some((weight) => (weight ?? 0) > 0), {
+    message: 'an asteroid mix needs a weight above 0',
+  });
+
 export const levelSchema = z.object({
   id: z.number().int().positive(),
   region: z.union([z.literal(1), z.literal(2)]).optional(),
@@ -98,6 +110,8 @@ export const levelSchema = z.object({
     asteroids: z.number().int().positive(),
     pirates: z.number().int().nonnegative(),
     fighters: z.number().int().nonnegative().optional(),
+    asteroidMix: asteroidMix.optional(),
+    aggression: z.number().min(0).max(1).optional(),
   }),
   landingDir: z.tuple([z.number(), z.number(), z.number()]),
   siteRange: z.tuple([z.number().positive(), z.number().positive()]),

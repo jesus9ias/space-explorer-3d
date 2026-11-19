@@ -85,6 +85,7 @@ function cueForEvent(event: GameEvent): Cue | null {
       return event.from === 'DEPARTURE' ? plain('airlock') : null;
     case 'AlienCharging':
     case 'FighterCharging':
+    case 'FighterDiving':
     case 'BossCharging':
       return plain('alien_charge');
     case 'AlienFired':

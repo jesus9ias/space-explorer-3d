@@ -347,6 +347,7 @@ All numbers come from the POC, where they were validated with a scripted pilot. 
 - There are **no invisible walls**. The planet follows the lander with slight parallax, and asteroids that fall outside the field wrap to the opposite side, so flying sideways neither blocks the player nor escapes the field.
 - Asteroids spawn ahead and recycle once they pass behind. A share of them aim at the lander's position when spawned.
 - Pirates spawn from the sides and fly at the lander along a slightly curved path. They do not shoot.
+- Section 19 adds asteroid kinds and pirates that hunt. A level that sets neither plays as this section says.
 - A collision uses sphere checks. It removes 1 HP (or a shield charge), applies knockback, recycles the obstacle and grants invulnerability, shown by blinking.
 - Orbit does not use fuel.
 - The goal is `forwardSpeed x level.orbitDuration` in distance.
@@ -528,7 +529,13 @@ interface LevelConfig {
   battery: number;
   laser: number; // seconds of charge
   tools: ToolId[];
-  orbit: { duration: number; asteroids: number; pirates: number };
+  orbit: {
+    duration: number;
+    asteroids: number;
+    pirates: number;
+    asteroidMix?: Partial<Record<AsteroidKind, number>>; // section 19.1
+    aggression?: number; // 0 to 1, section 19.2
+  };
   landingDir: [number, number, number]; // baked
   siteRange: [number, number]; // metres from landing, default [40, 110]
   minerals: MineralSite[]; // baked: { id, type, x, z, mineralKind }
@@ -565,16 +572,18 @@ Identity and physics come from the 2D game. Mineral counts are required minerals
 | --- | --------- | ------ | -------------- | ---------- | ------- | -------------- | --------------- | ------ | ---- | ---- | ----- | --------- | ------------------------------- |
 | 1   | Verdania  | XR-12d | Verdant 🌿     | 4.2        | 0.5     | 2/0/0          | None            | Water  | 2    | 60   | 0     | 0         | 30 / 25 / 1                     |
 | 2   | Ferrum    | HX-88b | Volcanic 🌋    | 8.7        | 0.9     | 3/0/0          | None            | Lava   | 4    | 85   | 0     | 0         | 33 / 30 / 2                     |
-| 3   | Glacius   | QN-04f | Frozen ❄️      | 15.3       | 1.3     | 3/1/1          | Turbines, laser | Water  | 6    | 130  | 100   | 6         | 35 / 32 / 2                     |
-| 4   | Aridus    | VX-27c | Desert 🏜️      | 21.0       | 1.0     | 3/0/0          | None            | None   | 9    | 90   | 0     | 0         | 38 / 36 / 3                     |
-| 5   | Caldera   | ZT-61k | Volcanic 🌋    | 27.4       | 1.1     | 3/0/0          | None            | Lava   | 5    | 85   | 0     | 0         | 40 / 40 / 3                     |
+| 3   | Glacius   | QN-04f | Frozen ❄️      | 15.3       | 1.3     | 3/1/1          | Turbines, laser | Water  | 6    | 130  | 100   | 6         | 35 / 40 / 1                     |
+| 4   | Aridus    | VX-27c | Desert 🏜️      | 21.0       | 1.0     | 3/0/0          | None            | None   | 9    | 90   | 0     | 0         | 38 / 18 / 6                     |
+| 5   | Caldera   | ZT-61k | Volcanic 🌋    | 27.4       | 1.1     | 3/0/0          | None            | Lava   | 5    | 85   | 0     | 0         | 40 / 34 / 3                     |
 | 6   | Maris     | NR-15h | Oceanic 🌊     | 33.8       | 0.8     | 2/2/0          | Turbines        | Water  | 4    | 80   | 150   | 0         | 42 / 42 / 4                     |
-| 7   | Cavus     | KY-33e | Barren 🌑      | 41.2       | 1.2     | 3/0/1          | Laser           | None   | 0    | 105  | 0     | 6         | 44 / 45 / 4                     |
+| 7   | Cavus     | KY-33e | Barren 🌑      | 41.2       | 1.2     | 3/0/1          | Laser           | None   | 0    | 105  | 0     | 6         | 44 / 20 / 7                     |
 | 8   | Toxina    | PL-70g | Toxic ☣️       | 48.6       | 1.0     | 3/1/0          | Turbines        | Acid   | 5    | 90   | 100   | 0         | 46 / 48 / 5                     |
-| 9   | Crystalis | SD-09j | Crystalline 💎 | 55.1       | 1.3     | 2/1/1          | Turbines, laser | Water  | 6    | 135  | 100   | 6         | 48 / 50 / 5                     |
-| 10  | Procella  | TV-42c | Storm 🌩️       | 63.7       | 1.5     | 4/0/0          | None            | None   | 14   | 120  | 0     | 0         | 50 / 52 / 6                     |
+| 9   | Crystalis | SD-09j | Crystalline 💎 | 55.1       | 1.3     | 2/1/1          | Turbines, laser | Water  | 6    | 135  | 100   | 6         | 48 / 60 / 3                     |
+| 10  | Procella  | TV-42c | Storm 🌩️       | 63.7       | 1.5     | 4/0/0          | None            | None   | 14   | 120  | 0     | 0         | 50 / 30 / 9                     |
 | 11  | Ferrox    | MB-56b | Metallic ⚙️    | 72.3       | 1.3     | 2/2/1          | Turbines, laser | Water  | 6    | 100  | 130   | 6         | 52 / 55 / 7                     |
-| 12  | Terminus  | WQ-19m | Frozen ❄️      | 88.9       | 1.6     | 2/2/2          | Turbines, laser | Water  | 9    | 165  | 140   | 9         | 55 / 60 / 8                     |
+| 12  | Terminus  | WQ-19m | Frozen ❄️      | 88.9       | 1.6     | 2/2/2          | Turbines, laser | Water  | 9    | 165  | 140   | 9         | 55 / 50 / 9                     |
+
+The orbit counts of levels 3, 4, 5, 7, 9, 10 and 12 changed in Stage 12.1, with each level's aggression and asteroid mix (section 19.4, D-70).
 
 Fuel started from the formula `1.2 * (20 + 25g + n(5 + 5g))`, rounded to 5, with `g` the gravity and `n` the number of minerals, and was then set from the pilot's measured use. On a planet whose tools are unlocked but not listed, the mission gets `UNLOCKED_BATTERY` = 60 and `UNLOCKED_LASER` = 6 s.
 
@@ -1019,7 +1028,7 @@ The timeline lives in `content/cinematics.ts` with the other shots, and the draw
 Stylized and code-generated, with no external 3D models or textures. The POC's smooth style is the baseline, because flat shading on large surfaces made the triangles obvious.
 
 - **Planets and terrain:** smooth shading, shared vertices, smooth height-to-color ramps (`ramp` below).
-- **Asteroids:** smooth, lumpy, darker in hollows.
+- **Asteroids:** smooth, lumpy, darker in hollows, in the four kinds of section 19.1. Shards are faceted.
 - **Lander, pirates and the mothership's fittings:** low-poly, flat-shaded hard surfaces. The mothership's hull is smooth (below). The lander is a four-legged descent vehicle inspired by Soviet lunar landers: splayed legs with footpads, a gold descent stage over spherical tanks, a cabin ringed by upright tanks, a solar panel, a dish, a ladder and a main engine.
 - **Thrust feedback:** a flame under the engine while firing, orange for thrusters and blue for turbines, longer under boost, with a matching light.
 - **Minerals:** glowing and slowly rotating, with the shape and color of their kind (section 7.10). Optional items use one shared, clearly different look, so they are never mistaken for a required mineral.
@@ -3256,6 +3265,68 @@ Feature: Checkpoint after the orbit
     Then the result screen does not offer Retry from the atmosphere
 ```
 
+### 12.25 Orbit variety and hunters
+
+```gherkin
+@sim
+Feature: Orbit variety and hunters
+
+  @HUN-01
+  Scenario: A level's mix gives asteroids of its kinds
+    Given a level whose asteroid mix has only shards
+    When the orbit starts
+    Then every asteroid is a shard, stretched along its own axis
+
+  @HUN-02
+  Scenario: A shard hits along its length
+    Given a mission in ORBIT with 3 HP and a shard lying across the lander's path
+    When the tip of the shard reaches the lander
+    Then the lander has 2 HP
+
+  @HUN-03
+  Scenario: Pebbles close faster than the orbit
+    Given a level whose asteroid mix has only pebbles
+    When the orbit starts
+    Then every asteroid closes on the lander faster than the forward speed
+
+  @HUN-04
+  Scenario: A pirate with no aggression keeps its course
+    Given an orbit with aggression 0 and a pirate 100 units ahead
+    When the lander moves right for 1 second
+    Then the pirate's heading has not turned
+
+  @HUN-05
+  Scenario: A hunting pirate turns toward the lander
+    Given an orbit with aggression 1 and a pirate 100 units ahead
+    When the lander moves right for 1 second
+    Then the pirate has turned toward the lander's way, by at most its turn rate
+
+  @HUN-06
+  Scenario: A late dodge beats a hunting pirate
+    Given an orbit with aggression 1 and a pirate 25 units ahead
+    When the lander moves right for half a second
+    Then the pirate's heading has not turned
+
+  @HUN-07
+  Scenario: A hunting fighter leads its aim
+    Given an orbit with aggression 1 and a fighter holding ahead of a lander moving right
+    When the fighter's cooldown ends
+    Then it locks a point to the right of the lander, on its way
+
+  @HUN-08
+  Scenario: A fierce fighter fires a fan
+    Given an orbit with aggression 1 and a fighter about to fire
+    When its charge ends
+    Then it fires 3 bolts, 6 units apart on X
+
+  @HUN-09
+  Scenario: A fierce fighter dives at the end of its life
+    Given an orbit with aggression 1 and a fighter at the end of its life
+    When it reaches its maximum life
+    Then it dives at the lander instead of leaving
+    And a FighterDiving event is emitted
+```
+
 ## 13. Unit tests
 
 Scenarios cover behavior end to end. Unit tests cover the pure functions directly. Each area below needs its tests before its code.
@@ -3264,7 +3335,7 @@ Scenarios cover behavior end to end. Unit tests cover the pure functions directl
 | -------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | T-FLT    | `core/flight`                                                                  | Gravity, thrust, drag and wind integration. `impact` formula. Landing classification at each threshold boundary. Hop rules. In-water test at the boundary. Burn rates.                                                                                                                                                                                                                                                                                                                                                           |
 | T-TER    | `core/terrain`                                                                 | `height()` is deterministic per seed. `groundY` matches the local-frame mapping, and `groundDirection` is the direction it samples. `craterDepth` at center, edge and outside. Crater merge rule. Patch regeneration leaves `groundY` unchanged.                                                                                                                                                                                                                                                                                 |
-| T-ORB    | `core/orbit`                                                                   | Sphere collision. Field wrap on both axes. Spawn within limits. Same seed gives the same obstacles.                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| T-ORB    | `core/orbit`                                                                   | Sphere collision. Field wrap on both axes. Spawn within limits. Same seed gives the same obstacles. Asteroid kinds, the mix and the shard's capsule. Hunting pirates and pairs. Fighters' lead, fan, new post and dive (section 19).                                                                                                                                                                                                                                                                                             |
 | T-TOOL   | `core/tools`                                                                   | Radar range and rounding. Cooldown. Detection state. Digging rate and charge. Exposure rule.                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | T-MIS    | `core/mission`                                                                 | Every state transition, including illegal ones. Escape arming. Stranded timers, and their reset when conditions change. Event emission.                                                                                                                                                                                                                                                                                                                                                                                          |
 | T-LOAD   | `meta/loadout`                                                                 | `applyLoadout` for each module and for stacking. No mutation of level data. Slot limit by region.                                                                                                                                                                                                                                                                                                                                                                                                                                |
@@ -3288,6 +3359,7 @@ Scenarios cover behavior end to end. Unit tests cover the pure functions directl
 | T-BOSS   | `core` boss                                                                    | Arrival, shield and disruptor with and without shards, lens, volleys, enraged cooldown, drones, defeat and key.                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | T-CHK    | `app/mission-controller`, `ui`                                                 | The checkpoint is set on the step that reaches `ENTRY` from `ORBIT`, and not by a debug jump. A retry restores the state and the run's record and clears the pause and the message. Only a failure with a checkpoint offers it. Restart clears it. `R` retries when it can. The result screen's buttons and focus with and without it.                                                                                                                                                                                           |
 | T-TEST   | `features/support`                                                             | Active scenario filter. Every active ID exists in a `.feature` file.                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| T-HUNT   | `tools/orbit-pilot`                                                            | The dodging pilot is deterministic, and holds section 19.5 on every level.                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | T-FLAC   | `tools/audio`, build                                                           | The encoder returns every sample unchanged, on silence, a full-scale square, noise and blocks of every length, with valid CRCs. Each catalog file gets a FLAC name from its content, and the same content the same name. The production build serves FLAC files that a browser decodes to the samples of their WAV source.                                                                                                                                                                                                       |
 
 Coverage target: 90% lines in `core` and `meta`. No coverage target for meshes, materials and shaders in `render`.
@@ -3549,6 +3621,16 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 
 **Done when:** scenarios CIN-10 to CIN-15 and T-CINEMA pass, every earlier CIN-* scenario still passes, `npm run ci` passes, no performance budget regresses with the fireworks and the crowd on screen, and the owner has watched it with sound, in both languages.
 
+### Stage 12.1: Orbit variety and hunters
+
+**Goal:** asteroids of four kinds, pirates and fighters that hunt, and levels that trade asteroids for ships (section 19, D-70).
+
+- Asteroid kinds and the mix by world, in `core`, `content` and `render`.
+- Hunting pirates and fighters, by each level's aggression.
+- The new orbit of each level, and the orbit pilot's balance gate.
+
+**Done when:** scenarios HUN-* and the T-ORB, T-CON and T-HUNT tests pass, every earlier scenario still passes, no performance budget regresses on the busiest orbit, and the owner has played the changed levels.
+
 ## 15. Decisions
 
 ### Decisions made
@@ -3623,6 +3705,7 @@ Do them in order. Each stage ends with a playable or testable result, and needs 
 | D-67 | The build encodes the generated music and sound effects to FLAC, under `assets/audio/` with a content hash, and leaves their WAV files out of `dist`. `intro.mp3` stays in `public/` under its own name | Owner's request on 2026-11-17, so that the audio downloads lighter and browsers keep it. FLAC is lossless, so the loops still close without a gap, which the padding of MP3, AAC or Opus would break, and every browser the game supports decodes it. The encoder is the project's own, with no dependency. The intro's scenarios open its music by its path. |
 | D-68 | The dark picture of a cinematic that is still loading shows a loading bar with the real progress and phrases of the story | Owner's request on 2026-11-18, because the seconds of black before the intro and the endings looked like a fault. The bar counts the 3D code and each set the cinematic waits for, which are the steps the player really takes, so it never runs ahead. Its delay keeps a fast load clean, and it stays off the black shots of the intro, which are part of the story's pace. |
 | D-69 | A destroyed alien and the Warlord explode like the lander, at their own scale | Owner's request on 2026-11-18, because an alien that only shrank away did not read as destroyed. The explosion reuses the lander's fireball and debris of section 5.6, so the game keeps one look for destruction. Only the Warlord shakes the camera: an alien dies often in a fight, and a shake each time would tire. The light is one fixed light, so that a death never compiles a shader during the fight. |
+| D-70 | Asteroids come in four kinds, pirates and fighters hunt by each level's aggression, and some levels trade asteroids for ships | Owner's request on 2026-11-19, because every asteroid looked and moved the same and the ships were easy to read and dodge. A level that sets no mix and no aggression plays as before, with the same random draws, so the earlier tests hold. Every attack still shows before it lands, and a late dodge still beats a hunter, so the orbit stays fair. A dodging pilot in CI checks it on every level. The lander still cannot shoot in orbit. |
 
 ### Open decisions, with the default used in this spec
 
@@ -3723,6 +3806,7 @@ The Xaugork Empire claims this region. From level 13 on, its forces oppose the e
 - Every `FIGHTER_COOLDOWN`, it charges for `FIGHTER_CHARGE`, glowing and with a sound, and locks the lander's position at the start of the charge. Then it fires a bolt at that point, at `FIGHTER_BOLT_SPEED` relative to the lander. A bolt flies straight, and is gone once it is `PIRATE_RECYCLE_Z` behind the lander.
 - A bolt that touches the lander's hit sphere (with `BOLT_HIT_RADIUS`) counts as an orbit collision (section 5.1): 1 HP or a shield charge, knockback and invulnerability. A fighter that touches the lander counts as a pirate.
 - A fighter leaves after `FIGHTER_MAX_LIFE`. No new fighter appears after `PIRATE_SPAWN_END`. The lander cannot shoot in orbit.
+- On a level with `orbit.aggression`, fighters hunt: they lead their aim, fire fans, change post and dive (section 19.2).
 
 **Aliens on the planet.** `level.aliens` lists them, with fixed positions baked like the sites (section 6.1). They do not respawn during a mission, and they are there again on every run.
 
@@ -3847,16 +3931,18 @@ Names, codes and values are first proposals, to be checked by the owner in Stage
 | --- | --------- | ------ | -------------- | ---------- | ------- | ---------------- | ------ | ---- | --------------------------- | -------------- | ------------------------------------------ | ---------- | ------------------ | ------------ |
 | 13  | Umbra     | XG-01a | Barren 🌑      | 104.5      | 1.3     | 2/0/1/1          | None   | 3    | Night                       | 2/0/1/0        | 56 / 55 / 6 / 2                            | 100–240    | `power_cell`       | `umbrite`    |
 | 14  | Pyra      | XG-07c | Volcanic 🌋    | 118.2      | 1.4     | 3/0/0/1          | Lava   | 6    | Meteors                     | 3/1/1/0        | 57 / 58 / 6 / 2                            | 105–250    | `power_cell`       | `pyrrhite`   |
-| 15  | Nimbara   | XG-12f | Storm 🌩️       | 131.0      | 1.4     | 2/0/1/1          | None   | 10   | Lightning                   | 3/1/1/1        | 58 / 60 / 6 / 3                            | 110–255    | `disruptor_shard`  | `nimbite`    |
+| 15  | Nimbara   | XG-12f | Storm 🌩️       | 131.0      | 1.4     | 2/0/1/1          | None   | 10   | Lightning                   | 3/1/1/1        | 58 / 30 / 4 / 6                            | 110–255    | `disruptor_shard`  | `nimbite`    |
 | 16  | Thalassa  | XG-18b | Oceanic 🌊     | 146.4      | 1.3     | 1/2/0/1          | Water  | 7    | Gusts                       | 2/2/1/1        | 59 / 60 / 7 / 3                            | 110–260    | `power_cell`       | `thalassite` |
 | 17  | Vitriola  | XG-23d | Toxic ☣️       | 159.7      | 1.5     | 2/1/1/1          | Acid   | 6    | Ion storm                   | 3/2/1/1        | 60 / 62 / 7 / 3                            | 115–265    | `power_cell`       | `vitriolite` |
-| 18  | Fulgora   | XG-29k | Storm 🌩️       | 173.3      | 1.6     | 3/0/0/2          | None   | 12   | Lightning, gusts            | 3/2/2/2        | 61 / 64 / 7 / 4                            | 120–275    | `disruptor_shard`  | `fulgurite`  |
+| 18  | Fulgora   | XG-29k | Storm 🌩️       | 173.3      | 1.6     | 3/0/0/2          | None   | 12   | Lightning, gusts            | 3/2/2/2        | 61 / 35 / 6 / 7                            | 120–275    | `disruptor_shard`  | `fulgurite`  |
 | 19  | Glaciem   | XG-34e | Frozen ❄️      | 188.6      | 1.7     | 2/1/1/1          | Water  | 9    | Night, gusts                | 3/2/1/2        | 62 / 65 / 7 / 4                            | 120–280    | `power_cell`       | `glaciemite` |
 | 20  | Spectra   | XG-41h | Crystalline 💎 | 202.1      | 1.7     | 2/1/1/2          | Water  | 7    | Ion storm                   | 4/2/2/2        | 63 / 66 / 8 / 4                            | 125–290    | `prism_lens`       | `spectrite`  |
-| 21  | Tempestas | XG-47m | Storm 🌩️       | 219.8      | 1.8     | 2/0/1/2          | None   | 15   | Lightning, gusts, ion storm | 4/3/2/2        | 64 / 68 / 8 / 5                            | 130–300    | `disruptor_shard`  | `tempestite` |
+| 21  | Tempestas | XG-47m | Storm 🌩️       | 219.8      | 1.8     | 2/0/1/2          | None   | 15   | Lightning, gusts, ion storm | 4/3/2/2        | 64 / 40 / 6 / 8                            | 130–300    | `disruptor_shard`  | `tempestite` |
 | 22  | Scoria    | XG-52j | Volcanic 🌋    | 236.0      | 1.9     | 2/0/1/2          | Lava   | 8    | Meteors, lightning          | 4/3/2/3        | 66 / 70 / 8 / 5                            | 130–305    | `power_cell`       | `scorite`    |
 | 23  | Mordrax   | XG-58p | Metallic ⚙️    | 251.4      | 1.9     | 2/1/1/2          | Acid   | 10   | Lightning, ion storm        | 5/3/2/3        | 68 / 72 / 8 / 6                            | 135–310    | `power_cell`       | `mordraxite` |
-| 24  | Xaugora   | XG-66x | Metallic ⚙️    | 270.9      | 2.0     | 2/1/1/2          | Water  | 11   | Lightning, gusts, meteors   | 5/3/2/3        | 70 / 75 / 8 / 6                            | 140–320    | None (the Warlord) | `xaugorite`  |
+| 24  | Xaugora   | XG-66x | Metallic ⚙️    | 270.9      | 2.0     | 2/1/1/2          | Water  | 11   | Lightning, gusts, meteors   | 5/3/2/3        | 70 / 45 / 6 / 9                            | 140–320    | None (the Warlord) | `xaugorite`  |
+
+The orbit counts of levels 15, 18, 21 and 24 changed in Stage 12.1 (section 19.4, D-70).
 
 Level 13's dossier and tip introduce the Xaugork. Level 24 is the Xaugork's own world, and its dossier says so.
 
@@ -3974,7 +4060,7 @@ interface LevelConfig {
     night?: boolean;
     meteors?: { interval: [number, number] };
   };
-  orbit: { duration: number; asteroids: number; pirates: number; fighters?: number };
+  orbit: { duration: number; asteroids: number; pirates: number; fighters?: number }; // and section 19
   aliens?: AlienSite[]; // baked: { id, kind, x, z, y?, guards?, drop? }
   boss?: 'warlord';
 }
@@ -4026,3 +4112,120 @@ interface LevelConfig {
 - `frontier.relics` holds the ids of relic drops, such as `"umbra.power_cell"`, and the counts per relic come from them.
 - `loadout` may hold up to 5 modules.
 - Saving happens at the moments of section 10.2, plus the end of a transmission (`frontier.transmissionsSeen`).
+
+## 19. Orbit variety and hunters
+
+The owner asked on 2026-11-19 for asteroids of different shapes and speeds, for some levels with fewer asteroids and more ships, and for pirates and Xaugork fighters with more instinct to hunt the lander (D-70). This section adds both on top of sections 5.1 and 18.5. A level that sets neither `orbit.asteroidMix` nor `orbit.aggression` plays exactly as those sections say, with the same random draws, so the earlier scenarios and tests stay as they are.
+
+### 19.1 Asteroid kinds
+
+An asteroid has a kind. `level.orbit.asteroidMix` gives each kind a weight, and each spawned asteroid draws its kind from those weights before anything else. A level without a mix spawns only rocks, as in section 5.1.
+
+| Kind      | Scale      | Stretch | Drift on X and Y                         | Drift on Z                          | Look                                          |
+| --------- | ---------- | ------- | ---------------------------------------- | ----------------------------------- | --------------------------------------------- |
+| `pebble`  | 0.5 to 1.2 | 1       | ±3 u/s                                   | +10 to +25 u/s, so it closes faster | Small, dark, in swarms                        |
+| `rock`    | 1 to 5     | 1       | ±2 u/s                                   | ±5 u/s                              | The asteroid of section 9.1                   |
+| `boulder` | 6 to 9     | 1       | ±0.8 u/s                                 | ±2 u/s                              | Large, slow, cratered, browner                |
+| `shard`   | 1 to 2.2   | 3.5     | ±2 u/s, and 5 to 10 u/s across on X or Y | ±5 u/s                              | Long, faceted, pale, turning about its length |
+
+- The aimed share, the spawn distances, the recycling and the field wrap are those of section 5.1 for every kind. The hit radius is `scale * ASTEROID_RADIUS_FACTOR`.
+- A shard lies along its own axis, a random direction drawn when it spawns, which does not change. It is hit as a capsule: a segment along that axis, of half-length `radius * (stretch - 1)`, swept by the hit radius. Its picture is stretched by `stretch` along the same axis and turns only about it, so what the player sees is what can be hit.
+- "Across" picks X or Y with equal chance, and a random sign.
+- The other kinds are spheres, and may turn freely in the picture.
+- The kind lives in the asteroid's state, so `render` draws it from the state, not from its place in the pool.
+
+**The mix by world.** `content` sets each level's mix from its `worldType`. A level may set its own instead.
+
+| World       | Pebble | Rock | Boulder | Shard |
+| ----------- | ------ | ---- | ------- | ----- |
+| Verdant     | 0.3    | 0.7  | 0       | 0     |
+| Volcanic    | 0.2    | 0.4  | 0.4     | 0     |
+| Frozen      | 0.2    | 0.3  | 0       | 0.5   |
+| Desert      | 0.5    | 0.5  | 0       | 0     |
+| Oceanic     | 0.3    | 0.6  | 0       | 0.1   |
+| Barren      | 0      | 0.6  | 0.4     | 0     |
+| Toxic       | 0.3    | 0.5  | 0       | 0.2   |
+| Crystalline | 0.3    | 0.1  | 0       | 0.6   |
+| Storm       | 0.5    | 0.4  | 0.1     | 0     |
+| Metallic    | 0.1    | 0.4  | 0.3     | 0.2   |
+
+### 19.2 Hunters
+
+`level.orbit.aggression`, from 0 to 1, says how hard the level's pirates and fighters hunt. 0, or no value, keeps sections 5.1 and 18.5 as they are. Every attack still shows before it lands: a pirate is seen coming from the side, and a fighter glows and sounds before it fires or dives.
+
+**Hunting pirates.**
+
+- While a pirate is more than `PIRATE_BREAK_Z` ahead of the lander, it turns its velocity toward the lander's lead point by at most `aggression * PIRATE_TURN_RATE` radians per second, keeping its speed. The lead point is the lander's center plus its velocity times the pirate's time to reach it (its distance over its speed), at most `PIRATE_LEAD_MAX`.
+- Within `PIRATE_BREAK_Z`, and once behind, it flies straight, so a late dodge still beats it. The curve of section 5.1 still applies.
+- **Pairs.** With `aggression` at or above `PIRATE_PAIR_AGGRESSION`, when a pirate enters and another of the pool is waiting, the first one waiting is set to enter after `PIRATE_PAIR_DELAY` from the opposite side.
+
+**Hunting fighters.**
+
+- It tracks its post at `FIGHTER_TRACK_SPEED * (1 + aggression * FIGHTER_TRACK_BOOST)`, and each cooldown it draws is shortened by `aggression * FIGHTER_COOLDOWN_CUT` of itself.
+- **Lead.** At the start of a charge it locks the lander's center plus the lander's velocity on X and Y times `aggression * (FIGHTER_CHARGE + distance / FIGHTER_BOLT_SPEED)`. A lander that keeps its course is hit, and one that stops or turns during the charge is not.
+- **Fan.** With `aggression` at or above `FIGHTER_FAN_AGGRESSION`, it fires `FIGHTER_FAN_BOLTS` bolts at once: one at the lock, and the others at the lock moved `FIGHTER_FAN_SPREAD` to each side on X.
+- **New post.** With any `aggression`, after each shot it takes a new post, drawn as when it entered.
+- **Dive.** With `aggression` at or above `FIGHTER_DIVE_AGGRESSION`, a fighter that reaches `FIGHTER_MAX_LIFE` does not leave. It glows, raises `FighterDiving` (heard as a charge), and flies straight at the lander's center at that moment, at `FIGHTER_DIVE_SPEED` relative to the lander, without charging. It leaves once `PIRATE_RECYCLE_Z` behind. Touching the lander counts as a pirate.
+
+### 19.3 Values
+
+The values live in an `ORBIT_VARIETY` group of `core/constants.ts`, outside the frozen `GameConstants` and `COMBAT`, and `MissionOptions.variety` lets tests pass frozen values of their own, as with `COMBAT` (D-56). The kinds of section 19.1 are `ASTEROID_KINDS` in it.
+
+| Constant                                                            | Value                  |
+| ------------------------------------------------------------------- | ---------------------- |
+| `PIRATE_TURN_RATE`, `PIRATE_LEAD_MAX`, `PIRATE_BREAK_Z`             | 1.2 rad/s, 1.5 s, 30 u |
+| `PIRATE_PAIR_AGGRESSION`, `PIRATE_PAIR_DELAY`                       | 0.5, 0.4 s             |
+| `FIGHTER_TRACK_BOOST`, `FIGHTER_COOLDOWN_CUT`                       | 1.5, 0.3               |
+| `FIGHTER_FAN_AGGRESSION`, `FIGHTER_FAN_BOLTS`, `FIGHTER_FAN_SPREAD` | 0.6, 3, 6 u            |
+| `FIGHTER_DIVE_AGGRESSION`, `FIGHTER_DIVE_SPEED`                     | 0.5, 70 u/s            |
+
+### 19.4 The orbit of each level
+
+Some levels trade asteroids for ships. Counts are asteroids / pirates / fighters, and the duration is that of sections 6.2 and 18.9, which show the new counts.
+
+| #   | Level     | Before     | Now        | Aggression | Character                  |
+| --- | --------- | ---------- | ---------- | ---------- | -------------------------- |
+| 1   | Verdania  | 25 / 1     | 25 / 1     | 0          | The first orbit, unchanged |
+| 2   | Ferrum    | 30 / 2     | 30 / 2     | 0.1        |                            |
+| 3   | Glacius   | 32 / 2     | 40 / 1     | 0.1        | An ice field of shards     |
+| 4   | Aridus    | 36 / 3     | 18 / 6     | 0.5        | A pirate ambush            |
+| 5   | Caldera   | 40 / 3     | 34 / 3     | 0.3        | Boulders                   |
+| 6   | Maris     | 42 / 4     | 42 / 4     | 0.3        |                            |
+| 7   | Cavus     | 45 / 4     | 20 / 7     | 0.6        | Few rocks, many hunters    |
+| 8   | Toxina    | 48 / 5     | 48 / 5     | 0.4        |                            |
+| 9   | Crystalis | 50 / 5     | 60 / 3     | 0.3        | A swarm of shards          |
+| 10  | Procella  | 52 / 6     | 30 / 9     | 0.7        | Pirates                    |
+| 11  | Ferrox    | 55 / 7     | 55 / 7     | 0.5        |                            |
+| 12  | Terminus  | 60 / 8     | 50 / 9     | 0.7        |                            |
+| 13  | Umbra     | 55 / 6 / 2 | 55 / 6 / 2 | 0.4        |                            |
+| 14  | Pyra      | 58 / 6 / 2 | 58 / 6 / 2 | 0.45       |                            |
+| 15  | Nimbara   | 60 / 6 / 3 | 30 / 4 / 6 | 0.7        | A Xaugork squadron         |
+| 16  | Thalassa  | 60 / 7 / 3 | 60 / 7 / 3 | 0.5        |                            |
+| 17  | Vitriola  | 62 / 7 / 3 | 62 / 7 / 3 | 0.55       |                            |
+| 18  | Fulgora   | 64 / 7 / 4 | 35 / 6 / 7 | 0.8        | A squadron                 |
+| 19  | Glaciem   | 65 / 7 / 4 | 65 / 7 / 4 | 0.6        |                            |
+| 20  | Spectra   | 66 / 8 / 4 | 66 / 8 / 4 | 0.65       |                            |
+| 21  | Tempestas | 68 / 8 / 5 | 40 / 6 / 8 | 0.9        | A squadron                 |
+| 22  | Scoria    | 70 / 8 / 5 | 70 / 8 / 5 | 0.7        |                            |
+| 23  | Mordrax   | 72 / 8 / 6 | 72 / 8 / 6 | 0.75       |                            |
+| 24  | Xaugora   | 75 / 8 / 6 | 45 / 6 / 9 | 1          | The home fleet             |
+
+These are first proposals, to be retuned from the owner's playtest.
+
+### 19.5 Balance of the orbit
+
+`tools/orbit-pilot.ts` is a scripted dodging pilot that plays only the orbit, with the real constants, no modules and no god mode. Each step it tries the nine inputs of `moveX` and `moveY` in -1, 0 and 1, predicts the lander and every asteroid, pirate, fighter and bolt in straight lines over a short horizon, and keeps the input with the widest clearance. It never boosts. Each must hold in CI for all 24 levels, on 20 orbit seeds:
+
+- It reaches `ENTRY` on every seed.
+- It loses at most 1 HP on average over the 20 seeds.
+
+The reference pilot of sections 6.4 and 18.10 keeps god mode in orbit, so the planet's balance does not change.
+
+### 19.6 Look and data
+
+- `render` draws each kind of section 19.1 and builds its shapes once. A shard's material is flat-shaded, as hard surfaces are (section 9.1).
+- A hunting pirate faces its velocity, as now, so its turn shows.
+- A diving fighter glows fully until it leaves.
+- The bolt pool holds `FIGHTER_FAN_BOLTS` times the bolts per fighter of Stage 11.3.
+- `LevelConfig.orbit` gains `asteroidMix?: Partial<Record<AsteroidKind, number>>` and `aggression?: number`. The schema checks that the weights are not negative and add up to more than 0, and that the aggression is within 0 and 1.
+- `AsteroidState` gains an optional `kind`, and for a shard its axis and stretch. `PirateState` gains an optional side for a pair. `FighterState` gains an optional dive velocity. Each is optional, so states built by the earlier tests stay valid, and a missing `kind` is a rock.

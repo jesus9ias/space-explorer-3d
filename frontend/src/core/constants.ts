@@ -1,3 +1,5 @@
+import type { AsteroidKind } from '../content/types';
+
 /** Every gameplay number lives here or in level data (spec 3.5). Values come from spec section 5. */
 export const CONSTANTS = {
   DEPARTURE_TIME: 7,
@@ -188,6 +190,82 @@ export const BOSS = {
 };
 
 export type BossConstants = typeof BOSS;
+
+/** How an asteroid kind spawns (spec 19.1). Drifts are in u/s, "cross" is the shard's crossing. */
+export interface AsteroidKindValues {
+  scaleMin: number;
+  scaleMax: number;
+  stretch: number;
+  driftXY: number;
+  crossMin: number;
+  crossMax: number;
+  driftZMin: number;
+  driftZMax: number;
+}
+
+/**
+ * Asteroid kinds and hunters (spec 19). A group of its own, so that the frozen constants and
+ * combat values of the earlier tests stay as they are (D-56, D-70).
+ */
+export const ORBIT_VARIETY = {
+  ASTEROID_KINDS: {
+    pebble: {
+      scaleMin: 0.5,
+      scaleMax: 1.2,
+      stretch: 1,
+      driftXY: 3,
+      crossMin: 0,
+      crossMax: 0,
+      driftZMin: 10,
+      driftZMax: 25,
+    },
+    rock: {
+      scaleMin: 1,
+      scaleMax: 5,
+      stretch: 1,
+      driftXY: 2,
+      crossMin: 0,
+      crossMax: 0,
+      driftZMin: -5,
+      driftZMax: 5,
+    },
+    boulder: {
+      scaleMin: 6,
+      scaleMax: 9,
+      stretch: 1,
+      driftXY: 0.8,
+      crossMin: 0,
+      crossMax: 0,
+      driftZMin: -2,
+      driftZMax: 2,
+    },
+    shard: {
+      scaleMin: 1,
+      scaleMax: 2.2,
+      stretch: 3.5,
+      driftXY: 2,
+      crossMin: 5,
+      crossMax: 10,
+      driftZMin: -5,
+      driftZMax: 5,
+    },
+  } satisfies Record<AsteroidKind, AsteroidKindValues>,
+  PIRATE_TURN_RATE: 1.2,
+  PIRATE_LEAD_MAX: 1.5,
+  PIRATE_BREAK_Z: 30,
+  PIRATE_PAIR_AGGRESSION: 0.5,
+  PIRATE_PAIR_DELAY: 0.4,
+  FIGHTER_TRACK_BOOST: 1.5,
+  FIGHTER_COOLDOWN_CUT: 0.3,
+  FIGHTER_FAN_AGGRESSION: 0.6,
+  FIGHTER_FAN_BOLTS: 3,
+  FIGHTER_FAN_SPREAD: 6,
+  FIGHTER_DIVE_AGGRESSION: 0.5,
+  FIGHTER_DIVE_SPEED: 70,
+};
+
+export type VarietyConstants = typeof ORBIT_VARIETY;
+export type AsteroidKinds = VarietyConstants['ASTEROID_KINDS'];
 
 /** Absorbs floating point error when a timer that adds dt is compared to its limit. */
 export const TIME_EPSILON = 1e-9;

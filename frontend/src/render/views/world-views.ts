@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { LevelConfig } from '../../content/types';
+import type { AsteroidKind, LevelConfig } from '../../content/types';
 import { LAUNCH, launchProgress } from '../../content/launch';
 import { WORLD_LOOKS } from '../../content/worlds';
 import { atmosphereAt, skyColorAt } from '../calc/atmosphere';
@@ -11,7 +11,12 @@ import { planetOrbitOffset } from '../calc/orbit-view';
 import { planetFrame } from '../calc/planet-anchor';
 import type { View } from '../frame';
 import { createLaunchBayModel } from '../models/launch-bay';
-import { createAsteroidGeometries, createPirateModel } from '../models/obstacles';
+import {
+  ASTEROID_SHAPES,
+  createAsteroidGeometries,
+  createAsteroidMaterial,
+  createPirateModel,
+} from '../models/obstacles';
 import { createPlanetModel } from '../models/planet';
 
 // The planet sinks under the patch, and the icosphere further under the cap (spec 9.3).
@@ -20,8 +25,9 @@ const SPHERE_SINK = 8;
 const STAR_COUNT = 3000;
 const STAR_DISTANCE = 15000;
 const ORBIT_FOG = { near: 100000, far: 200000 };
-const ASTEROID_SHAPES = 6;
+const ASTEROID_KINDS: readonly AsteroidKind[] = ['rock', 'pebble', 'boulder', 'shard'];
 const MAX_STEP_JUMP = 20;
+const UP_AXIS = new THREE.Vector3(0, 1, 0);
 const SIGNAL_RED = 0xff2a1a;
 const SIGNAL_GREEN = 0x35ff6a;
 const SIGNAL_RED_LEVEL = 0.8;
@@ -175,16 +181,31 @@ export function createLaunchBayView(scene: THREE.Scene): View {
 
 /** Asteroids and pirates. Their meshes are pooled and follow the state by index. */
 export function createObstaclesView(level: LevelConfig, scene: THREE.Scene): View {
-  const geometries = createAsteroidGeometries(ASTEROID_SHAPES);
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
+  // Only the kinds the level can draw are built (spec 19.6).
+  const mix = level.orbit.asteroidMix ?? { rock: 1 };
+  const used = ASTEROID_KINDS.filter((kind) => (mix[kind] ?? 0) > 0 || kind === 'rock');
+  const looks = new Map(
+    used.map((kind) => [
+      kind,
+      {
+        geometries: createAsteroidGeometries(ASTEROID_SHAPES[kind], kind),
+        material: createAsteroidMaterial(kind),
+      },
+    ]),
+  );
+  const rock = looks.get('rock')!;
   const asteroids = Array.from({ length: level.orbit.asteroids }, (_, i) => {
-    const mesh = new THREE.Mesh(geometries[i % ASTEROID_SHAPES], material);
+    const mesh = new THREE.Mesh(rock.geometries[i % ASTEROID_SHAPES.rock], rock.material);
     scene.add(mesh);
     return {
       mesh,
+      kind: 'rock' as AsteroidKind,
       spin: new THREE.Vector3(Math.random() * 2 - 1, Math.random() * 2 - 1, Math.random() * 2 - 1),
+      turn: 0,
     };
   });
+  const axis = new THREE.Vector3();
+  const twist = new THREE.Quaternion();
   const pirates = Array.from({ length: level.orbit.pirates }, (_, i) => {
     const model = createPirateModel(i % 2);
     model.visible = false;
@@ -205,13 +226,31 @@ export function createObstaclesView(level: LevelConfig, scene: THREE.Scene): Vie
               LAUNCH.exitSeconds,
             )
           : 0;
-      asteroids.forEach(({ mesh, spin }, i) => {
+      asteroids.forEach((asteroid, i) => {
+        const { mesh, spin } = asteroid;
         const now = state.orbit.asteroids[i];
         mesh.visible = showing && now !== undefined;
         if (!now || !showing) return;
+        const kind = now.kind ?? 'rock';
+        if (kind !== asteroid.kind) {
+          const look = looks.get(kind) ?? rock;
+          mesh.geometry = look.geometries[i % look.geometries.length]!;
+          mesh.material = look.material;
+          asteroid.kind = kind;
+        }
         const before = previous.orbit.asteroids[i] ?? now;
         const at = interpolatePosition(before, now, alpha, MAX_STEP_JUMP);
         mesh.position.set(at.x, at.y, at.z - back);
+        const stretch = now.stretch ?? 1;
+        if (stretch > 1 && now.axisX !== undefined) {
+          // A shard lies along its axis and turns only about it, as it is hit (spec 19.1).
+          mesh.scale.set(now.scale, now.scale * stretch, now.scale);
+          asteroid.turn += spin.x * seconds;
+          axis.set(now.axisX, now.axisY ?? 0, now.axisZ ?? 0);
+          mesh.quaternion.setFromUnitVectors(UP_AXIS, axis);
+          mesh.quaternion.multiply(twist.setFromAxisAngle(UP_AXIS, asteroid.turn));
+          return;
+        }
         mesh.scale.setScalar(now.scale);
         mesh.rotation.x += spin.x * seconds;
         mesh.rotation.y += spin.y * seconds;

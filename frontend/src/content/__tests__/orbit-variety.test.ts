@@ -79,7 +79,10 @@ describe('T-CON: the orbit of each level (spec 19.4)', () => {
 describe('T-CON: the schema of the orbit (spec 19.6)', () => {
   const withOrbit = (orbit: object) =>
     levelSchema.safeParse(
-      createFixtureLevel({ orbit: { duration: 45, asteroids: 30, pirates: 3, ...orbit } }),
+      createFixtureLevel({
+        id: 1,
+        orbit: { duration: 45, asteroids: 30, pirates: 3, ...orbit },
+      }),
     );
 
   it('accepts a mix and an aggression', () => {

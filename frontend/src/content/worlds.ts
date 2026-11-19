@@ -1,4 +1,4 @@
-import type { Hex, WorldType } from './types';
+import type { AsteroidMix, Hex, WorldType } from './types';
 
 export const WORLD_ICONS: Record<WorldType, string> = {
   verdant: '🌿',
@@ -161,4 +161,18 @@ export const WORLD_LOOKS: Record<WorldType, WorldLook> = {
       windFollow: 0.3,
     },
   },
+};
+
+/** The asteroid kinds of each world's orbit (spec 19.1). A level may set its own instead. */
+export const ORBIT_MIX_BY_WORLD: Record<WorldType, AsteroidMix> = {
+  verdant: { pebble: 0.3, rock: 0.7 },
+  volcanic: { pebble: 0.2, rock: 0.4, boulder: 0.4 },
+  frozen: { pebble: 0.2, rock: 0.3, shard: 0.5 },
+  desert: { pebble: 0.5, rock: 0.5 },
+  oceanic: { pebble: 0.3, rock: 0.6, shard: 0.1 },
+  barren: { rock: 0.6, boulder: 0.4 },
+  toxic: { pebble: 0.3, rock: 0.5, shard: 0.2 },
+  crystalline: { pebble: 0.3, rock: 0.1, shard: 0.6 },
+  storm: { pebble: 0.5, rock: 0.4, boulder: 0.1 },
+  metallic: { pebble: 0.1, rock: 0.4, boulder: 0.3, shard: 0.2 },
 };

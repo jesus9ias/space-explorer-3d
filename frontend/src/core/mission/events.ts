@@ -36,6 +36,8 @@ export type GameEvent =
   /** index: the fighter's place in the pool (spec 18.5). */
   | { type: 'FighterCharging'; index: number }
   | { type: 'FighterFired'; index: number }
+  /** A fighter at the end of its life dives at the lander (spec 19.2). */
+  | { type: 'FighterDiving'; index: number }
   | { type: 'AlienCharging'; id: string }
   /** at: where the shot went, for the drawing. */
   | { type: 'AlienFired'; id: string; hit: boolean; at?: Point }

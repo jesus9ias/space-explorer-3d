@@ -1,12 +1,13 @@
 import type {
   AlienKind,
+  AsteroidKind,
   MineralKind,
   ModuleId,
   RelicId,
   SiteType,
   ToolId,
 } from '../../content/types';
-import type { BossConstants, CombatConstants, GameConstants } from '../constants';
+import type { BossConstants, CombatConstants, GameConstants, VarietyConstants } from '../constants';
 import type { RandomState } from '../random';
 import type { Crater } from '../terrain/terrain';
 import type { RadarReading } from './events';
@@ -156,6 +157,8 @@ export interface LanderState {
 }
 
 export interface AsteroidState {
+  /** Missing on the rocks of a level with no mix (spec 19.1). */
+  kind?: AsteroidKind;
   x: number;
   y: number;
   z: number;
@@ -164,6 +167,11 @@ export interface AsteroidState {
   driftX: number;
   driftY: number;
   driftZ: number;
+  /** A shard's length over its width, along its fixed unit axis. */
+  stretch?: number;
+  axisX?: number;
+  axisY?: number;
+  axisZ?: number;
 }
 
 export interface PirateState {
@@ -177,6 +185,8 @@ export interface PirateState {
   curve: number;
   life: number;
   timer: number;
+  /** The side a pair's second pirate enters from, -1 or 1 (spec 19.2). */
+  pairSide?: number;
 }
 
 /** A Xaugork fighter in orbit (spec 18.5). Positions are relative to the lander's Z. */
@@ -197,6 +207,8 @@ export interface FighterState {
   charge: number;
   /** The lander's center when the charge began. */
   lock: Point | null;
+  /** Its velocity on a dive at the end of its life (spec 19.2). */
+  dive?: { vx: number; vy: number; vz: number };
 }
 
 /** A fighter's bolt, flying straight. */
@@ -248,6 +260,7 @@ export interface MissionState {
   constants: GameConstants;
   combat: CombatConstants;
   bossConstants: BossConstants;
+  variety: VarietyConstants;
   orbitGod: boolean;
   rng: RandomState;
   /** Mission clock: from the start of ORBIT to the end, without pauses. */

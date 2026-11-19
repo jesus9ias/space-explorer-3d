@@ -1,5 +1,5 @@
 import type { LevelConfig, ToolId } from '../../content/types';
-import type { BossConstants, CombatConstants, GameConstants } from '../constants';
+import type { BossConstants, CombatConstants, GameConstants, VarietyConstants } from '../constants';
 
 /** Effective values for one mission. meta/loadout computes them (spec 3.4). */
 export interface MissionParams {
@@ -43,6 +43,8 @@ export interface MissionOptions {
   combat?: CombatConstants;
   /** The Warlord's values. Tests pass frozen ones (D-56). */
   boss?: BossConstants;
+  /** Asteroid kinds and hunters. Tests pass frozen ones (D-70). */
+  variety?: VarietyConstants;
   /** Ids of relic drops already in storage: their aliens drop nothing (spec 18.6). */
   ownedRelics?: string[];
 }

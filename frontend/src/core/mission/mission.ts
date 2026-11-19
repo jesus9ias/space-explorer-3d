@@ -1,5 +1,5 @@
 import { createCombat, heldMineralIds, stepCombat } from '../combat/combat';
-import { BOSS, COMBAT, CONSTANTS, TIME_EPSILON } from '../constants';
+import { BOSS, COMBAT, CONSTANTS, ORBIT_VARIETY, TIME_EPSILON } from '../constants';
 import { stepFlight } from '../flight/flight';
 import { spawnAsteroid, stepOrbit, waitingFighter, waitingPirate } from '../orbit/orbit';
 import { groundY } from '../terrain/terrain';
@@ -35,12 +35,13 @@ function siteHeight(
 export function createMission(params: MissionParams, options: MissionOptions): MissionState {
   const constants = options.constants ?? CONSTANTS;
   const combat = options.combat ?? COMBAT;
+  const variety = options.variety ?? ORBIT_VARIETY;
   const { level } = params;
   const held = heldMineralIds(level);
   const rng = { state: options.orbitSeed };
 
   const asteroids = Array.from({ length: level.orbit.asteroids }, () =>
-    spawnAsteroid(rng, constants, 0, 0, true),
+    spawnAsteroid(rng, constants, 0, 0, true, level.orbit.asteroidMix, variety.ASTEROID_KINDS),
   );
   const pirates = Array.from({ length: level.orbit.pirates }, () => waitingPirate(rng, constants));
   // After the pirates, so that a level without fighters draws what it always drew.
@@ -83,6 +84,7 @@ export function createMission(params: MissionParams, options: MissionOptions): M
     constants,
     combat,
     bossConstants: options.boss ?? BOSS,
+    variety,
     orbitGod: options.orbitGod ?? false,
     rng,
     time: 0,

@@ -9,16 +9,16 @@ import { TRANSMISSION_LINE_MS, TRANSMISSIONS, transmissionFor } from '../transmi
 const FIGHTERS: Record<number, number> = {
   13: 2,
   14: 2,
-  15: 3,
+  15: 6,
   16: 3,
   17: 3,
-  18: 4,
+  18: 7,
   19: 4,
   20: 4,
-  21: 5,
+  21: 8,
   22: 5,
   23: 6,
-  24: 6,
+  24: 9,
 };
 
 type Catalog = { [key: string]: string | Catalog };

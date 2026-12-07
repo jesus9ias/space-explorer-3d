@@ -65,7 +65,7 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-  page = await browser.newPage();
+  page = await browser.newPage({ locale: 'es-MX' });
   errors = [];
   workers = 0;
   page.on('pageerror', (error) => errors.push(error.message));

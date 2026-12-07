@@ -55,9 +55,9 @@ describe('frontend workflow', () => {
   it('builds the credits from repository variables, with no value in the workflow (spec 8.1)', () => {
     const ci = steps[firstStep(/^npm run ci$/m)]!;
     expect(ci.env).toEqual({
-      VITE_CREDITS_AUTHOR: '${{ vars.CREDITS_AUTHOR }}',
-      VITE_CREDITS_SITE_URL: '${{ vars.CREDITS_SITE_URL }}',
-      VITE_CREDITS_REPO_URL: '${{ vars.CREDITS_REPO_URL }}',
+      VITE_CREDITS_AUTHOR: '${{ secrets.CREDITS_AUTHOR }}',
+      VITE_CREDITS_SITE_URL: '${{ secrets.CREDITS_SITE_URL }}',
+      VITE_CREDITS_REPO_URL: '${{ secrets.CREDITS_REPO_URL }}',
     });
   });
 
